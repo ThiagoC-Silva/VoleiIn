@@ -33,6 +33,12 @@ class ProfileRepository {
 
   String get _uid => _db.auth.currentUser!.id;
 
+  /// Exclui a própria conta (RF13; contratos-api.md, seção 6). Com bloqueio,
+  /// `accountDeleteBlocked` com os motivos da RN103, na ordem do servidor.
+  Future<void> deleteAccount() => guard(() async {
+    await _db.rpc<dynamic>('delete_account');
+  });
+
   Future<OwnProfile> fetchOwn() => guard(() async {
     final uid = _uid;
     final results = await Future.wait([

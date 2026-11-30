@@ -10,6 +10,7 @@ import '../../features/auth/presentation/confirm_email_screen.dart';
 import '../../features/auth/presentation/forgot_password_screen.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/person_screen.dart';
+import '../../features/auth/presentation/profile_delete_screen.dart';
 import '../../features/auth/presentation/profile_edit_screen.dart';
 import '../../features/auth/presentation/profile_email_screen.dart';
 import '../../features/auth/presentation/profile_password_screen.dart';
@@ -325,6 +326,12 @@ final routerProvider = Provider<GoRouter>((ref) {
                     name: Routes.profilePassword,
                     parentNavigatorKey: _rootNavigatorKey,
                     builder: (context, state) => const ProfilePasswordScreen(),
+                  ),
+                  GoRoute(
+                    path: Routes.profileDeletePath,
+                    name: Routes.profileDelete,
+                    parentNavigatorKey: _rootNavigatorKey,
+                    builder: (context, state) => const ProfileDeleteScreen(),
                   ),
                 ],
               ),

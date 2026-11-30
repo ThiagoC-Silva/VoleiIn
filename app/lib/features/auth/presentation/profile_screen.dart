@@ -140,6 +140,18 @@ class _ProfileView extends ConsumerWidget {
           onPressed: () => _signOut(context, ref),
           child: Text(l10n.authLogout),
         ),
+        const SizedBox(height: 24),
+        // Depois de Sair, em tom destrutivo (telas.md, 9.6).
+        ArrowRowGroup(
+          rows: [
+            ArrowRow(
+              icon: Symbols.delete,
+              title: l10n.deleteAccount,
+              destructive: true,
+              onTap: () => context.pushNamed(Routes.profileDelete),
+            ),
+          ],
+        ),
       ],
     );
   }

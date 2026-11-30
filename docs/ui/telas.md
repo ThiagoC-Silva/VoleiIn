@@ -1118,7 +1118,7 @@ Tocar numa linha de valor abre uma sheet com o avatar, o nome e "{rótulo} · {v
 |----------|----------------|
 | **Excluir minha conta** | Confirmação destrutiva com `deleteConfirmTitle`, `deleteConfirmBody` e o botão **Excluir**. Ao confirmar, `delete_account` |
 | Aceita | Encerra a sessão do Supabase e a do Google e volta ao login, com o `SnackBar` `accountDeleted` |
-| `ACCOUNT_DELETE_BLOCKED` | A tela mostra, acima do texto, o bloco `deleteBlockedTitle` com uma linha por motivo, na ordem do servidor. Tocar na linha leva ao lugar de resolver |
+| `ACCOUNT_DELETE_BLOCKED` | A tela mostra, acima do texto, o bloco `deleteBlockedTitle` com uma linha por motivo, na ordem do servidor. Tocar na linha leva ao lugar de resolver. Enquanto o bloco está na tela, **Excluir minha conta** fica desativado, como no `profileDelete-bloqueada.png`; ao voltar de onde a pessoa resolveu, a tela começa sem o bloco |
 | Outro erro ou sem conexão | `SnackBar`. A conta continua |
 
 | Motivo | Texto | Leva a |

@@ -27,9 +27,15 @@
 
 Os PNGs da exclusão já estão em `docs/ui/referencias/fatia-6/` (`profileDelete*`).
 
-- [ ] T012 Testes antes: S86, S87, S88, S89, E15, E17, L26
-- [ ] T013 Tela Excluir conta (`docs/ui/telas.md`, seção 9)
-- [ ] T014 `dart format`, `dart analyze` e `flutter test` verdes
+- [x] T012 Testes antes: S86, S87, S88, S89, E15, E17, L26
+- [x] T013 Tela Excluir conta (`docs/ui/telas.md`, seção 9)
+- [x] T014 `dart format`, `dart analyze` e `flutter test` verdes
+
+**Sessão 3 concluída em 30/11/2026** no *branch* `fatia-6/app-c`: `dart format`, `dart analyze` e `flutter test` (691 testes) verdes. Testes antes no *commit* "Testes da etapa C da fatia 6 no app, antes do código", com a saída da falha. Depois dele, sem resultado esperado alterado, um ajuste de montagem: o S86 e o S87 bombeiam um quadro depois do `ensureVisible`, porque o toque na última linha do bloqueio caía fora da tela de 760 dp antes de a rolagem ser desenhada.
+
+- **App:** a tela Excluir conta (`/profile/delete`), com os dois cards, o aviso, o pé fixo, a confirmação destrutiva e o bloco de bloqueios com uma linha por motivo, que leva a Cobranças, Grupos ou Jogos; a linha destrutiva **Excluir conta** no Perfil, depois de **Sair** (`ArrowRow` ganhou o tom destrutivo); `ProfileRepository.deleteAccount`; `AuthRepository.signOutAfterDeletion`, que limpa só a sessão do aparelho (`SignOutScope.local`) e a do Google, porque o servidor já apagou as sessões; `AppException.reasons`, lido de `detail.reasons` (E17); `DeleteBlockReason`.
+- **Do PNG:** com o bloqueio na tela, o botão fica desativado (`profileDelete-bloqueada.png`), e volta ao sair para resolver. Registrado no `telas.md` (9.6).
+- **L26** escrito em `app/integration_test/account_flow_test.dart`: a conta nasce pelo Supabase, com o código do Mailpit, os termos e a entrada no Quinta aprovada pela Ana, e o fluxo a exclui pelo Perfil.
 
 ## Sessão 4 — Validação
 

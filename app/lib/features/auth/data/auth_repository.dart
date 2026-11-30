@@ -126,6 +126,14 @@ class AuthRepository {
     await _auth.signOut();
     await _google.signOut();
   });
+
+  /// Depois de `delete_account`: o servidor já apagou as sessões (RN104), e
+  /// só falta limpar a sessão guardada no aparelho e a do Google
+  /// (docs/ui/telas.md, 9.6).
+  Future<void> signOutAfterDeletion() => guard(() async {
+    await _auth.signOut(scope: SignOutScope.local);
+    await _google.signOut();
+  });
 }
 
 final authRepositoryProvider = Provider<AuthRepository>(

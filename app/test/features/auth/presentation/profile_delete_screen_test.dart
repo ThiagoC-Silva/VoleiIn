@@ -39,9 +39,9 @@ void main() {
   ];
 
   void blocked([List<String> reasons = allReasons]) {
-    when(() => h.profiles.deleteAccount()).thenThrow(
-      AppException(ErrorCode.accountDeleteBlocked, reasons: reasons),
-    );
+    when(
+      () => h.profiles.deleteAccount(),
+    ).thenThrow(AppException(ErrorCode.accountDeleteBlocked, reasons: reasons));
   }
 
   Future<void> open(WidgetTester tester, {double textScale = 1.0}) async {
@@ -68,6 +68,7 @@ void main() {
 
       final row = find.text(l10nPt.deleteAccount);
       await tester.ensureVisible(row);
+      await tester.pumpAndSettle();
       await tester.tap(row);
       await tester.pumpAndSettle();
 
@@ -80,9 +81,7 @@ void main() {
       expect(find.text(l10nPt.deleteBlockedTitle), findsNothing);
     });
 
-    testWidgets('Excluir minha conta e Voltar: nada é chamado', (
-      tester,
-    ) async {
+    testWidgets('Excluir minha conta e Voltar: nada é chamado', (tester) async {
       await open(tester);
       await tapDelete(tester);
 
@@ -111,9 +110,8 @@ void main() {
     );
 
     testWidgets('sem conexão: o erro, e a conta continua', (tester) async {
-      when(
-        () => h.profiles.deleteAccount(),
-      ).thenThrow(const AppException(ErrorCode.noConnection));
+      when(() => h.profiles.deleteAccount())
+          .thenThrow(const AppException(ErrorCode.noConnection));
       await open(tester);
       await confirm(tester);
 
@@ -188,6 +186,7 @@ void main() {
 
         final line = find.text(reasonTexts()[index]);
         await tester.ensureVisible(line);
+        await tester.pumpAndSettle();
         await tester.tap(line);
         await tester.pumpAndSettle();
 

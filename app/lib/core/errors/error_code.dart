@@ -103,17 +103,28 @@ enum ErrorCode {
   receiptTypeInvalid,
   receiptTooLarge,
   duplicateTransaction,
+
+  // Exclusão de conta, etapa C da fatia 6 (docs/copy.md, 10.7).
+  accountDeleteBlocked,
 }
 
 /// Único tipo de exceção que sai da camada `data`.
 class AppException implements Exception {
-  const AppException(this.code, {this.gameIds = const []});
+  const AppException(
+    this.code, {
+    this.gameIds = const [],
+    this.reasons = const [],
+  });
 
   final ErrorCode code;
 
   /// Os jogos de `detail.game_ids`, em `MEMBER_IS_RECEIVER` e
   /// `MEMBER_IS_ONLY_GAME_ADMIN` (RN16; E16). Vazio nos outros códigos.
   final List<String> gameIds;
+
+  /// Os motivos de `detail.reasons` em `ACCOUNT_DELETE_BLOCKED`, na ordem do
+  /// servidor (RN103; E17). Vazio nos outros códigos.
+  final List<String> reasons;
 
   @override
   String toString() => 'AppException(${code.name})';
