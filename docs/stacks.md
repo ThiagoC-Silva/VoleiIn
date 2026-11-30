@@ -102,12 +102,13 @@ Cada feature segue: `data` (repositórios e acesso ao Supabase), `domain` (model
 |------|---------|------------|
 | App | `firebase_messaging` para registrar o aparelho e receber pushes; `flutter_local_notifications` para exibir com o app aberto | RF88 |
 | Tokens de dispositivo | Tabela `device_tokens` (usuário, token, plataforma, última atualização), com remoção no logout e quando o FCM invalidar o token. O campo de plataforma é mantido para facilitar a inclusão do iOS depois | RF07, RF88 |
-| Envio | Edge Function `send-push`, que chama a API HTTP v1 do FCM e atende a todos os eventos | RF89 a RF97, RF104 |
-| Preferências | Tabela `notification_preferences` (usuário e tipo), consultada antes de cada envio | RF98 |
+| Envio | Edge Function `send-push`, que chama a API HTTP v1 do FCM e atende a todos os eventos. Quem a chama é o `pg_net`, a pedido de `emit_notification`, depois do *commit* (ADR 0020) | RF89 a RF97, RF104 |
+| Preferências | Tabela `notification_preferences` (usuário e **categoria**, decisão de 30/11/2026), consultada por `emit_notification` antes de pedir o push | RF98 |
 | Histórico (sino) | Tabela `notifications`, gravada a cada envio e lida pelo app com Realtime | RF99 |
  
 **Regras de envio:**
-- Todo evento grava primeiro em `notifications` e só então dispara o push, respeitando as preferências do usuário.
+- Todo evento grava primeiro em `notifications` e só então dispara o push, respeitando as preferências do usuário. A preferência desligada tira só o push: a notificação fica no sino (RN110).
+- Um acontecimento gera no máximo uma notificação por pessoa (RN110).
 - A cobrança das 9h e 20h (RF96) é **uma notificação por usuário**, com o total Pendente, no fuso `America/Fortaleza` (RN01). Valores Em análise não entram no total (RN113).
 ## 6. Comprovantes: LLM com visão (Claude API)
  

@@ -473,6 +473,44 @@ $$;
 
 **Casos negativos**, cada um com teste (`testes-referencia.md`, seção 14.5): o admin do jogo, o recebedor atual que não é o do comprovante, outro pagador e quem está fora do jogo não leem o comprovante nem o arquivo; ninguém envia arquivo para valor de outro, para valor que não está Pendente ou fora do formato; ninguém sobrescreve nem apaga arquivo; ninguém escreve direto em `receipts`; o app não executa as funções de `service_role`; a conta excluída, com o token ainda válido, não chama função nem escreve; `anon` não lê nada.
 
+### Fatia 7
+
+Decisões de 30/11/2026. Cada pessoa lê e escreve só o que é dela: as próprias notificações (e delas, só `read_at`), os próprios tokens e as próprias preferências. Notificação nenhuma é criada pelo app: elas nascem em `emit_notification`. A conta excluída não escreve mais nada. Nas condições, `uid` é `(select auth.uid())` (seção 6). Tudo é da **etapa A**, salvo onde a tabela diz B.
+
+**Privilégios de `authenticated`** acrescentados (lista esperada do B04). `anon` continua sem nenhum.
+
+| Tabela | Privilégio | Colunas | Etapa |
+|--------|------------|---------|-------|
+| `notifications` | `select` | Todas | A |
+| `notifications` | `update` | `read_at` | A |
+| `device_tokens` | `select`, `delete` | Todas | A |
+| `notification_preferences` | `select` | Todas | A |
+| `notification_preferences` | `insert` | `user_id`, `category`, `enabled` | A |
+| `notification_preferences` | `update` | `enabled` | A |
+
+**Políticas** acrescentadas (lista esperada do B03)
+
+| Tabela | Política | Operação | Condição | Etapa |
+|--------|----------|----------|----------|-------|
+| `notifications` | `notifications_select_own` | `select` | `user_id = uid` | A |
+| `notifications` | `notifications_update_own` | `update` | `using` e `with check`: `user_id = uid and private.is_active_account(uid)` | A |
+| `device_tokens` | `device_tokens_select_own` | `select` | `user_id = uid` | A |
+| `device_tokens` | `device_tokens_delete_own` | `delete` | `user_id = uid` | A |
+| `notification_preferences` | `notification_preferences_select_own` | `select` | `user_id = uid` | A |
+| `notification_preferences` | `notification_preferences_insert_own` | `insert` | `with check`: `user_id = uid and private.is_active_account(uid)` | A |
+| `notification_preferences` | `notification_preferences_update_own` | `update` | `using` e `with check`: `user_id = uid and private.is_active_account(uid)` | A |
+
+- **`read_at`:** o privilégio de coluna impede mudar o texto, o tipo ou o dono da notificação, e a *trigger* `notifications_read_at` grava `now()` no lugar do valor enviado (`modelo-dados.md`, 4.5).
+- **`device_tokens` sem `insert` e `update`:** o registro passa por `register_device_token`, que precisa transferir o token de outra conta no mesmo aparelho, e essa linha o RLS não deixaria a pessoa ver (`contratos-api.md`, seção 11). O `delete` fica direto, para o logout.
+- **`notification_preferences` sem `delete`:** desligar e religar é `update` de `enabled`. A linha só sai com a conta (`delete_account`).
+- **`scheduled_notifications_log`** continua sem privilégio e sem política: só as tarefas agendadas a usam (etapa B).
+
+**Funções** acrescentadas à lista do B06, com `execute` só para `authenticated`: `register_device_token(text, device_platform)` (etapa A). Sem `execute` para `anon` e `authenticated`, conferidas no mesmo teste: `send_game_reminders()` e `send_charge_reminders()` (etapa B), se ficarem em `public`, como `auto_complete_due_games`. As de `private` (`emit_notification`, `notification_category`, `notification_content`, `request_send_push` e os formatos) seguem o ADR 0015.
+
+**Realtime:** `notifications` entra na publicação `supabase_realtime` (etapa A), como previsto no `arquitetura-app.md` (seção 6). O Realtime respeita o `select` do RLS: cada pessoa só recebe os eventos das próprias linhas. O app filtra a assinatura pelo próprio `user_id`.
+
+**Casos negativos**, cada um com teste (`testes-referencia.md`, seção 15.4): ninguém lê notificação, token ou preferência de outra pessoa; ninguém insere nem apaga notificação; ninguém muda `title`, `body`, `type`, `data`, `user_id` ou `push_sent_at`; ninguém apaga token de outra pessoa nem grava preferência em nome de outra; a conta excluída, com o token ainda válido, não grava `read_at`, preferência nem token; `anon` não lê nada; o app não executa `emit_notification` nem as tarefas agendadas.
+
 ## 6. Cuidados nas próximas fatias
 
 - **Desempenho:** nas políticas, use `(select auth.uid())` em vez de `auth.uid()`, para o Postgres calcular uma vez por consulta e não uma vez por linha. As funções auxiliares são `stable` e consultam por colunas indexadas (`modelo-dados.md`, seção 4).

@@ -189,14 +189,18 @@ Estas decisões organizam o trabalho e não mudam o comportamento do app.
 
 - **RFs:** RF88 a RF100, RF104.
 - **RNs:** RN110 a RN115.
-- **Banco:** políticas de `notifications`, `device_tokens` e `notification_preferences`; `scheduled_notifications_log`.
-- **Funções:** Edge Function `send-push`, versão final de `emit_notification`, `send_game_reminders` e `send_charge_reminders` agendadas (`stacks.md`, seção 7).
-- **Telas:** sino, preferências, abertura da rota certa ao tocar na notificação, compartilhamento da lista em texto (RF100).
-- **Antes de começar:** escrever os textos de todos os tipos de notificação (`plan-docs.md`, seção 4.3).
+- **Banco:** políticas de `notifications`, `device_tokens` e `notification_preferences`; enum `notification_category` e a preferência por categoria (decisão de 30/11/2026); `scheduled_notifications_log`; `notifications` no Realtime.
+- **Funções:** Edge Function `send-push`, versão final de `emit_notification`, `register_device_token`, `send_game_reminders` e `send_charge_reminders` agendadas (`stacks.md`, seção 7; `contratos-api.md`, seção 11). `complete_game` e `change_receiver` passam a mandar um aviso só por pessoa (RN110).
+- **Telas:** sino, preferências, abertura da rota certa ao tocar na notificação, pedido de permissão, compartilhamento da lista em texto (RF100).
+- **Etapas** (decisão de 30/11/2026):
+  - **A.** Textos finais, push (Firebase, tokens, `send-push`), preferências por categoria e sino, com a abertura da rota.
+  - **B.** Lembretes de prazo, de início e de fim, cobrança das 9h e 20h e lista em texto.
+- **Antes de começar:** os textos de todos os tipos de notificação estão no `docs/copy.md`, seção 11.1. **Antes da sessão 2 da etapa A**, o responsável cria o projeto Firebase e a conta de serviço do FCM (`setup.md`, seção 7).
 - **Depende de:** fatias 3 a 6.
 - **Pronto quando:**
   - cada `notification_type` tem um teste, com texto e rota finais;
   - cada evento grava no histórico antes do push e respeita as preferências (RN110);
+  - um acontecimento gera no máximo uma notificação por pessoa (RN110);
   - um lembrete não sai duas vezes, e um jogo remarcado gera um novo (RN111);
   - a cobrança das 9h e 20h de `America/Fortaleza` é uma por usuário e só soma valores Pendentes (RN113);
   - o token é apagado no logout e quando o FCM o invalida;

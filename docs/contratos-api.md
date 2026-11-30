@@ -327,7 +327,7 @@ O `p_data` de `emit_notification` em cada evento da fatia 4, no mesmo formato da
   2. O valor `pending` do novo recebedor, de qualquer tipo, passa para `waived` com motivo `receiver_change` (RN94).
   3. Os valores `pending` do jogo passam a ser devidos ao novo recebedor. Os `paid` não mudam.
   4. Se o antigo recebedor **não tiver valor ativo** (diferente de `waived`) no jogo, ganha um `share` `pending` igual a `share_cents`, devido ao novo recebedor. Se tiver, nada é criado: ele já pagou a parte dele. Se ele tiver excluído a conta, também nada é criado (RN104; a mudança entra na etapa C da fatia 6).
-- **Em ambos os casos:** grava `receiver_changes`, notifica o antigo e o novo recebedor e quem tem valor Pendente (`receiver_changed`) e, se houver novo valor, `charge_created`. Auditoria: `receiver_changed`.
+- **Em ambos os casos:** grava `receiver_changes`, notifica o antigo e o novo recebedor e quem tem valor Pendente (`receiver_changed`) e, se houver novo valor, `charge_created` ao antigo recebedor, que então não recebe `receiver_changed` (RN110, decisão de 30/11/2026). Auditoria: `receiver_changed`.
 - **Retorno:** `{ game_id, receiver_id, charges_transferred, charge_created }`.
 - **Origem:** RF33, RF97, RN28, RN30, RN31, RN32, RN94, RN115.
 
@@ -344,12 +344,12 @@ O `p_data` de `emit_notification` nos eventos da fatia 5, no mesmo formato da fa
 
 | Tipo | Para quem | `p_data` |
 |------|-----------|----------|
-| `game_completed` | Passagens `active` e `left_after_start` e o recebedor, exceto o admin que concluiu. Na automática, sem exceção | `{ "game_id", "group_name", "location_name", "starts_at", "completion_mode" }` |
-| `charge_created` | O pagador de cada valor criado, na conclusão ou na troca de recebedor (RN31, item 5) | `{ "game_id", "group_name", "location_name", "starts_at", "charge_id", "kind", "amount_cents" }` |
+| `game_completed` | Passagens `active` e `left_after_start` e o recebedor, exceto o admin que concluiu (na automática, sem essa exceção) **e exceto quem ganha valor nesta conclusão** (decisão de 30/11/2026, a partir da fatia 7) | `{ "game_id", "group_name", "location_name", "starts_at", "completion_mode" }` |
+| `charge_created` | O pagador de cada valor criado, na conclusão ou na troca de recebedor (RN31, item 5), inclusive o admin que concluiu | `{ "game_id", "group_name", "location_name", "starts_at", "charge_id", "kind", "amount_cents", "origin": "completion" \| "receiver_change" }` (`origin` a partir da fatia 7) |
 | `penalty_waived` | Quem teve a multa isentada: na conclusão, cada passagem com `late_cancellation_exempt = true` (sem `charge_id`); em `waive_penalty`, o pagador | `{ "game_id", "group_name", "location_name", "starts_at", "charge_id" \| null, "reason": "automatic" \| "manual_waiver" }` |
-| `receiver_changed` | O antigo e o novo recebedor e cada pagador com valor `pending` no jogo depois da troca, exceto o admin que trocou | `{ "game_id", "group_name", "location_name", "starts_at", "old_receiver_id", "new_receiver_id" }` |
+| `receiver_changed` | O antigo e o novo recebedor e cada pagador com valor `pending` no jogo depois da troca, exceto o admin que trocou **e exceto o antigo recebedor que ganha `charge_created` na troca** (a partir da fatia 7) | `{ "game_id", "group_name", "location_name", "starts_at", "old_receiver_id", "new_receiver_id" }` |
 
-- Um mesmo usuário pode receber `game_completed` e `charge_created` na mesma conclusão. A fatia 7 decide se junta os dois no aviso.
+- **Um aviso por pessoa** (RN110, decisão de 30/11/2026): até a fatia 6, um pagador recebia `game_completed` e `charge_created` na mesma conclusão. A etapa A da fatia 7 muda `complete_game` (a manual e a automática) e `change_receiver` para mandar só o `charge_created`, cujo texto já diz que o jogo foi concluído ou que o recebedor mudou (`docs/copy.md`, 11.1). Na prática, `game_completed` fica para o recebedor que não concluiu e para quem estava no jogo sem gerar valor.
 
 ## 6. Pagamentos e conta (fatia 6)
 
@@ -415,13 +415,16 @@ Sem permissão de execução para o app.
 
 | Função | Chamada por | Faz | Origem |
 |--------|-------------|-----|--------|
-| `emit_notification(p_type, p_user_id, p_data)` | Funções SQL e Edge Functions | Grava em `notifications` e devolve o `id` da linha. Até a fatia 7, com texto provisório (`title` = o tipo, `body` vazio). A partir dela, com o texto final e o disparo de `send-push` | RN110 |
+| `emit_notification(p_type, p_user_id, p_data)` | Funções SQL e Edge Functions | Grava em `notifications` e devolve o `id` da linha. Até a fatia 6, com texto provisório (`title` = o tipo, `body` vazio). A partir da etapa A da fatia 7, com o texto final e o disparo de `send-push` (seção 11) | RN110 |
 | `auto_complete_due_games()` | `pg_cron`, a cada 5 minutos | Conclui os jogos com `ends_at + 1h <= now()`, com a mesma lógica de `complete_game` (`completion_mode = automatic`) | RF42, RN45, RN46, RN49 |
 | `record_receipt(p_charge_id uuid, p_payer_id uuid, p_storage_path text, p_mime_type text, p_size_bytes integer, p_reading jsonb)` | Edge Function `process-receipt` | Bloqueia o jogo e o valor, confere a RN88 e grava o comprovante, os eventos e as notificações, numa transação. Fica em `public`, com `execute` só para `service_role` (ADR 0019). Erros: `NOT_FOUND`, `NOT_CHARGE_PAYER`, `CHARGE_NOT_PENDING`, `INVALID_INPUT` (caminho de outro valor ou já usado por um comprovante). `p_reading` em `docs/comprovantes-ia.md`, seção 4. Devolve o retorno de `process-receipt` | RF79 a RF83, RN80, RN81, RN86 a RN89 |
 | `list_storage_cleanup()` | Edge Function `storage-cleanup` | Lista os arquivos a apagar, por motivo (`receipt_expired`, `receipt_orphan`, `photo_orphan`), como `table (reason, bucket, path, receipt_id)`. Em `public`, só para `service_role` | RF87, RN91, RN92 |
 | `mark_receipts_file_deleted(p_receipt_ids uuid[])` | Edge Function `storage-cleanup` | Grava `file_deleted_at` e `storage_path` nulo, só nos comprovantes decididos há mais de 30 dias, e devolve quantos mudou. Em `public`, só para `service_role` | RN91 |
-| `send_game_reminders()` | `pg_cron`, a cada 5 minutos | Lembretes de prazo e de início (`reminder_cancellation_deadline`, `reminder_game_start`) e aviso de fim (`reminder_complete_game`), sem repetir | RF92 a RF94, RN111, RN112 |
-| `send_charge_reminders()` | `pg_cron`, às 9h e às 20h de `America/Fortaleza` | Uma cobrança por usuário com total Pendente (`charge_reminder`) | RF96, RN113 |
+| `send_game_reminders()` | `pg_cron`, a cada 5 minutos | Lembretes de prazo e de início (`reminder_cancellation_deadline`, `reminder_game_start`) e aviso de fim (`reminder_complete_game`), sem repetir. Detalhe na seção 11 (etapa B da fatia 7) | RF92 a RF94, RN111, RN112 |
+| `send_charge_reminders()` | `pg_cron`, às 9h e às 20h de `America/Fortaleza` | Uma cobrança por usuário com total Pendente (`charge_reminder`). Detalhe na seção 11 (etapa B da fatia 7) | RF96, RN113 |
+| `notification_category(p_type)` | `emit_notification` e testes | A categoria de cada tipo (`modelo-dados.md`, seção 3). `immutable`, no esquema `private` (fatia 7) | RF98 |
+| `notification_content(p_type, p_user_id, p_data)` | `emit_notification` | O `title` e o `body` finais, com os textos do `docs/copy.md` (11.1). Lê os nomes que o texto cita em `profiles`, pelos IDs do `data` ou do valor a pagar. No esquema `private` (fatia 7) | RN110 |
+| `request_send_push(p_notification_id)` | `emit_notification` | Põe na fila do `pg_net` a chamada a `send-push`, com a chave e o endereço do Vault, como `request_storage_cleanup` (fatia 7, ADR 0020) | RF88 |
 
 ## 8. Edge Functions
 
@@ -456,12 +459,14 @@ Sem permissão de execução para o app.
 
 ### `send-push` (fatia 7)
 
-- **Autenticação:** chave interna, nunca chamada pelo app.
+- **Autenticação:** chave interna (`INTERNAL_FUNCTION_KEY`), no cabeçalho `x-internal-key`, como a `storage-cleanup`. Nunca chamada pelo app. Quem chama é o `pg_net`, a pedido de `emit_notification`, depois do *commit* (ADR 0020).
 - **Corpo:** `{ "notification_id": "<uuid>" }`.
-- **Erros:** `NOT_AUTHENTICATED`, `NOT_FOUND`.
-- **Efeitos:** se a preferência do tipo estiver ativa, envia para todos os aparelhos e grava `push_sent_at`. Apaga tokens invalidados pelo FCM. Falhas de envio ficam no log e não desfazem o histórico.
-- **Retorno:** `{ "sent", "failed", "tokens_removed", "skipped_by_preference" }`.
-- **Origem:** RF88, RF98, RN110.
+- **Erros:** `NOT_AUTHENTICATED` (401), `INVALID_INPUT` (422, corpo sem `uuid`), `NOT_FOUND` (404).
+- **Efeitos:** lê a notificação e os tokens do usuário com a chave de serviço e envia uma mensagem por token pela API HTTP v1 do FCM, com a credencial `FCM_SERVICE_ACCOUNT`. Com ao menos um envio aceito, grava `push_sent_at`. Apaga o token que o FCM recusa como inválido (`UNREGISTERED`, ou `INVALID_ARGUMENT` sobre o token). Outras falhas ficam no log, não apagam token e não desfazem o histórico. A preferência já foi conferida por `emit_notification`: esta função não a lê de novo (decisão de 30/11/2026).
+- **Mensagem:** `notification` com o `title` e o `body` da linha; `data` com `notification_id`, `type` e `data` (o `jsonb` da linha, em texto); `android.notification.channel_id` = `voleiin` e prioridade alta.
+- **Tempo:** o token de acesso do Google é guardado na memória da instância até perto de vencer. O endereço do FCM e o do token vêm de variáveis com o padrão do Google, para os testes usarem um dublê (`setup.md`, 5.2), como o da Claude API na fatia 6.
+- **Retorno (HTTP 200):** `{ "sent", "failed", "tokens_removed" }`. Usuário sem token devolve tudo zero.
+- **Origem:** RF88, RN110.
 
 ### `storage-cleanup` (fatia 6)
 
@@ -484,9 +489,9 @@ Sem permissão de execução para o app.
 | `profiles` | Edita `name`, `nickname`, `photo_path` da própria linha (fatia 2) | Constraints | RF08, RF09, RF12 |
 | `profile_private` | Edita telefone, visibilidade e chave Pix da própria linha (fatia 2). A linha já existe, criada com o perfil | `PIX_KEY_IN_USE` (*trigger*), constraints | RF10 a RF12, RN105 |
 | `terms_acceptances` | Insere o próprio aceite, uma linha por documento, só na versão vigente (fatia 2) | Constraints, `42501` com versão que não é a vigente | RF105 |
-| `device_tokens` | Registra e apaga os próprios tokens | Constraints | RF07, RF88 |
-| `notification_preferences` | Liga e desliga tipos | Constraints | RF98 |
-| `notifications` | Grava só `read_at` | — | RF99 |
+| `device_tokens` | Apaga os próprios tokens (logout, fatia 7). O registro é por `register_device_token` (seção 11) | — | RF07, RF88 |
+| `notification_preferences` | Liga e desliga categorias, por `upsert` de `(user_id, category, enabled)` (fatia 7) | Constraints | RF98 |
+| `notifications` | Grava só `read_at`. A *trigger* troca o valor enviado por `now()` e não desfaz a leitura (`modelo-dados.md`, 4.5) | — | RF99 |
 | Storage | Envia fotos e comprovantes, conforme as políticas e limites da seção 7 do `modelo-dados.md`. A foto do grupo é enviada pelo admin antes de `update_group` (fatia 3) | Erros do Storage | RF09, RF14, RF18, RF78 |
 | Supabase Auth | Cadastro, login (e-mail e Google), confirmação, recuperação e troca de e-mail por código de 6 dígitos (`verifyOTP`, ADR 0017), troca de senha e logout | Erros do Auth (`docs/copy.md`) | RF01 a RF07, RF106 a RF108 |
 
@@ -525,3 +530,61 @@ Sem permissão de execução para o app.
 | A conferência da RN88 roda no SQL, e as Edge Functions chamam funções de `public` abertas só a `service_role` | ADR 0019 |
 | A observação do recebedor tem até 200 caracteres e não vai para `charge_events` nem para a notificação | `review_receipt` |
 | O código de convite continua com 12 caracteres base62, com diferença entre maiúsculas e minúsculas | `modelo-dados.md` (seção 9), `docs/ui/telas.md` (6.3) |
+| Um acontecimento gera no máximo uma notificação por pessoa | RN110, seção 5 |
+| A preferência de notificação é por categoria e vale só para o push | RF98, RN110, `modelo-dados.md` (seção 3) |
+| O lembrete vai a quem está na lista em qualquer momento da janela de 2 horas | RN111, seção 11 |
+| O push sai pelo `pg_net` depois do *commit*, chamado por `emit_notification` | ADR 0020 |
+
+## 11. Notificações (fatia 7)
+
+Decisões de 30/11/2026. A fatia 7 roda em duas etapas (`plano-implementacao.md`, fatia 7): a **A** entrega os textos, o push, os tokens, as preferências e o sino; a **B**, os lembretes, a cobrança diária e a lista em texto.
+
+### `emit_notification(p_type, p_user_id, p_data)`, versão final (etapa A)
+
+Mesma assinatura e mesmo retorno da fatia 1, no esquema `private`. Passos, na transação de quem chama:
+
+1. Se a conta de `p_user_id` foi excluída (`deleted_at` preenchido), não grava nada e devolve nulo (RN104, RN110).
+2. Monta `title` e `body` com `notification_content` (seção 7) e grava a linha em `notifications`.
+3. Se a categoria do tipo está ativa para o usuário (sem linha em `notification_preferences` = ativa) e ele tem ao menos um token, chama `request_send_push(id)`. Senão, a linha fica com `push_sent_at` nulo.
+4. Devolve o `id`.
+
+- Como o `pg_net` só envia o que foi confirmado, uma transação desfeita não deixa nem a linha nem o push (ADR 0020). O histórico sempre vem antes do push (RN110).
+- Os textos, com os formatos de dinheiro, data e hora em `America/Fortaleza` iguais aos do app (`docs/copy.md`, seção 3), ficam em funções SQL no esquema `private`: `format_cents`, `format_short_date` e `format_time`.
+
+### `register_device_token(p_token text, p_platform device_platform)` (etapa A)
+
+- **Quem:** usuário logado, com a conta ativa.
+- **Erros:** `NOT_AUTHENTICATED`, `INVALID_INPUT` (token vazio ou com mais de 4.096 caracteres).
+- **Efeitos:** grava o token para quem chama, com `updated_at = now()`. Se o token já existe, de quem chama ou de outra conta, a linha passa a ser de quem chama: é o mesmo aparelho, com outra pessoa logada, e a conta anterior não deve mais receber push nele.
+- **Retorno:** nada (`void`).
+- **Uso:** o app chama depois do login, a cada abertura com sessão e quando o FCM troca o token (`docs/ui/telas.md`, 10.6). No logout, o app apaga a própria linha direto (seção 9) antes de encerrar a sessão.
+- **Origem:** RF07, RF88.
+
+### `send_game_reminders()` (etapa B)
+
+Roda a cada 5 minutos. Para cada jogo `open` ou `confirmed`, e sem repetir o que já está em `scheduled_notifications_log` (RN111):
+
+| Tipo | Quando (`now()`) | Para quem | `scheduled_for` |
+|------|------------------|-----------|-----------------|
+| `reminder_cancellation_deadline` | `cancellation_deadline − 2h <= now() < cancellation_deadline` | Passagens `active` (RN112) | `cancellation_deadline` |
+| `reminder_game_start` | `starts_at − 2h <= now() < starts_at` | Passagens `active` (RN112) | `starts_at` |
+| `reminder_complete_game` | `ends_at <= now() < ends_at + 1h` | Admins do jogo | `ends_at` |
+
+- A linha do log e a notificação são gravadas juntas. O índice único do log (`modelo-dados.md`, 4.5) decide quem já recebeu: `insert ... on conflict do nothing`, e só as linhas inseridas geram notificação. Duas execuções simultâneas não mandam dois avisos.
+- Quem entra na lista depois da marca das 2 horas recebe na rodada seguinte (RN111). Quem saiu antes da rodada não recebe.
+- Um horário alterado por `update_game` muda o `scheduled_for` e gera um lembrete novo, se a janela nova estiver aberta (RN111).
+- **Dados:** `{ "game_id", "group_name", "location_name", "starts_at", "scheduled_for" }`.
+- **Retorno:** o número de notificações criadas (`integer`), para os testes.
+
+### `send_charge_reminders()` (etapa B)
+
+Roda às 9h e às 20h de `America/Fortaleza` (12:00 e 23:00 UTC, já que o fuso não tem horário de verão, ADR 0007).
+
+- Uma notificação `charge_reminder` por usuário com conta ativa e ao menos um valor `pending` como pagador (RN113). `under_review`, `paid` e `waived` não entram.
+- **`scheduled_for`:** a hora cheia da execução em `America/Fortaleza`, levada a UTC. O log impede a segunda cobrança do mesmo horário, inclusive numa execução repetida.
+- **Dados:** `{ "total_cents", "games_count" }`, com a soma dos valores `pending` e o número de jogos distintos deles.
+- **Retorno:** o número de notificações criadas (`integer`).
+
+### Agendamento (etapa B)
+
+Pelo `pg_cron`, criado por migração, como `auto_complete_due_games`: `send_game_reminders()` com `*/5 * * * *`, e `send_charge_reminders()` com `0 12 * * *` e `0 23 * * *`, em duas tarefas.

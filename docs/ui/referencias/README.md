@@ -373,3 +373,17 @@ Detalhe de cada tela em `docs/ui/telas.md`, seção 9. Textos em `docs/copy.md`,
 | `receipt-recusar.png` | Sheet de recusar | B | Opcional |
 | `charges-conferir.png` | Cobranças com Para conferir | B | Obrigatório |
 | `profileDelete.png` e `profileDelete-bloqueada.png` | Excluir conta, e com os bloqueios | C | Obrigatório |
+
+## Fatia 7. Notificações e tarefas agendadas
+
+Detalhe de cada tela em `docs/ui/telas.md`, seção 10. Textos em `docs/copy.md`, seção 11. Para desenhar sem consultar os outros documentos, a mesma especificação está em `fatia-7/telas-fatia-7.md`, com os textos finais e os exemplos. A fatia roda em duas etapas, e a sessão 3 de cada uma só precisa dos PNGs dela. A etapa B não tem PNG obrigatório.
+
+| Arquivo | Tela | Etapa | Status |
+|---------|------|-------|--------|
+| `notifications.png` | Notificações, com lidas e não lidas | A | Obrigatório |
+| `profileNotifications.png` | Preferências de notificação | A | Obrigatório |
+| `profileNotifications-permissao.png` | Preferências com o aviso de permissão | A | Opcional: aviso em linha (`design-system.md`, 7.14) |
+| `notifications-vazio.png` | Notificações vazia | A | Opcional: estado vazio (`design-system.md`, 7.16) |
+| `games-sino.png` | Topo de uma aba com o sino e o ponto | A | Opcional: segue o `design-system.md` (7.7) |
+| `profile-notificacoes.png` | Meu perfil com a linha Notificações | A | Opcional: segue `profile.png` |
+| `game-compartilhar.png` | Detalhe do jogo com o botão de compartilhar | B | Opcional: botão redondo como o do Maps |

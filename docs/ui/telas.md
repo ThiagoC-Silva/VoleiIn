@@ -16,7 +16,7 @@
 
 ### 2.1 Barra inferior
 
-Quatro abas. Em todas, o sino fica na barra superior (`design-system.md`, 7.7) a partir da fatia 7.
+Quatro abas. Em todas, o sino fica na barra superior (`design-system.md`, 7.7) a partir da fatia 7 (seção 10.1).
 
 | Ordem | Aba | Ícone | Rota | Conteúdo final |
 |-------|-----|-------|------|----------------|
@@ -79,7 +79,7 @@ Depois do login, o app abre na aba Jogos.
 | Convite de grupo por link | `/g/:code` | Fora das abas | 8 | RF16 |
 | Convite de jogo por link | `/j/:code` | Fora das abas | 8 | RF48 |
 
-**Sem tela própria:** RF05 (sessão mantida), RF22 (efeito da saída do grupo), RF38, RF42, RF56 a RF63, RF66 a RF72 e RF79 a RF82 são regras do servidor que aparecem nas telas acima. RF88 a RF97 são notificações (fatia 7). RF108 acontece dentro do login com Google (fatia 2).
+**Sem tela própria:** RF05 (sessão mantida), RF22 (efeito da saída do grupo), RF38, RF42, RF56 a RF63, RF66 a RF72 e RF79 a RF82 são regras do servidor que aparecem nas telas acima. RF88 a RF97 são notificações (fatia 7): aparecem no sino (10.2) e no push (10.3). RF108 acontece dentro do login com Google (fatia 2).
 
 ## 3. Navegação
 
@@ -264,7 +264,7 @@ Barra superior interna com voltar e o rótulo do documento como título. O corpo
 3. Botão de contorno **Sair**.
 
 - **Quem tem acesso por e-mail e senha:** a conta tem a identidade `email` no Supabase Auth. Quem entrou só pelo Google não a tem e não vê as duas linhas, nem pela rota (decisão de 12/11/2026). Quem tem as duas formas de acesso (RF108) vê as duas linhas.
-- **Sair** (RF07): sem confirmação. Encerra a sessão do Supabase Auth e a do Google, para o seletor de contas aparecer na próxima entrada, e volta ao login. A remoção do token de push entra na fatia 7.
+- **Sair** (RF07): sem confirmação. Encerra a sessão do Supabase Auth e a do Google, para o seletor de contas aparecer na próxima entrada, e volta ao login. A remoção do token de push está na seção 10.5 (fatia 7).
 - A tela lê a própria linha de `profiles` e de `profile_private`, com os estados carregando, erro e sem conexão (`design-system.md`, 7.16), e relê ao voltar de uma edição.
 
 ### 5.8 Editar perfil (`/profile/edit`)
@@ -1135,3 +1135,113 @@ Tocar numa linha de valor abre uma sheet com o avatar, o nome e "{rótulo} · {v
 ### 9.7 Testes da fatia 6
 
 Os cenários estão em `testes-referencia.md`, seção 14, além do C09 a C12 (seção 8) e do conjunto de exemplos de `docs/comprovantes-ia.md`, seção 7.
+
+## 10. Fatia 7
+
+Decisões de 30/11/2026. A fatia 7 entrega o sino, as preferências por categoria, o push com a abertura da tela certa, o pedido de permissão e a lista em texto. Os textos estão no `docs/copy.md`, seção 11 (os das notificações, em 11.1, são gravados pelo servidor); quem lê o quê, na `rls-matriz.md` (fatia 7); e as funções, no `contratos-api.md`, seção 11.
+
+**Nomes das rotas** (seção 1): `notifications` (`/notifications`) e `profileNotifications` (`/profile/notifications`). São também os nomes dos PNGs, com os sufixos do briefing (`docs/ui/referencias/fatia-7/telas-fatia-7.md`).
+
+**Regras comuns:**
+
+- **O servidor escreve o texto.** O sino e o push mostram o `title` e o `body` gravados. O app não monta texto de notificação.
+- **Leitura:** o app lê `notifications` direto, limitado pelo RLS (só as próprias), e assina o Realtime da tabela, filtrado pelo próprio `user_id`, para o ponto do sino e para a lista aberta (`arquitetura-app.md`, seção 6).
+- **A rota é do app** (10.3), derivada do `type` e do `data`.
+- **Por etapa** (`testes-referencia.md`, seção 15): **A**, 10.1 a 10.6; **B**, 10.7.
+
+### 10.1 Sino na barra superior (completa a seção 4.2)
+
+- As quatro raízes de aba (Jogos, Grupos, Cobranças e Perfil) ganham, à direita do título, o botão circular de 48 do sino (`notifications`), como no `design-system.md` (7.7). Tocar abre `/notifications`.
+- **Ponto de não lida:** aparece quando há ao menos uma notificação com `read_at` nulo. O app conta com uma consulta só de contagem ao abrir, ao voltar ao primeiro plano e a cada evento do Realtime (inserção ou leitura). Rótulo: `notificationsTitle` sem o ponto e `notificationsUnreadLabel` com ele.
+- As telas internas não mostram o sino.
+
+### 10.2 Notificações (`/notifications`)
+
+**Objetivo:** ver o histórico das notificações (RF99, RF104) e abrir cada uma no lugar certo. Fora das abas.
+
+**Conteúdo:**
+
+1. Barra interna com voltar, o título **Notificações** e, à direita, o botão de texto **Marcar todas como lidas**, só quando há alguma não lida.
+2. **Lista**, da mais nova para a mais antiga, 30 por vez, carregando as próximas 30 ao chegar ao fim. Cada linha:
+   - à esquerda, o quadrado de ícone (`design-system.md`, 7.14) da categoria: `groups` (Grupos), `sports_volleyball` (Jogos), `alarm` (Lembretes de jogo), `request_quote` (Conclusão e valores), `payments` (Cobrança diária) e `receipt_long` (Pagamentos);
+   - o `title` em `title.sm`, o `body` em `body.md` (até 3 linhas, com reticências) e a linha `notificationsTime` em `caption` `onSurfaceVariant`;
+   - não lida: o ponto `primary` de 10 à direita e o fundo um tom acima (`surfaceHigh`); lida, sem ponto e no fundo da tela.
+3. Puxar para baixo relê a primeira página.
+
+| Situação | O que acontece |
+|----------|----------------|
+| Tocar numa linha | Grava `read_at` (o servidor põe a hora, `modelo-dados.md`, 4.5) e abre a rota (10.3). Sem rota, só marca como lida |
+| **Marcar todas como lidas** | Grava `read_at` em todas as não lidas da pessoa, num `update` só. O ponto some aqui e no sino |
+| Chega uma notificação com a tela aberta | Entra no topo, não lida (Realtime) |
+| Nenhuma notificação | Estado vazio (`design-system.md`, 7.16) com o ícone `notifications`, `notificationsEmpty` e `notificationsEmptyHint` |
+| Erro ou sem conexão | Estados comuns, com **Tentar de novo**. Uma falha ao carregar a página seguinte mostra a linha de erro no fim da lista, com **Tentar de novo** |
+
+- O histórico não é apagado: a pessoa vê tudo, de 30 em 30. As notificações de uma conta excluída ficam com ela (RN104).
+- Rótulo da linha para o TalkBack: o título, o corpo, a data e, se for o caso, `notificationsUnread`.
+
+### 10.3 Abrir a rota
+
+Uma função pura do app, `notificationRoute(type, data)`, devolve a rota de cada notificação, ou nenhuma. Ela vale para o sino e para o push.
+
+| Tipo | Rota |
+|------|------|
+| `group_join_requested` | `/groups/{group_id}/requests` |
+| `group_join_decided`, com `approved` verdadeiro | `/groups/{group_id}` |
+| `group_join_decided`, com `approved` falso; `removed_from_group` | Nenhuma |
+| `game_confirmed`, `game_updated`, `game_cancelled`, `waitlist_slot_opened`, `removed_from_game`, `reminder_cancellation_deadline`, `reminder_game_start`, `reminder_complete_game`, `receiver_changed` | `/games/{game_id}` |
+| `game_completed` | `/games/{game_id}/split` |
+| `charge_created`, `charge_paid`, `charge_back_to_pending` | `/charges/{charge_id}` |
+| `penalty_waived` | `/charges/{charge_id}`; sem `charge_id` (isenção automática), `/games/{game_id}` |
+| `charge_reminder` | `/charges` (RN113) |
+| `receipt_needs_review`, `payment_received` | `/receipts/{receipt_id}` |
+| Tipo que o app não conhece (versão antiga do app) | Nenhuma |
+
+- **Como abre:** `context.go(rota)`. A aba da rota fica ativa, com a tela por cima da raiz, e o voltar leva à raiz da aba (seção 3.2). A tela relê ao abrir. Se a pessoa perdeu o acesso (removida de um jogo avulso, por exemplo), aparece o estado "não encontrado" da própria tela.
+- **Tocar no push:**
+  - **app fechado:** a notificação que abriu o app é lida depois da conferência de sessão e de termos (3.1). Com sessão, o app vai para a rota em vez da aba Jogos. Sem sessão, o push é ignorado, e o app segue para o login;
+  - **app em segundo plano:** vai para a rota;
+  - **app aberto:** o push aparece como notificação do sistema, pelo canal `voleiin` (`flutter_local_notifications`), e tocar nela vai para a rota. O ponto do sino já apareceu pelo Realtime.
+- Tocar no push também grava `read_at` da notificação, pelo `notification_id` que vem na mensagem.
+
+### 10.4 Preferências de notificação (`/profile/notifications`)
+
+**Objetivo:** ligar e desligar cada categoria de notificação (RF98). Na aba Perfil, com a barra inferior. Aberta pela linha **Notificações** de Meu perfil (10.5).
+
+**Conteúdo:**
+
+1. Barra interna com o título **Notificações**.
+2. **Aviso de permissão**, só quando o Android não deixa o VoleiIn mostrar notificações: aviso em linha (`design-system.md`, 7.14) com `notificationPrefsSystemOff` e o botão de texto **Permitir notificações**, que repete o pedido do sistema. Se o pedido volta negado sem o sistema mostrar nada (a pessoa já recusou de vez), o aviso troca para `notificationPrefsSystemBlocked`, sem botão. O app confere ao abrir a tela e ao voltar ao primeiro plano.
+3. A frase `notificationPrefsIntro`.
+4. **Seis interruptores**, nesta ordem, cada um com o rótulo e a linha de apoio (`docs/copy.md`, 11.3): Grupos, Jogos, Lembretes de jogo, Conclusão e valores, Cobrança diária e Pagamentos. Ligado = sem linha em `notification_preferences` ou `enabled` verdadeiro.
+
+| Situação | O que acontece |
+|----------|----------------|
+| Tocar num interruptor | Muda na hora e grava `(user_id, category, enabled)` por `upsert`. Sem botão de salvar |
+| Falha ao gravar ou sem conexão | O interruptor volta à posição anterior, com o `SnackBar` do erro |
+| Carregando, erro ao ler | Estados comuns, com **Tentar de novo** |
+
+- Desligar uma categoria só tira o push: as notificações dela continuam no sino (RN110).
+- No Android 10 a 12 (API 29 a 32), a permissão não é pedida: o aviso aparece só se a pessoa desligou as notificações do app nas configurações.
+
+### 10.5 Meu perfil e Sair (completa a seção 5.7)
+
+- Uma linha nova na lista de Meu perfil, depois de **Chave Pix**: **Notificações** (`profileNotifications`), sem subtítulo, que abre 10.4.
+- **Sair** (RF07) passa a, antes de encerrar a sessão: apagar a linha de `device_tokens` com o token deste aparelho e pedir ao Firebase que descarte o token (`deleteToken`). Uma falha nesses dois passos (sem conexão, por exemplo) não impede a saída. Se a linha ficar, o próximo login no aparelho a transfere (`register_device_token`), e o FCM avisa que o token descartado é inválido, o que faz a `send-push` apagá-lo.
+- **Excluir conta** (9.6): o servidor já apaga os tokens. O app também chama `deleteToken` antes de encerrar a sessão.
+
+### 10.6 Permissão e registro do aparelho
+
+- **Pedido de permissão** (Android 13 ou mais novo, API 33+): na primeira vez que a pessoa chega às abas depois do login e do aceite dos termos, o app mostra o pedido do sistema, sem tela própria antes. O pedido automático acontece uma vez por instalação. Depois disso, só pelo botão de 10.4.
+- **Registro:** com sessão, a cada abertura do app e logo depois de cada login, o app pega o token do FCM e chama `register_device_token(token, 'android')`. Quando o FCM troca o token, chama de novo. O registro acontece mesmo sem a permissão: se a pessoa permitir depois, o push já chega. Uma falha não aparece na tela e se repete na próxima abertura.
+- **Canal:** o app cria o canal `voleiin` na abertura, com o nome e a descrição do `docs/copy.md` (11.4) e importância alta.
+
+### 10.7 Compartilhar a lista (etapa B, completa a seção 7.3)
+
+- **Onde:** na barra superior do detalhe do jogo, à esquerda do menu dos admins, o botão de ícone `share` (rótulo `gameShareList`).
+- **Quem vê:** quem tem passagem `active` no jogo (RF100), com o jogo Aberto ou Confirmado.
+- **O que faz:** monta o texto do `docs/copy.md` (11.5) com o que a tela já mostra (a lista `active` e a espera com `left_at` nulo, por ordem de entrada) e abre o compartilhamento do Android (`share_plus`). Não chama o servidor.
+- O texto vem de uma função pura, `buildShareListText`, com teste unitário.
+
+### 10.8 Testes da fatia 7
+
+Os cenários estão em `testes-referencia.md`, seção 15, além dos cenários da fatia 5 que passam a esperar um aviso por pessoa (Z01, Z05 e Z15).

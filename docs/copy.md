@@ -42,6 +42,8 @@ Não entram no ARB e podem ficar no código, em inglês:
 - mensagens para quem desenvolve: `assert`, `StateError`, logs, nomes de teste;
 - a parada na abertura por variável de ambiente ausente (`setup.md`, seção 5.1). O usuário nunca a vê, porque o build de produção é gerado pelo pipeline com todas as variáveis.
 
+**Textos de notificação** (fatia 7) são de interface, mas não entram no ARB: o servidor os grava prontos em `notifications`, e o push e o sino mostram o que está gravado. Ficam numa função SQL (`private.notification_content`, `contratos-api.md`, seção 7), em pt-BR, com os textos da seção 11.1, e mudam por migração. Notificações já gravadas guardam o texto da época.
+
 ## 5. Fatia 1
 
 ### 5.1 App e navegação
@@ -911,3 +913,136 @@ O tamanho do PDF no passo 2 usa `formatFileSize`: "184 KB" abaixo de 1 MB e "2,4
 | `RECEIPT_TOO_LARGE` | `receiptTooLarge` | `errorReceiptTooLarge` | O arquivo passa de 10 MB. |
 | `DUPLICATE_TRANSACTION` | `duplicateTransaction` | `receiptDuplicate` | Este comprovante já foi usado em outro pagamento. |
 | `ACCOUNT_DELETE_BLOCKED` | `accountDeleteBlocked` | `errorAccountDeleteBlocked` | Resolva as pendências antes de excluir a conta. |
+
+## 11. Fatia 7
+
+Decisões de 30/11/2026. Telas em `docs/ui/telas.md`, seção 10. Palavras do domínio: **notificação** (o aviso, no sino ou no celular), **sino** (só em documento; na tela, o título é **Notificações**), **categoria** (o grupo de tipos que a pessoa liga ou desliga, `modelo-dados.md`, seção 3). A etapa A usa 11.1 a 11.4; a etapa B, os lembretes e a cobrança de 11.1 e a seção 11.5.
+
+### 11.1 Textos das notificações (servidor)
+
+Gravados por `private.notification_content` (seção 4). Mesmo tom das telas, em uma ou duas frases curtas, sem exclamação.
+
+**Título:**
+
+| Origem | Título | Exemplo |
+|--------|--------|---------|
+| Grupo (`group_*`, `removed_from_group`) | `{grupo}` | Vôlei de Quinta |
+| Jogo (todos os outros, menos a cobrança) | `{local} · {data}` | Quadra do Sesc · qui, 19/11 |
+| Cobrança diária | Valores a pagar | Valores a pagar |
+
+**Variáveis**, montadas pelo servidor com os formatos da seção 3, em `America/Fortaleza`: `{grupo}` = `group_name`; `{local}` = `location_name`; `{data}` = data curta de `starts_at`; `{hora}` = hora (`HH:mm`) do instante da linha; `{valor}` = dinheiro de `amount_cents` ou `total_cents`; `{n}` = `games_count`; `{nome}` = `display_name` da pessoa da linha, lido em `profiles` na hora da gravação ("Usuário removido" para conta excluída).
+
+**Corpo**, por tipo. Os exemplos usam o jogo da fatia 6: Quadra do Sesc, qui, 19/11, das 20:00 às 22:00, parte de R$ 20,84, Ana recebedora, Fábio pagador.
+
+| Tipo | Variante (pelo `data`) | Corpo | Exemplo |
+|------|------------------------|-------|---------|
+| `group_join_requested` | — | {nome} pediu para entrar no grupo. | `{nome}` = quem pediu (pelo `request_id`): "Diego pediu para entrar no grupo." |
+| `group_join_decided` | `approved` verdadeiro | Sua entrada no grupo foi aprovada. | |
+| | `approved` falso | Sua solicitação para entrar no grupo foi recusada. | |
+| `removed_from_group` | `reason` `removed` | Você foi removido do grupo. | |
+| | `reason` `archived` | O grupo foi excluído. | |
+| `game_confirmed` | — | A lista encheu. O jogo está confirmado. | |
+| `game_updated` | — | O jogo mudou. Confira o local e os horários. | O título já traz o local e a data novos |
+| `game_cancelled` | — | O jogo foi cancelado. | |
+| `waitlist_slot_opened` | `reason` `slot_freed` | Abriu uma vaga na lista. Quem entrar primeiro fica com ela. | |
+| | `reason` `limit_increased` | O limite de vagas aumentou. Quem entrar primeiro fica com a vaga. | |
+| `removed_from_game` | — | Um admin tirou você da lista. | |
+| `reminder_cancellation_deadline` | — | O prazo para cancelar sem multa termina às {hora}. | `{hora}` = `scheduled_for`: "...termina às 18:00." |
+| `reminder_game_start` | — | O jogo começa às {hora}. | `{hora}` = `scheduled_for`: "O jogo começa às 20:00." |
+| `reminder_complete_game` | — | O jogo terminou. Conclua para gerar o rateio. Se ninguém concluir, o app conclui às {hora}. | `{hora}` = `scheduled_for` + 1 hora: "...o app conclui às 23:00." (RN45) |
+| `game_completed` | `completion_mode` `manual` | O jogo foi concluído. Confira o rateio. | |
+| | `completion_mode` `automatic` | O app concluiu o jogo. Confira o rateio. | |
+| `charge_created` | `origin` `completion`, `kind` `share` | Jogo concluído. Sua parte: {valor}. | "Jogo concluído. Sua parte: R$ 20,84." |
+| | `origin` `completion`, `kind` `absence_penalty` | Jogo concluído. Multa por falta: {valor}. | |
+| | `origin` `completion`, `kind` `late_cancellation_penalty` | Jogo concluído. Multa por cancelamento: {valor}. | |
+| | `origin` `receiver_change` | {nome} passou a ser o recebedor. Sua parte: {valor}. | `{nome}` = recebedor do valor |
+| `penalty_waived` | `reason` `automatic` | Sua multa por cancelamento foi isentada. | |
+| | `reason` `manual_waiver` | Um admin isentou a sua multa. | |
+| `receiver_changed` | Quem recebe é o `new_receiver_id` | Agora você é o recebedor do jogo. | |
+| | Quem recebe é o `old_receiver_id` | {nome} passou a ser o recebedor do jogo. | `{nome}` = novo recebedor |
+| | Os outros (valor Pendente) | O recebedor mudou. Pague para {nome}. | `{nome}` = novo recebedor: "O recebedor mudou. Pague para Brunão." |
+| `charge_reminder` | `games_count` 1 | Você tem {valor} a pagar em 1 jogo. | `{valor}` = `total_cents` |
+| | `games_count` 2 ou mais | Você tem {valor} a pagar em {n} jogos. | "Você tem R$ 41,68 a pagar em 2 jogos." |
+| `charge_paid` | `paid_via` `manual` | {nome} marcou o seu valor de {valor} como pago. | `{nome}` = recebedor do valor: "Ana marcou o seu valor de R$ 20,84 como pago." |
+| | `paid_via` `receipt` | Seu comprovante foi aprovado. O valor de {valor} está Pago. | |
+| `charge_back_to_pending` | `reason` `reverted` | {nome} reverteu o pagamento. O valor de {valor} voltou para Pendente. | `{nome}` = recebedor do valor |
+| | `reason` `receipt_rejected` | {nome} recusou o seu comprovante. Veja a observação. | `{nome}` = recebedor do valor |
+| `receipt_needs_review` | — | {nome} enviou um comprovante de {valor} para você conferir. | `{nome}` = pagador: "Fábio enviou um comprovante de R$ 20,84 para você conferir." |
+| `payment_received` | — | {nome} pagou {valor}. O app conferiu o comprovante. | `{nome}` = pagador |
+
+- **Ordem das variantes de `receiver_changed`:** primeiro o novo recebedor, depois o antigo, depois os outros.
+- **Valor a pagar e jogo concluído juntos:** quem ganha valor na conclusão recebe só o `charge_created`, que começa por "Jogo concluído" (RN110). O antigo recebedor que passa a dever na troca recebe só o `charge_created` de `origin` `receiver_change`.
+- **Jogo avulso:** o título é o mesmo (`{local} · {data}`). O nome do grupo não aparece em texto de jogo.
+
+### 11.2 Sino
+
+| Chave | Texto | Onde |
+|-------|-------|------|
+| `notificationsTitle` | Notificações | Título da tela e rótulo de acessibilidade do botão do sino |
+| `notificationsUnreadLabel` | Notificações, há novas | Rótulo de acessibilidade do sino com o ponto |
+| `notificationsMarkAllRead` | Marcar todas como lidas | Botão de texto da barra (10.2) |
+| `notificationsEmpty` | Nenhuma notificação por enquanto. | Estado vazio |
+| `notificationsEmptyHint` | Os avisos dos seus grupos, jogos e valores aparecem aqui. | Linha de apoio do estado vazio |
+| `notificationsTime` | {date} · {time} | Linha da data (`formatShortDate`, `formatTime`) |
+| `notificationsUnread` | Não lida | Parte do rótulo de acessibilidade da linha |
+
+### 11.3 Preferências
+
+| Chave | Texto | Onde |
+|-------|-------|------|
+| `profileNotifications` | Notificações | Linha de Meu perfil |
+| `notificationPrefsTitle` | Notificações | Título da tela |
+| `notificationPrefsIntro` | Escolha o que chega no celular. O sino guarda tudo, mesmo o que estiver desligado. | Frase do topo (RN110) |
+| `notificationCategoryGroups` | Grupos | Interruptor |
+| `notificationCategoryGroupsHint` | Pedidos de entrada, respostas e saídas do grupo | Linha de apoio |
+| `notificationCategoryGames` | Jogos | Interruptor |
+| `notificationCategoryGamesHint` | Jogo confirmado, alterado ou cancelado, vaga aberta e saída da lista | Linha de apoio |
+| `notificationCategoryReminders` | Lembretes de jogo | Interruptor |
+| `notificationCategoryRemindersHint` | Prazo para cancelar, início do jogo e, para admins, a hora de concluir | Linha de apoio |
+| `notificationCategoryCompletion` | Conclusão e valores | Interruptor |
+| `notificationCategoryCompletionHint` | Jogo concluído, valor a pagar, multa isentada e troca de recebedor | Linha de apoio |
+| `notificationCategoryChargeReminder` | Cobrança diária | Interruptor |
+| `notificationCategoryChargeReminderHint` | Às 9h e às 20h, enquanto houver valor Pendente | Linha de apoio (RN113) |
+| `notificationCategoryPayments` | Pagamentos | Interruptor |
+| `notificationCategoryPaymentsHint` | Comprovantes para conferir, pagamentos recebidos e mudanças no seu valor | Linha de apoio |
+| `notificationPrefsSystemOff` | As notificações do VoleiIn estão desligadas no Android. Sem elas, os avisos ficam só no sino. | Aviso em linha (10.4) |
+| `notificationPrefsAllow` | Permitir notificações | Botão do aviso |
+| `notificationPrefsSystemBlocked` | Para receber os avisos, ative as notificações do VoleiIn nas configurações do Android. | Aviso em linha, quando o Android não mostra mais o pedido |
+
+A falha ao salvar usa a conversão de erros de sempre (`SnackBar`), e o interruptor volta à posição anterior.
+
+### 11.4 Canal do Android
+
+O Android mostra estes textos nas configurações de notificação do app.
+
+| Chave | Texto | Onde |
+|-------|-------|------|
+| `notificationChannelName` | Avisos | Nome do canal `voleiin` |
+| `notificationChannelDescription` | Jogos, valores e pagamentos | Descrição do canal |
+
+### 11.5 Lista em texto (etapa B)
+
+| Chave | Texto | Onde |
+|-------|-------|------|
+| `gameShareList` | Compartilhar lista | Botão da barra do detalhe e rótulo de acessibilidade (10.7) |
+| `shareListHeader` | \*{location}\* | 1ª linha, em negrito no WhatsApp |
+| `shareListWhen` | {group} · {date} · {start} às {end} | 2ª linha |
+| `shareListWhenNoGroup` | {date} · {start} às {end} | 2ª linha do jogo avulso |
+| `shareListSlots` | {occupied} de {limit} vagas | 3ª linha |
+| `shareListItem` | {position}. {name} | Uma linha por pessoa |
+| `shareListWaitlist` | Lista de espera | Título da espera, só quando há alguém nela |
+
+**Formato** (RF100), com uma linha em branco entre os blocos, sem linha em branco no fim. `{name}` é o apelido ou o nome (RN100), e as duas listas seguem a ordem de entrada (RN52), como no detalhe do jogo. Com o jogo da fatia 6 e o limite de 12:
+
+```
+*Quadra do Sesc*
+Vôlei de Quinta · qui, 19/11 · 20:00 às 22:00
+3 de 12 vagas
+
+1. Ana
+2. Brunão
+3. Carlinha
+
+Lista de espera
+1. Edu
+```

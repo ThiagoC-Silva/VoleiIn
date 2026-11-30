@@ -153,7 +153,8 @@ O app lê com `String.fromEnvironment` e para logo na abertura com uma mensagem 
 | `RECEIPT_MODEL` | `supabase/functions/.env` | `supabase secrets set` | Modelo da Claude API, trocável sem novo deploy (`stacks.md`, 6.2). Desde a medição de 25/11/2026, `claude-haiku-5-5` (`comprovantes-ia.md`, seção 9) |
 | `INTERNAL_FUNCTION_KEY` | `supabase/functions/.env` e o Vault local (segredo `internal_function_key`), com o valor só do local `local-internal-key-voleiin`, gravado pelo `seed.sql` | `supabase secrets set` e o Vault da produção, com o mesmo valor, gerado na hora | `storage-cleanup`, chamada pelo `pg_cron` (fatia 6) |
 | `project_url` (Vault) | `http://kong:8000`, o gateway visto de dentro da rede do Docker, gravado pelo `seed.sql` | `https://zmokpmovphikmobynssy.supabase.co`, gravado no Vault da produção | Endereço que o `pg_cron` chama pelo `pg_net` (research R9 de `specs/011-pagamentos-etapa-c`) |
-| `FCM_SERVICE_ACCOUNT` | `supabase/functions/.env` | `supabase secrets set` | `send-push` (fatia 7) |
+| `FCM_SERVICE_ACCOUNT` | `supabase/functions/.env`, com o JSON da conta de serviço em base64 numa linha (`base64 -w0`) | `supabase secrets set`, do mesmo jeito | `send-push` (fatia 7, seção 7) |
+| `FCM_BASE_URL`, `GOOGLE_TOKEN_URL` | Só no `functions serve` dos testes (`scripts/functions-serve-stub.sh`), apontando para o dublê do FCM. Sem elas, a função usa `https://fcm.googleapis.com` e `https://oauth2.googleapis.com/token` | Não se definem | Testes de `send-push` (fatia 7), como o `ANTHROPIC_BASE_URL` da fatia 6 |
 | SMTP do Resend | Não se aplica (Mailpit) | Painel, Auth → SMTP: host `smtp.resend.com`, usuário `resend`, senha = chave da API do Resend | E-mails de autenticação |
 
 O SMTP e o limite de e-mails por hora só são configurados pelo painel: o `supabase config push` não os leva.
@@ -221,7 +222,16 @@ Feito pelo responsável na Claude Console (`platform.claude.com`), antes da sess
 
 ## 7. Firebase (fatia 7)
 
-Um projeto Firebase, `voleiin`, com um app Android `br.com.voleiin`. `flutterfire configure` gera `app/lib/firebase_options.dart` e `app/android/app/google-services.json`. Os dois vão para o Git: identificam o projeto e não são segredo, como a chave pública do Supabase. A credencial que envia push é a `FCM_SERVICE_ACCOUNT`, que fica só no servidor.
+Um projeto Firebase, `voleiin`, com um app Android `br.com.voleiin`. `flutterfire configure` gera `app/lib/firebase_options.dart` e `app/android/app/google-services.json`. Os dois vão para o Git: identificam o projeto e não são segredo, como a chave pública do Supabase. A credencial que envia push é a `FCM_SERVICE_ACCOUNT`, que fica só no servidor. O mesmo projeto Firebase atende o local e a produção: o FCM é grátis, e o token do aparelho já diz para onde vai o push.
+
+**Feito pelo responsável, antes da sessão 2 da etapa A** (decisão de 30/11/2026). A chave nunca passa pela conversa com o agente.
+
+1. No console do Firebase (`console.firebase.google.com`), criar o projeto `voleiin`, sem o Google Analytics, no plano grátis (Spark).
+2. Adicionar um app Android com o pacote `br.com.voleiin`. Não é preciso baixar o `google-services.json`: o `flutterfire configure` o gera na sessão 3.
+3. Em Configurações do projeto → Contas de serviço, gerar uma chave privada (JSON) e guardá-la fora do repositório (por exemplo, `~/voleiin-fcm.json`).
+4. Gravar no `supabase/functions/.env` a linha `FCM_SERVICE_ACCOUNT=` seguida da saída de `base64 -w0 ~/voleiin-fcm.json`.
+
+**Na sessão 3 da etapa A:** o responsável roda `! firebase login`, e o agente roda `flutterfire configure --project=<id do projeto> --platforms=android --android-package-name=br.com.voleiin` em `app/`. **Na sessão 4:** o responsável roda `! supabase secrets set FCM_SERVICE_ACCOUNT=$(base64 -w0 ~/voleiin-fcm.json) --project-ref zmokpmovphikmobynssy`.
 
 ## 8. Seeds de desenvolvimento
 
@@ -282,7 +292,7 @@ Diego continua sem grupo: a solicitação pendente não é contexto (RN107), e e
 | 4 | Sete jogos: Aberto, Confirmado (com espera), em andamento, Cancelado, com o prazo vencido, um com a Carla como recebedora e um avulso; passagens canceladas no prazo e fora dele (tabela acima) |
 | 5 | Etapa A: um jogo Concluído com valores e um aguardando conclusão (tabela acima). Etapa B: uma multa Pendente e um valor Isento, no Quinta com multas (tabela acima). Etapa C: troca de recebedor, no Quinta com troca (tabela acima) |
 | 6 | Etapa A: um valor Pago marcado pela Ana, o da Carla no Quinta concluído (tabela acima). Etapa B: um jogo do Quinta com valores Em análise e Pago por comprovante, e comprovantes nos três status. O `seed.sql` não envia arquivos: os decididos ficam com o arquivo já apagado, e o Em análise, com um caminho sem arquivo (a tela mostra o erro de abrir). Os fluxos enviam os próprios arquivos. Etapa C: nada (cada fluxo cria a conta que exclui) |
-| 7 | Notificações lidas e não lidas, preferências desligadas |
+| 7 | Etapa A: notificações lidas e não lidas da Ana e do Bruno, de tipos das quatro primeiras categorias, com textos finais, e a categoria **Cobrança diária** desligada para o Bruno. Etapa B: nada (os fluxos L27 e L29 preparam o próprio jogo, como o L22) |
 
 Jogos com horário relativo usam `now()` (por exemplo, `now() + interval '2 days'`), para o seed continuar válido em qualquer data.
 
