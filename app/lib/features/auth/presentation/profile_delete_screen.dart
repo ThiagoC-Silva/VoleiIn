@@ -15,6 +15,7 @@ import '../../../shared/widgets/snack.dart';
 import '../data/auth_repository.dart';
 import '../data/profile_repository.dart';
 import '../domain/delete_block_reason.dart';
+import '../../notifications/presentation/notifications_providers.dart';
 
 /// Excluir conta (RF13; docs/ui/telas.md, 9.6; profileDelete*.png). O app não
 /// antecipa os bloqueios: mostra os que o servidor devolver (RN103).
@@ -64,7 +65,10 @@ class _ProfileDeleteScreenState extends ConsumerState<ProfileDeleteScreen> {
       return;
     }
 
-    // A conta já foi excluída: a saída local não tem como voltar atrás.
+    // A conta já foi excluída: a saída local não tem como voltar atrás. O
+    // servidor já apagou os tokens; o Firebase descarta o do aparelho
+    // (docs/ui/telas.md, 10.5).
+    await ref.read(pushDeviceProvider).discard();
     try {
       await ref.read(authRepositoryProvider).signOutAfterDeletion();
     } on AppException {

@@ -23,6 +23,7 @@ void main() {
   Future<void> tapSignOut(WidgetTester tester) async {
     final signOut = find.text(l10nPt.authLogout);
     await tester.ensureVisible(signOut);
+    await tester.pumpAndSettle();
     await tester.tap(signOut);
     await tester.pumpAndSettle();
   }

@@ -137,11 +137,13 @@ void main() {
       await pumpUntil(tester, dot());
 
       await tapReady(tester, find.byTooltip(l10nPt.notificationsUnreadLabel));
+      // A mais nova fica no topo; uma rodada anterior do L27 deixa outra.
       final title = 'L27 · ${formatShortDate(start)}';
       await pumpUntil(tester, find.text(title));
-      expect(find.text('O jogo foi cancelado.'), findsOneWidget);
+      final cancelled = find.text('O jogo foi cancelado.');
+      expect(cancelled, findsWidgets);
 
-      await tapReady(tester, find.text('O jogo foi cancelado.'));
+      await tapReady(tester, cancelled.first);
       await pumpUntil(tester, find.text(l10nPt.gameStatusCancelled));
       expect(find.text('L27'), findsWidgets);
 
@@ -200,7 +202,7 @@ void main() {
     expect(isOn(), isFalse);
 
     // Volta ao Perfil, reabre o app e entra de novo na tela.
-    await tester.pageBack();
+    await tapReady(tester, find.byTooltip(l10nPt.commonBack));
     await pumpUntil(tester, find.text(l10nPt.profileNotifications));
     await tester.pumpWidget(Container());
     await tester.pumpWidget(const ProviderScope(child: VoleiInApp()));

@@ -73,7 +73,9 @@ app/integration_test/       # fluxos de ponta a ponta no emulador
 | `share_plus` | Compartilhar o código do grupo (fatia 3), o link do jogo (fatia 8) e a lista em texto (fatia 7) |
 | `url_launcher` | Abrir o link do Google Maps do jogo, o discador e o WhatsApp no perfil de outra pessoa (fatia 4, decisão de 16/11/2026), e o PDF do comprovante (fatia 6). Mantido pelo time do Flutter, sem custo |
 | `file_picker` | Escolher o PDF do comprovante (fatia 6). A imagem vem do `image_picker`, reduzida a 2.576 px no maior lado |
-| `app_links`, `firebase_core`, `firebase_messaging`, `flutter_local_notifications` | Entram nas fatias que os usam (`stacks.md`, 3.1) |
+| `firebase_core`, `firebase_messaging` | Token do FCM e o push tocado (fatia 7). O app usa o token de registro (`getToken`), o alvo da `send-push`, e não o FID do `register()` do `firebase_messaging` 17. Sem o Firebase iniciado (testes de integração), a camada `core/push/` não faz nada |
+| `flutter_local_notifications` | Mostra o push que chega com o app aberto e cria o canal `voleiin` (fatia 7). Pede o desugaring e o `compileSdk` 37 no Gradle |
+| `app_links` | Entra na fatia que o usa (`stacks.md`, 3.1) |
 | `http` | Já vem com `supabase_flutter`; declarada porque a conversão de erros cita `ClientException` (seção 7) |
 | `mocktail` (dev) | Dublês nos testes |
 | `flutter_lints` (dev) | Regras do `dart analyze` |
@@ -146,6 +148,8 @@ class AttendanceNotifier extends AsyncNotifier<Attendance> {
 final attendanceProvider = AsyncNotifierProvider.autoDispose
     .family<AttendanceNotifier, Attendance, String>(AttendanceNotifier.new);
 ```
+
+**Assinatura pronta também é sinal** (fatia 7): o que muda entre a primeira leitura e a confirmação da assinatura não chega pelo Realtime. Quem precisa do valor certo, como o ponto do sino, relê quando a assinatura fica pronta (`RealtimeSubscribeStatus.subscribed`). O provider que se refaz a cada evento (`invalidateSelf`) não pode fazer isso, porque cada refação assina de novo; o do sino relê o valor sem refazer a assinatura.
 
 As tabelas que entram na publicação `supabase_realtime` são as do `stacks.md` (seção 4.1): `games`, `game_participants`, `game_waitlist` e `notifications`. A inclusão é feita por migração, na fatia que usa cada uma.
 

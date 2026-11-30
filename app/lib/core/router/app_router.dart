@@ -35,6 +35,8 @@ import '../../features/groups/presentation/group_new_screen.dart';
 import '../../features/groups/presentation/group_requests_screen.dart';
 import '../../features/groups/presentation/group_screen.dart';
 import '../../features/groups/presentation/groups_screen.dart';
+import '../../features/notifications/presentation/notification_prefs_screen.dart';
+import '../../features/notifications/presentation/notifications_screen.dart';
 import '../../features/payments/presentation/charge_screen.dart';
 import '../../features/payments/presentation/receipt_screen.dart';
 import '../../features/splits/presentation/charges_screen.dart';
@@ -138,6 +140,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         name: Routes.gamesNew,
         builder: (context, state) =>
             GameNewScreen(groupId: state.uri.queryParameters['groupId']),
+      ),
+      // O sino abre de qualquer aba e cobre a barra (telas.md, 10.2).
+      GoRoute(
+        path: Routes.notificationsPath,
+        name: Routes.notifications,
+        builder: (context, state) => const NotificationsScreen(),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
@@ -326,6 +334,13 @@ final routerProvider = Provider<GoRouter>((ref) {
                     name: Routes.profilePassword,
                     parentNavigatorKey: _rootNavigatorKey,
                     builder: (context, state) => const ProfilePasswordScreen(),
+                  ),
+                  // Com a barra, na aba Perfil (telas.md, 10.4).
+                  GoRoute(
+                    path: Routes.profileNotificationsPath,
+                    name: Routes.profileNotifications,
+                    builder: (context, state) =>
+                        const NotificationPrefsScreen(),
                   ),
                   GoRoute(
                     path: Routes.profileDeletePath,

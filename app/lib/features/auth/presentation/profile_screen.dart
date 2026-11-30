@@ -10,6 +10,7 @@ import '../../../shared/widgets/avatar.dart';
 import '../../../shared/widgets/root_tab_scaffold.dart';
 import '../../../shared/widgets/snack.dart';
 import '../../../shared/widgets/state_views.dart';
+import '../../notifications/presentation/notifications_providers.dart';
 import '../data/auth_repository.dart';
 import '../domain/own_profile.dart';
 import '../domain/pix_key.dart';
@@ -46,7 +47,10 @@ class _ProfileView extends ConsumerWidget {
 
   Future<void> _signOut(BuildContext context, WidgetRef ref) async {
     try {
-      // Sem confirmação (telas.md, 5.7). O roteador volta ao login.
+      // Sem confirmação (telas.md, 5.7). Antes, o token do aparelho sai do
+      // servidor e do Firebase, sem impedir a saída (10.5). O roteador volta
+      // ao login.
+      await ref.read(pushDeviceProvider).unregister();
       await ref.read(authRepositoryProvider).signOut();
     } catch (error) {
       if (context.mounted) showErrorSnack(context, error);
@@ -120,6 +124,12 @@ class _ProfileView extends ConsumerWidget {
               title: l10n.profilePix,
               subtitle: pixSubtitle,
               onTap: () => context.pushNamed(Routes.profilePix),
+            ),
+            // Depois de Chave Pix, sem subtítulo (telas.md, 10.5).
+            ArrowRow(
+              icon: Symbols.notifications,
+              title: l10n.profileNotifications,
+              onTap: () => context.pushNamed(Routes.profileNotifications),
             ),
             if (auth.hasEmailAccess) ...[
               ArrowRow(

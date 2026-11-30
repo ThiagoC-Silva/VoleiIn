@@ -71,10 +71,15 @@ void main() {
     expect(find.byType(VoleiBottomNav), findsOneWidget);
     double? previous;
     for (final (category, label, hint) in rows) {
-      expect(find.text(label), findsOneWidget, reason: label);
-      expect(find.text(hint), findsOneWidget, reason: hint);
+      // "Grupos" e "Jogos" também estão na barra inferior.
+      Finder inRow(String text) => find.descendant(
+        of: find.byKey(Key('notificationCategory-${category.value}')),
+        matching: find.text(text),
+      );
+      expect(inRow(label), findsOneWidget, reason: label);
+      expect(inRow(hint), findsOneWidget, reason: hint);
       expect(isOn(tester, category.value), isTrue, reason: label);
-      final y = tester.getTopLeft(find.text(label)).dy;
+      final y = tester.getTopLeft(inRow(label)).dy;
       if (previous != null) expect(y, greaterThan(previous), reason: label);
       previous = y;
     }
@@ -100,6 +105,7 @@ void main() {
     await h.pumpApp(tester, location: path);
 
     await tester.ensureVisible(switchOf('charge_reminder'));
+    await tester.pumpAndSettle();
     await tester.tap(switchOf('charge_reminder'));
     await tester.pumpAndSettle();
 
@@ -117,6 +123,7 @@ void main() {
     await h.pumpApp(tester, location: path);
 
     await tester.ensureVisible(switchOf('charge_reminder'));
+    await tester.pumpAndSettle();
     await tester.tap(switchOf('charge_reminder'));
     await tester.pumpAndSettle();
 

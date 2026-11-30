@@ -113,6 +113,15 @@ class Routes {
   static const String profileDelete = 'profileDelete';
   static const String profileDeletePath = 'delete';
 
+  /// `/profile/notifications`: as preferências, na aba Perfil, com a barra
+  /// (telas.md, 10.4).
+  static const String profileNotifications = 'profileNotifications';
+  static const String profileNotificationsPath = 'notifications';
+
+  /// `/notifications`: o sino, fora das abas (telas.md, 10.2).
+  static const String notifications = 'notifications';
+  static const String notificationsPath = '/notifications';
+
   /// Rotas de acesso: abrem sem sessão (docs/ui/telas.md, 3.1).
   static const Set<String> accessPaths = {
     loginPath,

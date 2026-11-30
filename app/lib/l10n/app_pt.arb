@@ -1307,5 +1307,38 @@
   "deleteBlockedGameSoleAdmin": "Você é o único admin de um jogo. Indique outro admin.",
   "deleteBlockedGameReceiver": "Você é o recebedor de um jogo. Indique outro recebedor.",
   "deleteBlockedUnfinishedGame": "Você está num jogo que ainda não foi concluído. Espere a conclusão.",
-  "errorAccountDeleteBlocked": "Resolva as pendências antes de excluir a conta."
+  "errorAccountDeleteBlocked": "Resolva as pendências antes de excluir a conta.",
+  "notificationsTitle": "Notificações",
+  "notificationsUnreadLabel": "Notificações, há novas",
+  "notificationsMarkAllRead": "Marcar todas como lidas",
+  "notificationsEmpty": "Nenhuma notificação por enquanto.",
+  "notificationsEmptyHint": "Os avisos dos seus grupos, jogos e valores aparecem aqui.",
+  "notificationsTime": "{date} · {time}",
+  "@notificationsTime": {
+    "placeholders": {
+      "date": {"type": "String"},
+      "time": {"type": "String"}
+    }
+  },
+  "notificationsUnread": "Não lida",
+  "profileNotifications": "Notificações",
+  "notificationPrefsTitle": "Notificações",
+  "notificationPrefsIntro": "Escolha o que chega no celular. O sino guarda tudo, mesmo o que estiver desligado.",
+  "notificationCategoryGroups": "Grupos",
+  "notificationCategoryGroupsHint": "Pedidos de entrada, respostas e saídas do grupo",
+  "notificationCategoryGames": "Jogos",
+  "notificationCategoryGamesHint": "Jogo confirmado, alterado ou cancelado, vaga aberta e saída da lista",
+  "notificationCategoryReminders": "Lembretes de jogo",
+  "notificationCategoryRemindersHint": "Prazo para cancelar, início do jogo e, para admins, a hora de concluir",
+  "notificationCategoryCompletion": "Conclusão e valores",
+  "notificationCategoryCompletionHint": "Jogo concluído, valor a pagar, multa isentada e troca de recebedor",
+  "notificationCategoryChargeReminder": "Cobrança diária",
+  "notificationCategoryChargeReminderHint": "Às 9h e às 20h, enquanto houver valor Pendente",
+  "notificationCategoryPayments": "Pagamentos",
+  "notificationCategoryPaymentsHint": "Comprovantes para conferir, pagamentos recebidos e mudanças no seu valor",
+  "notificationPrefsSystemOff": "As notificações do VoleiIn estão desligadas no Android. Sem elas, os avisos ficam só no sino.",
+  "notificationPrefsAllow": "Permitir notificações",
+  "notificationPrefsSystemBlocked": "Para receber os avisos, ative as notificações do VoleiIn nas configurações do Android.",
+  "notificationChannelName": "Avisos",
+  "notificationChannelDescription": "Jogos, valores e pagamentos"
 }

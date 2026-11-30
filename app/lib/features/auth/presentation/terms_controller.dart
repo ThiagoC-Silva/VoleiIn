@@ -7,6 +7,7 @@ import '../data/terms_repository.dart';
 import '../domain/terms.dart';
 import 'auth_providers.dart';
 import '../../../core/submit_controller.dart';
+import '../../notifications/presentation/notifications_providers.dart';
 
 /// Resultado do Aceitar e continuar.
 enum TermsAcceptResult {
@@ -53,8 +54,11 @@ class TermsController extends SubmitController {
     return TermsAcceptResult.failed;
   }
 
-  Future<AppException?> signOut() =>
-      submit(() => ref.read(authRepositoryProvider).signOut());
+  /// O mesmo Sair de Meu perfil, com o token do aparelho (telas.md, 10.5).
+  Future<AppException?> signOut() => submit(() async {
+    await ref.read(pushDeviceProvider).unregister();
+    await ref.read(authRepositoryProvider).signOut();
+  });
 }
 
 final termsControllerProvider =
