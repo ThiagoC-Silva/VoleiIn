@@ -49,7 +49,7 @@ scripts/              # emulador e testes de integração com limite de memória
 | Supabase CLI | 2.122.1, a mesma fixada no CI (`supabase/setup-cli`, decisão de 16/11/2026). Para atualizar, troque as duas juntas, num PR próprio, com o CI verde | Banco local, migrações, testes pgTAP, Edge Functions | Pacote `.deb` das *releases* do GitHub |
 | Deno | 2.x | Testes das Edge Functions e de concorrência | `curl -fsSL https://deno.land/install.sh \| sh` |
 | `uv` e Spec Kit | `uv` atual; `specify-cli` 1.4 ou superior | Especificação de cada fatia | `curl -LsSf https://astral.sh/uv/install.sh \| sh`; `uv tool install specify-cli --from git+https://github.com/github/spec-kit.git` |
-| Firebase CLI e FlutterFire CLI | Atual | Configurar o FCM (fatia 7) | Binário oficial do Firebase; `dart pub global activate flutterfire_cli` |
+| Firebase CLI e FlutterFire CLI | Atual | Configurar o FCM (fatia 7) | `npm install -g firebase-tools` (ou o binário oficial); `dart pub global activate flutterfire_cli` |
 
 **Emuladores (AVD):** dois, ambos com imagem **Google Play** (exigida pelo login com Google e pelo push):
 - `voleiin_api29`: API 29 (Android 10), a versão mínima (RNF01);
@@ -231,7 +231,7 @@ Um projeto Firebase, `voleiin`, com um app Android `br.com.voleiin`. `flutterfir
 3. Em Configurações do projeto → Contas de serviço, gerar uma chave privada (JSON) e guardá-la fora do repositório (por exemplo, `~/voleiin-fcm.json`).
 4. Gravar no `supabase/functions/.env` a linha `FCM_SERVICE_ACCOUNT=` seguida da saída de `base64 -w0 ~/voleiin-fcm.json`.
 
-**Na sessão 3 da etapa A:** o responsável roda `! firebase login`, e o agente roda `flutterfire configure --project=<id do projeto> --platforms=android --android-package-name=br.com.voleiin` em `app/`. **Na sessão 4:** o responsável roda `! supabase secrets set FCM_SERVICE_ACCOUNT=$(base64 -w0 ~/voleiin-fcm.json) --project-ref zmokpmovphikmobynssy`.
+**Na sessão 3 da etapa A:** o responsável roda `! firebase login`, e o agente roda `flutterfire configure --project=<id do projeto> --platforms=android --android-package-name=br.com.voleiin` em `app/`. **Feito em 30/11/2026:** o Firebase CLI entrou pelo npm do nvm (`npm install -g firebase-tools`, sem sudo), e o FlutterFire CLI, por `dart pub global activate flutterfire_cli`, chamado por `~/.pub-cache/bin/flutterfire` (a pasta não está no PATH). O `firebase login` faz perguntas e abre o navegador: o responsável o roda no próprio terminal, porque o `!` não aceita resposta no meio. O `flutterfire configure --yes` registrou o app Android no projeto e acrescentou o plugin `com.google.gms.google-services` ao Gradle. **Na sessão 4:** o responsável roda `! supabase secrets set FCM_SERVICE_ACCOUNT=$(base64 -w0 ~/voleiin-fcm.json) --project-ref zmokpmovphikmobynssy`.
 
 ## 8. Seeds de desenvolvimento
 

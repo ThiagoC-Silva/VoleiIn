@@ -29,10 +29,18 @@
 
 ## Sessão 3 — App
 
-- [ ] T012 PNGs da etapa A em `docs/ui/referencias/fatia-7/`; `flutterfire configure` (`docs/setup.md`, seção 7)
-- [ ] T013 Testes antes: U16, S90 a S94, L27, L28
-- [ ] T014 Sino, preferências, permissão, registro do token e abertura da rota (`docs/ui/telas.md`, seção 10)
-- [ ] T015 `dart format`, `dart analyze` e `flutter test` verdes
+- [x] T012 PNGs da etapa A em `docs/ui/referencias/fatia-7/`; `flutterfire configure` (`docs/setup.md`, seção 7)
+- [x] T013 Testes antes: U16, S90 a S94, S96, S97, L27, L28
+- [x] T014 Sino, preferências, permissão, registro do token e abertura da rota (`docs/ui/telas.md`, seção 10)
+- [x] T015 `dart format`, `dart analyze` e `flutter test` verdes
+
+**Sessão 3 concluída em 30/11/2026** no *branch* `fatia-7/app-a`: `dart format`, `dart analyze` e `flutter test` (766 testes) verdes, e L27 e L28 verdes no emulador da API 36. Os PNGs entraram na `main` antes (*commit* "PNGs da fatia 7"); o Firebase, num *commit* próprio ("Configura o Firebase no app"); os testes, antes do código, no *commit* "Testes da etapa A da fatia 7 no app, antes do código", com a saída da falha. Depois dele, sem resultado esperado alterado:
+
+- **Montagem dos testes:** o S92 procura o nome e a linha de apoio dentro de cada linha, porque "Grupos" e "Jogos" também estão na barra inferior; o S92 e o S93 dão um `pumpAndSettle` depois do `ensureVisible`, sem o qual o toque caía fora da tela; o L27 toca na linha mais nova, porque uma rodada anterior deixa outra notificação do jogo `L27`; o L28 volta pelo botão de voltar do app (`commonBack`), e não pelo `pageBack`, que procura o botão padrão.
+- **Achados:** o `upsert` documentado da preferência é recusado pelo PostgREST (research R12; `contratos-api.md`, seção 9); a notificação que chega antes da assinatura do Realtime ficar pronta não acendia o ponto (research R13; `arquitetura-app.md`, seção 6).
+- **App:** a feature `notifications` (modelos, `notificationRoute`, repositório, providers, sino, Notificações, Preferências e o `PushListener`), a camada `core/push/` com o Firebase, as notificações locais e o canal nativo do `MainActivity` (research R13), o sino em `RootTabScaffold`, o pedido automático de permissão em `AppShell`, a linha Notificações e o Sair com o token em Meu perfil, o `deleteToken` em Excluir conta e no Sair dos termos, e os textos de 11.2 a 11.4 no ARB.
+- **Documentos:** `telas.md` (10.2, 10.4 e 10.6), `contratos-api.md` (seção 9), `arquitetura-app.md` (seções 3 e 6), `setup.md` (seção 7), `rastreabilidade.md` e `CLAUDE.md`.
+- **Para a sessão 4:** L27 e L28 também na API 29 (na 29, o pedido de permissão não existe); o canal `voleiin` e a abertura pelo push só aparecem no M11, com o build da produção e a `FCM_SERVICE_ACCOUNT` na produção.
 
 ## Sessão 4 — Validação
 

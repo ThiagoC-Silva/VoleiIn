@@ -491,7 +491,7 @@ Sem permissão de execução para o app.
 | `profile_private` | Edita telefone, visibilidade e chave Pix da própria linha (fatia 2). A linha já existe, criada com o perfil | `PIX_KEY_IN_USE` (*trigger*), constraints | RF10 a RF12, RN105 |
 | `terms_acceptances` | Insere o próprio aceite, uma linha por documento, só na versão vigente (fatia 2) | Constraints, `42501` com versão que não é a vigente | RF105 |
 | `device_tokens` | Apaga os próprios tokens (logout, fatia 7). O registro é por `register_device_token` (seção 11) | — | RF07, RF88 |
-| `notification_preferences` | Liga e desliga categorias, por `upsert` de `(user_id, category, enabled)` (fatia 7) | Constraints | RF98 |
+| `notification_preferences` | Liga e desliga categorias, gravando `(user_id, category, enabled)` em dois passos: `insert` com `on conflict do nothing` e depois `update` de `enabled`. O `upsert` do PostgREST (`merge-duplicates`) regrava `user_id` e `category` no conflito e é recusado (`42501`), porque o `update` liberado é só o de `enabled` (`rls-matriz.md`, fatia 7; decisão de 30/11/2026) (fatia 7) | Constraints | RF98 |
 | `notifications` | Grava só `read_at`. A *trigger* troca o valor enviado por `now()` e não desfaz a leitura (`modelo-dados.md`, 4.5) | — | RF99 |
 | Storage | Envia fotos e comprovantes, conforme as políticas e limites da seção 7 do `modelo-dados.md`. A foto do grupo é enviada pelo admin antes de `update_group` (fatia 3) | Erros do Storage | RF09, RF14, RF18, RF78 |
 | Supabase Auth | Cadastro, login (e-mail e Google), confirmação, recuperação e troca de e-mail por código de 6 dígitos (`verifyOTP`, ADR 0017), troca de senha e logout | Erros do Auth (`docs/copy.md`) | RF01 a RF07, RF106 a RF108 |

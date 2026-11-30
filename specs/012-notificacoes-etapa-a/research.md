@@ -67,3 +67,16 @@ Escolhas de implementação que só interpretam os documentos. Nenhuma muda regr
 ## R11. Seed
 
 - **Decisão:** um bloco no fim do `seed.sql` grava, por `emit_notification`, notificações da Ana e do Bruno das quatro primeiras categorias (`groups`, `games`, `game_reminders`, `completion`), com os grupos e jogos do seed, espalha o `created_at` nas últimas horas e marca parte como lida. O Bruno ganha `(charge_reminder, false)`. As notificações que as funções chamadas pelo seed já emitem ficam, agora com o texto final.
+
+## R12. Gravação da preferência (sessão 3)
+
+- **Achado:** o `upsert` do PostgREST (`Prefer: resolution=merge-duplicates`) monta `on conflict do update set user_id = ..., category = ..., enabled = ...`, com todas as colunas do corpo, e é recusado (`42501`), porque a `rls-matriz.md` libera o `update` só de `enabled`. O NR05 usou `do update set enabled` escrito à mão e não pegou isso.
+- **Decisão:** manter o privilégio da matriz e gravar em dois passos: `insert` com `on conflict do nothing` (`ignoreDuplicates`) e depois `update` de `enabled`. Toda falha volta o interruptor, e o estado do banco fica certo em qualquer ponto em que a sequência pare. Conferido pelo PostgREST no banco local, como o Bruno, e no L28. `contratos-api.md`, seção 9, atualizado.
+- **Alternativa recusada:** liberar o `update` de `user_id` e `category`. Funcionaria com uma chamada, porque o RLS segura o `user_id`, mas abriria privilégio além do que a matriz pede.
+
+## R13. Permissão, token e canal no app (sessão 3)
+
+- **Uma vez por instalação, sem guardar nada:** o `firebase_messaging` não diz se o pedido já foi feito. O `MainActivity` responde no canal `br.com.voleiin/notifications` (`state`) o nível da API, `areNotificationsEnabled`, `POST_NOTIFICATIONS` concedida e `shouldShowRequestPermissionRationale`. O pedido automático só acontece na API 33+, sem a permissão e sem a explicação, o que vale antes do primeiro pedido (e depois da recusa de vez, quando o pedido volta sem aparecer). Uma marca em memória evita repetir na mesma abertura. Depois de um pedido, a explicação presente é "negada" (o pedido ainda aparece), e ausente é "negada de vez" (`telas.md`, 10.4 e 10.6).
+- **Token:** o `firebase_messaging` 17 marcou o `getToken` como obsoleto, em favor do `register()` e do FID. A `send-push` envia para o token de registro (`message.token` da API HTTP v1), e o app continua com o `getToken`, com o `ignore` comentado. Trocar para o FID mudaria o servidor e fica fora da etapa.
+- **Camadas:** `core/push/push_messaging.dart` esconde o Firebase, as notificações locais e o canal nativo atrás de `PushMessaging`, trocada por um dublê nos testes. Sem o Firebase iniciado (testes de integração), não faz nada. O `PushListener`, acima do roteador, registra o token com sessão e a cada troca, cria o canal `voleiin` e abre a rota do push. O push que abre o app fechado espera a conferência dos termos.
+- **Ponto do sino e Realtime:** o primeiro L27 falhou porque a notificação chegou entre a contagem e a confirmação da assinatura. O repositório passa a avisar também quando a assinatura fica pronta, e o provider do sino relê a contagem sem refazer a assinatura (`arquitetura-app.md`, seção 6).

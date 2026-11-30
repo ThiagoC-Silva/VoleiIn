@@ -120,8 +120,8 @@ class AuthRepository {
     );
   });
 
-  /// Encerra a sessão do Supabase Auth e a do Google (RF07). A remoção do
-  /// token de push entra na fatia 7.
+  /// Encerra a sessão do Supabase Auth e a do Google (RF07). O token de push
+  /// sai antes, por `PushDevice.unregister` (docs/ui/telas.md, 10.5).
   Future<void> signOut() => guard(() async {
     await _auth.signOut();
     await _google.signOut();

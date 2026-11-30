@@ -13,12 +13,17 @@ class InnerAppBar extends StatelessWidget implements PreferredSizeWidget {
     required this.title,
     this.onBack,
     this.showBack = true,
+    this.actions,
     super.key,
   });
 
   final String title;
   final VoidCallback? onBack;
   final bool showBack;
+
+  /// Botões à direita do título, como o de texto de Notificações
+  /// (docs/ui/telas.md, 10.2).
+  final List<Widget>? actions;
 
   /// A altura cresce com a fonte do sistema no `build`; esta é a base.
   @override
@@ -51,6 +56,7 @@ class InnerAppBar extends StatelessWidget implements PreferredSizeWidget {
             )
           : null,
       title: Text(title, style: theme.textTheme.titleLarge, maxLines: 2),
+      actions: actions,
     );
   }
 

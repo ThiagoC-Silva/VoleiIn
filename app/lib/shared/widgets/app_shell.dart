@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 import '../../features/games/presentation/games_providers.dart';
+import '../../features/notifications/presentation/notifications_providers.dart';
 import '../../l10n/app_localizations.dart';
 import 'bottom_nav.dart';
 
@@ -12,16 +13,31 @@ import 'bottom_nav.dart';
 /// A barra troca de aba sem empilhar e guarda a posição de cada uma. O voltar do
 /// Android numa raiz que não é Jogos vai para Jogos; em Jogos, fecha o app.
 /// A aba Cobranças tem o contador de valores Pendentes a pagar e relê ao ser
-/// tocada (telas.md, 8.5).
-class AppShell extends ConsumerWidget {
+/// tocada (telas.md, 8.5). Na primeira chegada às abas, depois do login e
+/// dos termos, mostra o pedido de permissão de notificações (telas.md, 10.6).
+class AppShell extends ConsumerStatefulWidget {
   const AppShell({required this.navigationShell, super.key});
 
   final StatefulNavigationShell navigationShell;
 
+  @override
+  ConsumerState<AppShell> createState() => _AppShellState();
+}
+
+class _AppShellState extends ConsumerState<AppShell> {
   static const _chargesTab = 2;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ref.read(autoPermissionProvider.notifier).requestOnce();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final navigationShell = widget.navigationShell;
     final l10n = AppLocalizations.of(context);
     final onGamesTab = navigationShell.currentIndex == 0;
     final pending = ref.watch(myChargesProvider).value?.pendingToPayCount ?? 0;

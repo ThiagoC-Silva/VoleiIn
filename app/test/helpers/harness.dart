@@ -12,6 +12,7 @@ import 'package:voleiin/core/date_time_picker.dart';
 import 'package:voleiin/core/errors/error_code.dart';
 import 'package:voleiin/core/link_opener.dart';
 import 'package:voleiin/core/share.dart';
+import 'package:voleiin/core/push/push_messaging.dart';
 import 'package:voleiin/core/router/app_router.dart';
 import 'package:voleiin/features/auth/data/auth_repository.dart';
 import 'package:voleiin/core/photo_picker.dart';
@@ -29,7 +30,10 @@ import 'package:voleiin/features/games/domain/charge_models.dart';
 import 'package:voleiin/features/games/domain/game_models.dart';
 import 'package:voleiin/features/groups/data/groups_repository.dart';
 import 'package:voleiin/features/groups/domain/group_models.dart';
+import 'package:voleiin/features/notifications/data/notifications_repository.dart';
 import 'package:voleiin/features/payments/data/receipts_repository.dart';
+
+import 'notification_fakes.dart';
 
 class MockAuthRepository extends Mock implements AuthRepository {}
 
@@ -123,7 +127,7 @@ class TestHarness {
 
     when(() => auth.onAuthStateChange)
         .thenAnswer((_) => const Stream<AuthState>.empty());
-    when(() => auth.signOut()).thenAnswer((_) async {});
+    when(() => auth.signOut()).thenAnswer((_) async => pushLog.add('signOut'));
     signedOut();
     termsAccepted();
     ownProfile();
@@ -164,6 +168,13 @@ class TestHarness {
   final receipts = MockReceiptsRepository();
   final receiptPicker = FakeReceiptPicker();
 
+  /// As escritas do push e da saída, na ordem (S93): `markRead:<id>`,
+  /// `registerDeviceToken:<token>`, `removeDeviceToken:<token>`,
+  /// `deleteToken`, `signOut` etc.
+  final pushLog = <String>[];
+  late final notifications = FakeNotificationsRepository(pushLog);
+  late final messaging = FakePushMessaging(pushLog);
+
   /// O relógio do aparelho, só para mostrar (docs/arquitetura-app.md, seção
   /// 8). Segunda, 16/11/2026, 12:00 em Fortaleza, antes de todos os jogos dos
   /// cenários.
@@ -186,6 +197,8 @@ class TestHarness {
       linkOpenerProvider.overrideWithValue(links),
       receiptsRepositoryProvider.overrideWithValue(receipts),
       receiptPickerProvider.overrideWithValue(receiptPicker),
+      notificationsRepositoryProvider.overrideWithValue(notifications),
+      pushMessagingProvider.overrideWithValue(messaging),
     ],
     // Sem repetição automática: quem tenta de novo é a pessoa.
     retry: (_, _) => null,

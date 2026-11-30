@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../features/notifications/presentation/notification_bell.dart';
+
 /// Tela-raiz de aba: barra superior de raiz com o título
-/// (docs/ui/design-system.md, 7.7) e o corpo da aba.
-///
-/// O sino entra na fatia 7.
+/// (docs/ui/design-system.md, 7.7), o sino à direita (docs/ui/telas.md, 10.1)
+/// e o corpo da aba.
 class RootTabScaffold extends StatelessWidget {
   const RootTabScaffold({required this.title, required this.body, super.key});
 
@@ -20,6 +21,7 @@ class RootTabScaffold extends StatelessWidget {
       appBar: AppBar(
         title: Text(title, style: theme.textTheme.headlineLarge),
         toolbarHeight: 32 + titleHeight,
+        actions: const [NotificationBell(), SizedBox(width: 16)],
       ),
       body: body,
     );

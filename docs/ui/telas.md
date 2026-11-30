@@ -1165,7 +1165,7 @@ Decisões de 30/11/2026. A fatia 7 entrega o sino, as preferências por categori
 2. **Lista**, da mais nova para a mais antiga, 30 por vez, carregando as próximas 30 ao chegar ao fim. Cada linha:
    - à esquerda, o quadrado de ícone (`design-system.md`, 7.14) da categoria: `groups` (Grupos), `sports_volleyball` (Jogos), `alarm` (Lembretes de jogo), `request_quote` (Conclusão e valores), `payments` (Cobrança diária) e `receipt_long` (Pagamentos);
    - o `title` em `title.sm`, o `body` em `body.md` (até 3 linhas, com reticências) e a linha `notificationsTime` em `caption` `onSurfaceVariant`;
-   - não lida: o ponto `primary` de 10 à direita e o fundo um tom acima (`surfaceHigh`); lida, sem ponto e no fundo da tela.
+   - não lida: o ponto `primary` de 10 à direita e o fundo um tom acima do fundo da tela (`surface`, como em `notifications.png`); lida, sem ponto e no fundo da tela.
 3. Puxar para baixo relê a primeira página.
 
 | Situação | O que acontece |
@@ -1221,7 +1221,8 @@ Uma função pura do app, `notificationRoute(type, data)`, devolve a rota de cad
 | Carregando, erro ao ler | Estados comuns, com **Tentar de novo** |
 
 - Desligar uma categoria só tira o push: as notificações dela continuam no sino (RN110).
-- No Android 10 a 12 (API 29 a 32), a permissão não é pedida: o aviso aparece só se a pessoa desligou as notificações do app nas configurações.
+- No Android 10 a 12 (API 29 a 32), a permissão não é pedida: o aviso aparece só se a pessoa desligou as notificações do app nas configurações, e já com `notificationPrefsSystemBlocked`, sem botão, porque não há pedido do sistema para repetir.
+- **Negada de vez:** o Android não diz, antes do pedido, se ele ainda vai aparecer. O app usa `shouldShowRequestPermissionRationale` depois do pedido: com a explicação, o pedido ainda aparece (`notificationPrefsSystemOff`); sem ela, a recusa foi de vez (`notificationPrefsSystemBlocked`). A marca fica em memória até o app fechar (RNF07).
 
 ### 10.5 Meu perfil e Sair (completa a seção 5.7)
 
@@ -1231,7 +1232,7 @@ Uma função pura do app, `notificationRoute(type, data)`, devolve a rota de cad
 
 ### 10.6 Permissão e registro do aparelho
 
-- **Pedido de permissão** (Android 13 ou mais novo, API 33+): na primeira vez que a pessoa chega às abas depois do login e do aceite dos termos, o app mostra o pedido do sistema, sem tela própria antes. O pedido automático acontece uma vez por instalação. Depois disso, só pelo botão de 10.4.
+- **Pedido de permissão** (Android 13 ou mais novo, API 33+): na primeira vez que a pessoa chega às abas depois do login e do aceite dos termos, o app mostra o pedido do sistema, sem tela própria antes. O pedido automático acontece uma vez por instalação, sem guardar nada no aparelho (RNF07): o app só pede se a permissão não foi dada e o Android não pede explicação (`shouldShowRequestPermissionRationale` falso), o que só acontece antes do primeiro pedido ou depois de uma recusa de vez. Se a pessoa fecha o pedido sem responder, ele volta na próxima abertura. Depois disso, só pelo botão de 10.4.
 - **Registro:** com sessão, a cada abertura do app e logo depois de cada login, o app pega o token do FCM e chama `register_device_token(token, 'android')`. Quando o FCM troca o token, chama de novo. O registro acontece mesmo sem a permissão: se a pessoa permitir depois, o push já chega. Uma falha não aparece na tela e se repete na próxima abertura.
 - **Canal:** o app cria o canal `voleiin` na abertura, com o nome e a descrição do `docs/copy.md` (11.4) e importância alta.
 
