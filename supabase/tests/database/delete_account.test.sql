@@ -73,7 +73,7 @@ set phone = '+5586999990000', phone_visible = true, pix_key_type = 'email',
 where user_id = '00000000-0000-0000-0000-00000000000f';
 insert into public.device_tokens (user_id, token, platform)
 values ('00000000-0000-0000-0000-00000000000f', 'token-do-fabio', 'android');
-insert into public.notification_preferences (user_id, type, enabled)
+insert into public.notification_preferences (user_id, category, enabled)
 values ('00000000-0000-0000-0000-00000000000f', 'charge_reminder', false);
 insert into auth.identities (provider_id, user_id, identity_data, provider, created_at, updated_at)
 values (

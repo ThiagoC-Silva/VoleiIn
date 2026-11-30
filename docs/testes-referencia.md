@@ -795,7 +795,7 @@ pgTAP, em `supabase/tests/database/games_security.test.sql`.
 | W12 | Bruno com telefone oculto | Ana chama `get_profile_contact(bruno)`; Ana chama `get_profile_contact(ana)` | Telefone nulo (RN101); o próprio telefone e a própria chave |
 | W13 | Os dados do W04, mais o avulso do Bruno | Edu chama `get_game_groups` com o jogo base, o outro jogo do Quinta, o avulso e um `uuid` qualquer | Uma linha só: o jogo base, com o `group_id` e o nome do Quinta |
 | W14 | Depois do W13, o jogo base cancelado e o Quinta arquivado | Edu chama `get_game_groups` com o jogo base | Continua recebendo o nome do Quinta (RN17) |
-| W15 | — | Catálogo `pg_publication_tables` da publicação `supabase_realtime` | Exatamente `games`, `game_participants` e `game_waitlist` |
+| W15 | — | Catálogo `pg_publication_tables` da publicação `supabase_realtime` | Exatamente `games`, `game_participants` e `game_waitlist`. **A partir da etapa A da fatia 7**, também `notifications` (NR08) |
 
 ### 12.5 Concorrência
 

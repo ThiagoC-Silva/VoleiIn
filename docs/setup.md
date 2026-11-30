@@ -70,7 +70,7 @@ scripts/emulator.sh 36            # ou 29; espera o boot terminar
 scripts/integration-test.sh       # todos; ou um arquivo: scripts/integration-test.sh integration_test/account_flow_test.dart
 ```
 
-Os fluxos de comprovante (L24 e L25, `receipts_flow_test.dart`) precisam, num terminal à parte, de `scripts/functions-serve-stub.sh`: ele sobe o dublê da Claude API (`supabase/functions/_tests/claude_stub.ts`, na porta 54399) e o `supabase functions serve` com `ANTHROPIC_BASE_URL` apontando para ele, sem ler o `supabase/functions/.env`. Nenhuma chave real entra, e nada gasta crédito. Cada fluxo roda logo depois de um `supabase db reset`, que não derruba o `functions serve`.
+Os fluxos de comprovante (L24 e L25, `receipts_flow_test.dart`) e os da fatia 7 precisam, num terminal à parte, de `scripts/functions-serve-stub.sh`: ele sobe o dublê da Claude API (`supabase/functions/_tests/claude_stub.ts`, na porta 54399), o dublê do FCM (`supabase/functions/_tests/fcm_stub.ts`, na porta 54398) e o `supabase functions serve` com `ANTHROPIC_BASE_URL`, `FCM_BASE_URL` e `GOOGLE_TOKEN_URL` apontando para eles, uma conta de serviço falsa gerada na hora e a `INTERNAL_FUNCTION_KEY` local, sem ler o `supabase/functions/.env`. Nenhuma chave real entra, nada gasta crédito e nenhum push sai para um celular. Com ele de pé, `FCM_STUB_URL=http://127.0.0.1:54398` liga o SP06 no `deno test`; o CI faz o mesmo. Cada fluxo roda logo depois de um `supabase db reset`, que não derruba o `functions serve`.
 
 ### 3.1 Memória
 

@@ -556,12 +556,13 @@ select is(
 );
 rollback to savepoint w13;
 
--- W15. Publicação do Realtime.
+-- W15. Publicação do Realtime. A partir da etapa A da fatia 7, também
+-- notifications (NR08).
 select set_eq(
   $$ select tablename::text from pg_publication_tables
      where pubname = 'supabase_realtime' $$,
-  array['games', 'game_participants', 'game_waitlist'],
-  'W15: a publicação supabase_realtime tem exatamente games, game_participants e game_waitlist'
+  array['games', 'game_participants', 'game_waitlist', 'notifications'],
+  'W15: a publicação supabase_realtime tem exatamente games, game_participants, game_waitlist e notifications (NR08)'
 );
 
 -- W12. Bruno com telefone oculto; o próprio contato.

@@ -10,11 +10,22 @@
 - [x] T004 [P] [US3] CN01 a CN04 e Z01, Z05 e Z15 atualizados em `completion_functions.test.sql`
 - [x] T005 [P] [US4] SP01 a SP06 em `_tests/send_push.test.ts`, com o dublê `_tests/fcm_stub.ts`
 - [x] T006 Saída da falha e *commit* só de testes
-- [ ] T007 Migração `notifications_rls` (research R1 e R6)
-- [ ] T008 Migração `create_notification_functions` (research R2 a R5, R7 e R8)
-- [ ] T009 `send-push`: `fcm.ts`, `handler.ts` e `index.ts` (research R9); `config.toml`; `functions-serve-stub.sh` e o CI (research R10)
-- [ ] T010 Seed da etapa A (research R11)
-- [ ] T011 Comandos verdes, documentos e PR
+- [x] T007 Migração `notifications_rls` (research R1 e R6)
+- [x] T008 Migração `create_notification_functions` (research R2 a R5, R7 e R8)
+- [x] T009 `send-push`: `fcm.ts`, `handler.ts` e `index.ts` (research R9); `config.toml`; `functions-serve-stub.sh` e o CI (research R10)
+- [x] T010 Seed da etapa A (research R11)
+- [x] T011 Comandos verdes, documentos e PR
+
+**Sessão 2 concluída em 30/11/2026** no *branch* `fatia-7/servidor-a`: `supabase test db` (1.048 testes), `supabase db lint`, `deno fmt --check`, `deno lint`, `deno check` e `deno test --allow-net --allow-env --allow-read` (38 testes, 66 passos, com o SP06 contra o `functions serve` dos dublês) verdes. Testes antes no *commit* "Testes da etapa A da fatia 7 no servidor, antes do código", com a saída da falha. Depois dele, sem resultado esperado alterado:
+
+- **Montagem:** o CN04b filtra o `charge_created`, porque, antes do código, a Ana tinha dois avisos e a subconsulta derrubava o arquivo; o EN06 guarda o id num `set_config`, porque a tabela temporária não é legível por `authenticated`; o TK05, o último cenário, saiu do *savepoint*, porque o *rollback* para ele apagava a contagem do pgTAP (como o EX12 na fatia 6); `delete_account.test.sql` grava a preferência pela coluna nova `category`.
+- **Regra nova aplicada a testes antigos:** o auxiliar `g` dos V01 a V11 (`completion_split.test.sql`) deixa de esperar `receiver_changed` para o antigo recebedor que ganha valor na troca (RN110, RN115, decisão de 30/11/2026: o V05 falhava com a Carla); o W15 passa a esperar `notifications` na publicação, como o NR08, com a nota no `testes-referencia.md`.
+
+- **Migrações:** `notifications_rls` (enum `notification_category`, `notification_preferences` por categoria, as sete políticas, os privilégios, a *trigger* `notifications_read_at` e `notifications` no Realtime) e `create_notification_functions` (`format_cents`, `format_time`, `format_short_date`, `notification_category`, `notification_name`, `notification_content`, `request_send_push`, `emit_notification` final, `register_device_token` e um aviso por pessoa em `complete_game_core` e `change_receiver`).
+- **Edge Function** `send-push` (`fcm.ts`, `handler.ts`, `index.ts`), `verify_jwt = false` no `config.toml`, a checagem de tipos no CI. O dublê `_tests/fcm_stub.ts` entra no `scripts/functions-serve-stub.sh`, e o CI sobe o script antes do `deno test`, com `FCM_STUB_URL`.
+- **Seed:** oito notificações da Ana e do Bruno das quatro primeiras categorias, parte lida, e `(charge_reminder, false)` para o Bruno. As que as funções do seed emitem já saem com o texto final.
+- **Para a sessão 3:** os PNGs da etapa A em `docs/ui/referencias/fatia-7/` (ainda só o briefing) e o `flutterfire configure` (`docs/setup.md`, seção 7).
+- **Para a sessão 4:** o responsável grava a `FCM_SERVICE_ACCOUNT` na produção (`! supabase secrets set ...`, `docs/setup.md`, seção 7); o agente roda o ensaio, o `db push` das 2 migrações e o deploy da `send-push`. O `project_url` e a `internal_function_key` já estão no Vault da produção desde a fatia 6: assim que a migração entrar, cada evento com aparelho registrado pede o push, e sem o deploy a chamada só falha no log do `pg_net`, sem desfazer o histórico (ADR 0020). Por isso, deploy e `db push` na mesma sessão.
 
 ## Sessão 3 — App
 

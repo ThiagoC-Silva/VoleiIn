@@ -54,7 +54,8 @@ Escolhas de implementação que só interpretam os documentos. Nenhuma muda regr
 - **Arquivos:** `send-push/handler.ts` (o fluxo), `send-push/fcm.ts` (conta de serviço, token de acesso e envio) e `send-push/index.ts` (lê o ambiente). `verify_jwt = false` no `config.toml`, como a `storage-cleanup`.
 - **Ordem:** chave interna (401) → corpo com `notification_id` em formato `uuid` (422) → notificação pela chave de serviço (404) → tokens do usuário (sem token, tudo zero, sem chamar o Google) → token de acesso → um envio por token, em paralelo → apaga os tokens inválidos → grava `push_sent_at` com ao menos um envio aceito.
 - **Token de acesso:** JWT RS256 assinado com a `private_key` da conta de serviço pelo WebCrypto (escopo `https://www.googleapis.com/auth/firebase.messaging`, `aud` = endereço do token), trocado no `GOOGLE_TOKEN_URL`. Fica na memória do *handler* até 5 minutos antes de vencer.
-- **Token inválido:** `UNREGISTERED` no `errorCode` dos `details`, ou `INVALID_ARGUMENT` com violação do campo `message.token` ou mensagem sobre o *registration token*. Outros erros contam em `failed` e ficam no log, sem o token.
+- **Token inválido:** `UNREGISTERED` no `errorCode` dos `details`, ou `INVALID_ARGUMENT` com violação do campo `message.token` ou mensagem sobre o *registration token*. Outros erros ficam no log, sem o token.
+- **Contagens:** `sent` são as mensagens aceitas; `failed`, todas as outras, inclusive as dos tokens apagados, que também entram em `tokens_removed`. Assim `sent + failed` é sempre o número de aparelhos (o contrato não fixava; registrado na seção 8 do `contratos-api.md`).
 - **Erros internos** (credencial ausente, falha do banco ou do Google): `INTERNAL_ERROR` (500), como a `storage-cleanup`, e o log sem dado pessoal.
 
 ## R10. Testes da `send-push`

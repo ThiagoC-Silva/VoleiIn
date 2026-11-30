@@ -515,6 +515,7 @@ select private.emit_notification(
   'charge_paid', '00000000-0000-0000-0000-00000000000f',
   pg_temp.d('{"charge_id": "00000000-0000-0000-0000-000000000c01", "amount_cents": 2084, "paid_via": "manual", "receipt_id": null}')
 );
+select set_config('t.en01', (select id::text from en01), true);
 select isnt((select id from en01), null, 'EN01a: emit_notification devolve o id');
 select results_eq(
   $$ select n.type::text, n.user_id, n.title, replace(n.body, chr(160), '~'), n.read_at, n.push_sent_at
@@ -621,7 +622,7 @@ select is(
 select pg_temp.login_as('00000000-0000-0000-0000-00000000000f');
 set local role authenticated;
 update public.notifications set read_at = '2000-01-01'
-where id = (select id from en01);
+where id = current_setting('t.en01')::uuid;
 reset role;
 select is(
   (select read_at from public.notifications where id = (select id from en01)), now(),
@@ -630,7 +631,7 @@ select is(
 select pg_temp.login_as('00000000-0000-0000-0000-00000000000f');
 set local role authenticated;
 update public.notifications set read_at = null
-where id = (select id from en01);
+where id = current_setting('t.en01')::uuid;
 reset role;
 select is(
   (select read_at from public.notifications where id = (select id from en01)), now(),
@@ -721,8 +722,8 @@ select throws_ok(
 );
 reset role;
 
--- TK05. Conta excluída com o JWT ainda válido.
-savepoint tk05;
+-- TK05. Conta excluída com o JWT ainda válido. É o último cenário e fica fora
+-- de savepoint: o rollback para ele apagaria a contagem do pgTAP.
 update public.profiles set deleted_at = now() where id = '00000000-0000-0000-0000-00000000000b';
 select pg_temp.login_as('00000000-0000-0000-0000-00000000000b');
 set local role authenticated;
@@ -735,7 +736,6 @@ select is(
   (select count(*)::integer from public.device_tokens where token = 'tok-gone'), 0,
   'TK05b: nada é gravado'
 );
-rollback to tk05;
 
 select * from finish();
 rollback;
