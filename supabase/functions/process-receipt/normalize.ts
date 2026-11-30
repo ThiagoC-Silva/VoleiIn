@@ -26,10 +26,11 @@ export type NormalizedReading = {
 export function normalizeAmount(text: string | null): number | null {
   if (text === null) return null;
   const value = text.replace(/R\$/g, '').replace(/\s+/g, '');
-  const match = value.match(/^(\d{1,3}(?:\.\d{3})+|\d+),(\d{2})$/);
+  // Sem vírgula, o valor é inteiro: "R$ 4" é R$ 4,00 (decisão de 29/11/2026).
+  const match = value.match(/^(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{2}))?$/);
   if (!match) return null;
   const reais = Number.parseInt(match[1].replace(/\./g, ''), 10);
-  const cents = reais * 100 + Number.parseInt(match[2], 10);
+  const cents = reais * 100 + Number.parseInt(match[2] ?? '0', 10);
   return cents > 0 && Number.isSafeInteger(cents) ? cents : null;
 }
 

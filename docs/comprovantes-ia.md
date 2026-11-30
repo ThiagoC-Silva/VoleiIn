@@ -79,7 +79,7 @@ Em Deno, `supabase/functions/process-receipt/normalize.ts`, antes de `record_rec
 
 | Campo | Como | Nulo quando |
 |-------|------|-------------|
-| `amount_cents` | De `amount_text`: tira `R$` e espaços, ponto é milhar, vírgula é decimal, duas casas. Em inteiros, sem ponto flutuante | Fora do formato (`20.84`, `20,8`, dois valores), zero ou negativo |
+| `amount_cents` | De `amount_text`: tira `R$` e espaços, ponto é milhar, vírgula é decimal, duas casas. Sem vírgula, o valor é inteiro: `R$ 4` vale R$ 4,00, como o Mercado Pago mostra (decisão de 29/11/2026, achado no M09). Em inteiros, sem ponto flutuante | Fora do formato (`20.84`, `20,8`, dois valores), zero ou negativo |
 | `paid_at` | Confere `AAAA-MM-DDTHH:MM` e se a data existe. A conversão de `America/Sao_Paulo` para UTC é do SQL | Formato errado, data inexistente, ou `payment_status` diferente de `completed` |
 | `recipient_name` | `trim` e espaços repetidos viram um | Vazio |
 | `recipient_key` | `trim` | Vazia, ou com `*`, `•` ou `…` (escondida) |
