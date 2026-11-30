@@ -143,7 +143,7 @@
 | RF95 | O app deve notificar o participante quando houver um valor a pagar, incluindo as multas aplicadas. | RF68, RF69 |
 | RF96 | O app deve enviar a cada usuário com valor Pendente uma notificação às 9h e outra às 20h, todos os dias, com o total pendente e o número de jogos, até não haver mais valor Pendente. Valores Em análise não entram no total (RN113). | RF72, RF75 |
 | RF97 | O app deve notificar o recebedor quando um comprovante for enviado para análise manual, e o participante quando o valor for marcado como Pago ou voltar para Pendente. Na troca de recebedor, o app deve notificar o antigo e o novo recebedor e quem tem valor Pendente no jogo (RN115). | RF33, RF82, RF83, RF85 |
-| RF98 | O usuário deve poder ativar ou desativar cada tipo de notificação. | RF88 |
+| RF98 | O usuário deve poder ativar ou desativar cada categoria de notificação (decisão de 30/11/2026: as categorias e os tipos de cada uma estão no `modelo-dados.md`, seção 3). | RF88 |
 | RF99 | O app deve ter um ícone de sino com o histórico das notificações recebidas pelo usuário. | RF88 |
 | RF100 | O participante deve poder compartilhar a lista de presença em texto, no formato usado no WhatsApp: título com local e horário, lista numerada por ordem de entrada e a lista de espera incluída. | RF46, RF49 |
 | RF104 | O app deve notificar: o participante removido da lista pelo admin do jogo; o membro removido do grupo ou cujo grupo foi excluído; o participante cuja multa foi isentada, automática ou manualmente; e o recebedor quando um valor passar para Pago por comprovante aprovado automaticamente. | RF20, RF54, RF58, RF64, RF82, RF103 |

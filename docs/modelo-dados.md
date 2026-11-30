@@ -117,6 +117,7 @@ erDiagram
 | `receipt_rejection_reason` | `duplicate_transaction`, `receiver_rejected` | ID de transação já usado, Recusado pelo recebedor | RN83, RN89 |
 | `device_platform` | `android`, `ios` | — | stacks 5 |
 | `notification_type` | ver abaixo | — | RF89 a RF97, RF104 |
+| `notification_category` | `groups`, `games`, `game_reminders`, `completion`, `charge_reminder`, `payments` | Grupos, Jogos, Lembretes de jogo, Conclusão e valores, Cobrança diária, Pagamentos | RF98 (fatia 7) |
  
 **`notification_type`:**
  
@@ -137,6 +138,19 @@ erDiagram
 | `payment_received` | Valor Pago por comprovante aprovado automaticamente (para o recebedor) | RF104 |
 | `charge_paid`, `charge_back_to_pending` | Mudança do valor a pagar (para o pagador) | RF97 |
 | `receiver_changed` | Troca de recebedor | RF97 |
+
+**Categoria de cada tipo** (decisão de 30/11/2026). A preferência do usuário (RF98) é por categoria. O mapa fica numa função só, `private.notification_category(notification_type)`, `immutable`, e um teste confere que todo valor do enum tem categoria (`testes-referencia.md`, seção 15).
+
+| Categoria | Tipos |
+|-----------|-------|
+| `groups` | `group_join_requested`, `group_join_decided`, `removed_from_group` |
+| `games` | `game_confirmed`, `game_updated`, `game_cancelled`, `waitlist_slot_opened`, `removed_from_game` |
+| `game_reminders` | `reminder_cancellation_deadline`, `reminder_game_start`, `reminder_complete_game` |
+| `completion` | `game_completed`, `charge_created`, `penalty_waived`, `receiver_changed` |
+| `charge_reminder` | `charge_reminder` |
+| `payments` | `receipt_needs_review`, `payment_received`, `charge_paid`, `charge_back_to_pending` |
+
+`game_completed` e `charge_created` ficam na mesma categoria porque a conclusão manda um ou outro a cada pessoa (RN110).
  
 ## 4. Tabelas
  
@@ -453,10 +467,10 @@ Constraints:
 | Coluna | Tipo | Regras |
 |--------|------|--------|
 | `user_id` | uuid | FK `profiles(id)` |
-| `type` | notification_type | |
+| `category` | notification_category | not null |
 | `enabled` | boolean | not null |
  
-PK `(user_id, type)`. Sem linha = ativado (RF98).
+PK `(user_id, category)`. Sem linha = ativado (RF98). Até a fatia 6 a coluna era `type notification_type`, e a tabela nunca recebeu linha (sem política de escrita). A etapa A da fatia 7 troca a coluna por migração (decisão de 30/11/2026).
  
 #### `notifications` (sino)
  
@@ -467,12 +481,16 @@ PK `(user_id, type)`. Sem linha = ativado (RF98).
 | `type` | notification_type | not null |
 | `title` | text | not null |
 | `body` | text | not null |
-| `data` | jsonb | not null, padrão `{}`; IDs e rota de abertura |
+| `data` | jsonb | not null, padrão `{}`; os IDs e nomes do evento (`contratos-api.md`, "Dados das notificações") |
 | `read_at` | timestamptz | null |
-| `push_sent_at` | timestamptz | null (preferência desativada ou falha) |
+| `push_sent_at` | timestamptz | null (preferência desativada, sem aparelho ou falha) |
 | `created_at` | timestamptz | |
  
 Índices: `(user_id, created_at desc)`; `(user_id) where read_at is null` (contador do sino).
+
+- **Texto:** `title` e `body` são gravados prontos por `emit_notification`, em pt-BR, com os textos do `docs/copy.md` (seção 11.1). O push usa os mesmos.
+- **Rota de abertura:** o app a deriva do `type` e do `data` (`docs/ui/telas.md`, 10.3). Ela não é gravada, para uma rota renomeada no app não deixar notificações antigas apontando para o lugar errado.
+- **`read_at`:** a *trigger* `notifications_read_at` (antes de `update`) grava `coalesce(old.read_at, now())`, qualquer que seja o valor enviado. Assim a hora vem do servidor (RN02), e uma notificação lida não volta a não lida.
  
 #### `scheduled_notifications_log`
 Torna as tarefas agendadas idempotentes (RN111).
@@ -574,7 +592,8 @@ Arquivos de foto substituídos, de grupos arquivados e de contas anonimizadas s�
 | `game_limit_history`, `receiver_changes` | Admins do jogo | Não |
 | `charges`, `charge_events` | O pagador vê os seus; o recebedor e os admins do jogo veem todos do jogo | Não (funções) |
 | `receipts` | Pagador e `receiver_id` | Não (Edge Function `process-receipt` e funções) |
-| `device_tokens`, `notification_preferences` | Próprio usuário | Próprio usuário |
+| `device_tokens` | Próprio usuário | Remoção da própria linha. O registro passa por `register_device_token` (fatia 7), que transfere o token de outra conta no mesmo aparelho |
+| `notification_preferences` | Próprio usuário | Próprio usuário |
 | `notifications` | Próprio usuário | Só `read_at` |
 | `scheduled_notifications_log`, `audit_log` | Ninguém pelo app | Não |
  

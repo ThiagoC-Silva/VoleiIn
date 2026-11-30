@@ -21,6 +21,7 @@ Esta é a versão da Fase 0, com os cenários de maior risco. Antes de cada fati
 | 11 | Grupos: funções, RLS e contexto (RN107), fotos do grupo, prévia do convite, concorrência, telas e fluxos | 3 | pgTAP, Deno test, `flutter_test` e `integration_test` |
 | 12 | Jogo e lista: criar, editar, cancelar, admins, lista, espera e status, saída do grupo com jogos, RLS e visibilidade (RN102), concorrência, telas e fluxos | 4 | pgTAP, Deno test, `flutter_test` e `integration_test` |
 | 14 | Pagamentos, comprovantes e exclusão de conta: marcação manual, RN88, `process-receipt`, análise, RLS e Storage, limpeza, exclusão, concorrência, telas e fluxos | 6 | pgTAP, Deno test, `flutter_test` e `integration_test` |
+| 15 | Notificações e tarefas agendadas: textos, categorias, `emit_notification`, um aviso por pessoa, tokens, `send-push`, RLS, lembretes, cobrança diária, telas e fluxos | 7 | pgTAP, Deno test, `flutter_test` e `integration_test` |
 
 **Ficam para o ciclo de cada fatia:** a máquina de estados do jogo (RN40 a RN43 na seção 12; RN44 e RN45 na fatia 5) e do valor a pagar (RN80 a RN94), a exclusão de conta (RN103), o RLS de cada tabela e os comprovantes.
 
@@ -262,7 +263,7 @@ pgTAP, em `supabase/tests/database/base_schema.test.sql` e `base_triggers.test.s
 
 | ID | Dado | Quando | Então |
 |----|------|--------|-------|
-| B37 | Usuário com perfil | Como `postgres`, `private.emit_notification('game_confirmed', <uid>, '{"game_id": "<id>"}')` | Uma linha em `notifications` com o tipo, o usuário e o `data` informados. Texto provisório até a fatia 7: `title` é o tipo (`game_confirmed`) e `body` fica vazio. `read_at` e `push_sent_at` nulos. A função devolve o `id` da linha |
+| B37 | Usuário com perfil | Como `postgres`, `private.emit_notification('game_confirmed', <uid>, '{"game_id": "<id>"}')` | Uma linha em `notifications` com o tipo, o usuário e o `data` informados. Texto provisório até a fatia 7: `title` é o tipo (`game_confirmed`) e `body` fica vazio. `read_at` e `push_sent_at` nulos. A função devolve o `id` da linha. **Na etapa A da fatia 7**, o texto passa a ser o final, e o B37 dá lugar ao EN01 (seção 15.2) |
 
 ### 9.3 Formatação (RN01, RN04)
 
@@ -899,11 +900,11 @@ pgTAP, em `supabase/tests/database/completion_functions.test.sql`.
 
 | ID | Dado | Quando | Então |
 |----|------|--------|-------|
-| Z01 | Jogo base do R01 (total 25.000, limite 12, 10 na lista com Ana, Carla e Davi com multa de cancelamento mantida) | Ana chama `complete_game` | Jogo `completed`, `share_cents = 2084`, `completed_at = now()`, `completion_mode = manual`. 11 valores `pending`, todos com `receiver_id` = Ana. Um `charge_events` por valor, de nulo para `pending`, com `actor_id` = Ana. Uma linha `game_completed` em `audit_log`. Notifica `game_completed` às passagens que ocupam vaga, exceto Ana, e `charge_created` a cada pagador |
+| Z01 | Jogo base do R01 (total 25.000, limite 12, 10 na lista com Ana, Carla e Davi com multa de cancelamento mantida) | Ana chama `complete_game` | Jogo `completed`, `share_cents = 2084`, `completed_at = now()`, `completion_mode = manual`. 11 valores `pending`, todos com `receiver_id` = Ana. Um `charge_events` por valor, de nulo para `pending`, com `actor_id` = Ana. Uma linha `game_completed` em `audit_log`. Notifica `game_completed` às passagens que ocupam vaga, exceto Ana, e `charge_created` a cada pagador. **A partir da etapa A da fatia 7** (RN110, decisão de 30/11/2026): só `charge_created`, com `origin` `completion`, a cada pagador, e nenhum `game_completed`, porque Ana concluiu e é a única sem valor (CN01) |
 | Z02 | Jogo base do R06 (6 na lista) | Ana chama `complete_game` | Devolve `share_cents` 2.084, `total_to_receive_cents` 10.420, `receiver_covered_cents` 14.580, `uncovered_slots` 6, `penalties_exempted` 0 e `charges_created` 5 |
 | Z03 | Jogos base do R01, R04, R06 e R07 | Ana chama `preview_complete_game` com os mesmos parâmetros e depois `complete_game` | O *preview* devolve os mesmos números da conclusão. Antes da conclusão, `games`, `game_participants`, `charges`, `charge_events`, `notifications` e `audit_log` continuam iguais ao início do teste |
 | Z04 | Jogo base | Bruno chama `complete_game` e `preview_complete_game`; Ana chama num jogo cancelado, num já concluído e com um `uuid` qualquer; Ana chama com `p_total_cents` 0 e −1 | `NOT_GAME_ADMIN`; `GAME_NOT_OPEN`, `GAME_NOT_OPEN` e `NOT_FOUND`; `INVALID_INPUT`. Nada é gravado em nenhum caso |
-| Z05 | Jogo base com `fim + 1h <= now()` e Edu `left_after_start` com falta | Roda `auto_complete_due_games` | `completion_mode = automatic`, o total não muda, Edu tem `absence_penalty` (F03). Os `charge_events` e o `audit_log` têm `actor_id` nulo. Notifica `game_completed` a todas as passagens que ocupam vaga, inclusive Ana |
+| Z05 | Jogo base com `fim + 1h <= now()` e Edu `left_after_start` com falta | Roda `auto_complete_due_games` | `completion_mode = automatic`, o total não muda, Edu tem `absence_penalty` (F03). Os `charge_events` e o `audit_log` têm `actor_id` nulo. Notifica `game_completed` a todas as passagens que ocupam vaga, inclusive Ana. **A partir da etapa A da fatia 7:** `game_completed` só a Ana, e `charge_created` aos pagadores (CN02) |
 | Z06 | Jogo concluído | Ana chama `cancel_game` e de novo `complete_game` | `GAME_NOT_OPEN` nos dois. `share_cents`, `total_cents` e os valores não mudam (RN36) |
 | Z07 | Banco após reset | Lê `cron.job` | Uma tarefa que chama `auto_complete_due_games()`, com o agendamento `*/5 * * * *` |
 
@@ -920,7 +921,7 @@ pgTAP, em `supabase/tests/database/completion_functions.test.sql`.
 | Z12 | Depois do Z10, com Carla também admin do jogo | Ana chama `leave_group(quinta)` | O jogo não aparece como bloqueio de recebedor (RN16): a saída segue as regras da seção 12.3 |
 | Z13 | Jogo base antes do início | Bruno chama `change_receiver(carla)`; Ana chama `change_receiver(edu)`, com Edu na lista e sem chave Pix | `NOT_GAME_ADMIN`; `RECEIVER_NEEDS_PIX_KEY` |
 | Z14 | Depois do Z10 | Ana conclui | Os valores são devidos a Carla, e Ana tem um `share` como qualquer participante (seção 7, "Antes da conclusão") |
-| Z15 | Base do V02 | Ana chama `change_receiver(carla)` | Os efeitos do V02. Mais: um `charge_events` de `pending` para `waived` no valor de Carla, com a nota `receiver_change`; notifica `receiver_changed` a Carla, Davi e Edu e `charge_created` a Ana; devolve `charges_transferred` 2 e `charge_created` verdadeiro |
+| Z15 | Base do V02 | Ana chama `change_receiver(carla)` | Os efeitos do V02. Mais: um `charge_events` de `pending` para `waived` no valor de Carla, com a nota `receiver_change`; notifica `receiver_changed` a Carla, Davi e Edu e `charge_created` a Ana (a partir da fatia 7, com `origin` `receiver_change`); devolve `charges_transferred` 2 e `charge_created` verdadeiro |
 
 ### 13.3 Rateio, isenção automática, faltas e troca
 
@@ -1209,7 +1210,176 @@ Deno test, em `supabase/functions/_tests/concurrency/payments_test.ts`, 50 repet
 | M10 | Uma conta de teste da produção, com login por Google, excluída pelo app: não entra mais na conta antiga, e entrar de novo com o mesmo Google cria uma conta nova e vazia |
 
 
-## 15. Rastreabilidade
+## 15. Notificações e tarefas agendadas (fatia 7)
+
+Decisões de 30/11/2026. Base: `contratos-api.md` (seções 5, 7, 8 e 11), `modelo-dados.md` (seções 3 e 4.5), `rls-matriz.md` (fatia 7), `docs/ui/telas.md` (seção 10), `docs/copy.md` (seção 11) e o ADR 0020.
+
+**Base dos cenários pgTAP**, inserida como `postgres`, sem depender do seed: a base da seção 14 (Ana Souza Lima recebedora e admin, Edu admin, Fábio, Bruno e Carla com valores, Diego fora), com o jogo em **Quadra do Sesc** e o Bruno com o apelido **Brunão**. Fábio e Ana têm um token cada (`tok-fabio`, `tok-ana`), inseridos direto; Bruno, Carla e Edu não têm. Ninguém tem linha em `notification_preferences`, salvo quando o cenário diz.
+
+**"Pede o push"** = uma linha nova em `net.http_request_queue`, com a URL `<project_url>/functions/v1/send-push`, o cabeçalho `x-internal-key` e o corpo `{"notification_id": "<id>"}`, com o `project_url` e a chave do Vault local (`setup.md`, 5.2). Os testes não dependem de rede: o `pg_net` não processa a fila dentro da transação do teste.
+
+"Notifica" continua conferido em `notifications`, com o tipo, o `user_id` e o `data` do `contratos-api.md`. B03, B04 e B06 passam às listas da fatia 7 da `rls-matriz.md`.
+
+**Cenários por etapa.** A fatia 7 roda em duas etapas, cada uma com a sua especificação e as suas sessões 2 a 4 (`plano-implementacao.md`, fatia 7):
+
+| Etapa | Escopo | Cenários |
+|-------|--------|----------|
+| **A** | Textos finais, push, tokens, preferências por categoria, sino e abertura da rota; um aviso por pessoa na conclusão e na troca | FM01 a FM04, NT01 a NT19, NC01, EN01 a EN06, CN01 a CN04, TK01 a TK05, NR01 a NR08, SP01 a SP06, Z01, Z05 e Z15 (atualizados), U16, S90 a S94, L27, L28, M11 |
+| **B** | Lembretes de prazo, de início e de fim, cobrança das 9h e 20h e lista em texto | LM01 a LM10, CB01 a CB03, C19, U17, S95, L29, M12 |
+
+S96 e S97 crescem a cada etapa, com as telas dela. O B37 dá lugar ao EN01. O seed ganha, na etapa A, notificações lidas e não lidas para a Ana e o Bruno, de tipos variados, e uma categoria desligada para o Bruno (`setup.md`, seção 8).
+
+### 15.1 Formatos, textos e categorias (RN01, RN04, RN110)
+
+pgTAP, em `supabase/tests/database/notification_functions.test.sql`. Os formatos do servidor repetem os do app (seção 9.3), para o texto do push ser igual ao da tela.
+
+| ID | Entrada | Função | Resultado |
+|----|---------|--------|-----------|
+| FM01 | 2084; 22924; 123456; 5; 0 | `private.format_cents` | `R$ 20,84`; `R$ 229,24`; `R$ 1.234,56`; `R$ 0,05`; `R$ 0,00`, sempre com o espaço sem quebra (U+00A0) depois do `R$` |
+| FM02 | `2026-11-09T23:00:00Z`; `2026-11-20T02:30:00Z` | `private.format_time` | `20:00`; `23:30` |
+| FM03 | `2026-11-20T02:30:00Z` (23:30 de 19/11 em Fortaleza); um instante de cada dia da semana | `private.format_short_date` | `qui, 19/11`; `dom`, `seg`, `ter`, `qua`, `qui`, `sex`, `sáb`, em minúsculas e sem ponto |
+| FM04 | Os casos D01 a D15 que se aplicam ao dinheiro, à hora e à data curta | As três funções | Os mesmos resultados do app |
+
+**Textos**, com `private.notification_content(tipo, usuário, data)`. O `data` é montado pelo teste, com `location_name` "Quadra do Sesc", `starts_at` `2026-11-19T23:00:00Z` (20:00 em Fortaleza) e `group_name` "Vôlei de Quinta", mais os campos do tipo. Título de jogo esperado: `Quadra do Sesc · qui, 19/11`. Cada cenário confere **todas as variantes** do tipo, com o título e o corpo da linha correspondente do `docs/copy.md` (11.1); a coluna "Então" mostra uma delas.
+
+| ID | Tipo | Dado | Então (uma variante) |
+|----|------|------|----------------------|
+| NT01 | `group_join_requested` | Bruno, admin do Domingo; `request_id` da solicitação do Diego | `Vôlei de Domingo` / `Diego pediu para entrar no grupo.` |
+| NT02 | `group_join_decided` | `approved` verdadeiro e falso | `Vôlei de Quinta` / `Sua entrada no grupo foi aprovada.` |
+| NT03 | `removed_from_group` | `reason` `removed` e `archived` | `Vôlei de Quinta` / `O grupo foi excluído.` |
+| NT04 | `game_confirmed` | — | Título de jogo / `A lista encheu. O jogo está confirmado.` |
+| NT05 | `game_updated` | `location_name` "Arena Beira-Rio" | `Arena Beira-Rio · qui, 19/11` / `O jogo mudou. Confira o local e os horários.` |
+| NT06 | `game_cancelled` | `group_name` nulo (avulso) | Título de jogo, igual / `O jogo foi cancelado.` |
+| NT07 | `waitlist_slot_opened` | `reason` `slot_freed` e `limit_increased` | `Abriu uma vaga na lista. Quem entrar primeiro fica com ela.` |
+| NT08 | `removed_from_game` | — | `Um admin tirou você da lista.` |
+| NT09 | `reminder_cancellation_deadline` | `scheduled_for` `2026-11-19T21:00:00Z` | `O prazo para cancelar sem multa termina às 18:00.` |
+| NT10 | `reminder_game_start` | `scheduled_for` `2026-11-19T23:00:00Z` | `O jogo começa às 20:00.` |
+| NT11 | `reminder_complete_game` | `scheduled_for` `2026-11-20T01:00:00Z` (fim às 22:00) | `O jogo terminou. Conclua para gerar o rateio. Se ninguém concluir, o app conclui às 23:00.` |
+| NT12 | `game_completed` | `completion_mode` `manual` e `automatic` | `O app concluiu o jogo. Confira o rateio.` |
+| NT13 | `charge_created` | Os três `kind` com `origin` `completion`, 2084; `origin` `receiver_change`, com o valor devido ao Bruno | `Jogo concluído. Multa por falta: R$ 20,84.`; `Brunão passou a ser o recebedor. Sua parte: R$ 20,84.` |
+| NT14 | `penalty_waived` | `reason` `automatic` e `manual_waiver` | `Sua multa por cancelamento foi isentada.` |
+| NT15 | `receiver_changed` | `old_receiver_id` Ana, `new_receiver_id` Bruno; para Bruno, para Ana e para Fábio | `Agora você é o recebedor do jogo.`; `Brunão passou a ser o recebedor do jogo.`; `O recebedor mudou. Pague para Brunão.` |
+| NT16 | `charge_reminder` | `total_cents` 4168 com `games_count` 2; 2084 com 1 | `Valores a pagar` / `Você tem R$ 41,68 a pagar em 2 jogos.`; `…em 1 jogo.` |
+| NT17 | `charge_paid` | Valor do Fábio, `paid_via` `manual` e `receipt` | `Ana Souza Lima marcou o seu valor de R$ 20,84 como pago.` |
+| NT18 | `charge_back_to_pending` | `reason` `reverted` e `receipt_rejected` | `Ana Souza Lima recusou o seu comprovante. Veja a observação.` |
+| NT19 | `receipt_needs_review` e `payment_received` | Para a Ana, `payer_id` Fábio | `Fábio enviou um comprovante de R$ 20,84 para você conferir.`; `Fábio pagou R$ 20,84. O app conferiu o comprovante.` |
+
+| ID | Dado | Quando | Então |
+|----|------|--------|-------|
+| NC01 | Banco após reset | Lê `private.notification_category` para cada valor de `enum_range(null::notification_type)` | Nenhum nulo, e cada tipo na categoria da tabela do `modelo-dados.md` (seção 3). Um tipo novo sem categoria quebra este teste |
+
+### 15.2 `emit_notification` e um aviso por pessoa (RN110, RN115)
+
+pgTAP, em `supabase/tests/database/notification_functions.test.sql` e `completion_functions.test.sql`.
+
+| ID | Dado | Quando | Então |
+|----|------|--------|-------|
+| EN01 | Fábio com token, sem preferência | Como `postgres`, `emit_notification('charge_paid', fabio, <data do PG01>)` | Devolve o `id`. Uma linha com o tipo, o `data`, o título `Quadra do Sesc · qui, 19/11`, o corpo `Ana Souza Lima marcou o seu valor de R$ 20,84 como pago.`, `read_at` e `push_sent_at` nulos. Pede o push com esse `id` |
+| EN02 | Fábio com `(payments, false)`; depois, só com `(games, false)` | Emite `charge_paid` ao Fábio nos dois casos | No primeiro, a linha é gravada e o push não é pedido (RN110). No segundo, a linha e o pedido: outra categoria não interfere |
+| EN03 | Bruno sem token | Emite `game_cancelled` ao Bruno | A linha é gravada, e o push não é pedido |
+| EN04 | Fábio com `deleted_at` preenchido | Emite `charge_paid` ao Fábio | Devolve nulo. Nenhuma linha e nenhum pedido (RN104) |
+| EN05 | Fábio com token | Num bloco com exceção, emite ao Fábio e depois levanta um erro, capturado | Nenhuma linha em `notifications` e nenhum pedido na fila: a transação desfeita leva os dois (ADR 0020) |
+| EN06 | Uma notificação do Fábio, não lida | Como Fábio, `update` de `read_at` para `2000-01-01`; depois, de `read_at` para nulo | `read_at = now()` no primeiro. No segundo, continua `now()`: a notificação lida não volta (`modelo-dados.md`, 4.5) |
+| CN01 | Jogo base do Z01 | Ana chama `complete_game` | Cada pagador tem exatamente uma notificação deste jogo: `charge_created`, com `origin` `completion`. Nenhum `game_completed` |
+| CN02 | Jogo base do Z05 | Roda `auto_complete_due_games` | Ana tem um `game_completed` (`automatic`) e nenhum `charge_created`. Cada pagador, inclusive o Edu com a falta, tem só o `charge_created` |
+| CN03 | Jogo base, com Edu admin e na lista | Edu chama `complete_game` | Ana tem um `game_completed` (`manual`). Edu, que concluiu e paga, tem o `charge_created` da sua parte, e nenhum `game_completed` |
+| CN04 | Base do V02, com Edu admin | Edu chama `change_receiver(carla)` | Ana, antiga recebedora que passa a dever, tem só o `charge_created` com `origin` `receiver_change`, sem `receiver_changed`. Carla tem `receiver_changed`. Cada pagador com valor Pendente depois da troca, exceto Edu, tem `receiver_changed` |
+
+### 15.3 Tokens e `send-push` (RF07, RF88)
+
+Tokens em pgTAP, em `supabase/tests/database/notification_functions.test.sql`. `send-push` em Deno, em `supabase/functions/_tests/send_push.test.ts`, contra o `supabase functions serve` local e um dublê do FCM (`setup.md`, 5.2), com a notificação e os tokens inseridos pelo teste.
+
+| ID | Dado | Quando | Então |
+|----|------|--------|-------|
+| TK01 | Bruno logado, sem token | Chama `register_device_token('tok-b', 'android')` duas vezes | Uma linha só, do Bruno, com `updated_at` da segunda chamada |
+| TK02 | `tok-b` do Bruno | Carla chama `register_device_token('tok-b', 'android')` | A linha passa a ser da Carla. O Bruno não tem mais token |
+| TK03 | `tok-b` do Bruno e `tok-c` da Carla | Bruno lê `device_tokens` e apaga `tok-b`; tenta apagar `tok-c` | Lê só o próprio. `tok-b` sai. `tok-c` continua (0 linhas afetadas) |
+| TK04 | Bruno logado; `anon` | Bruno chama com token vazio e com 4.097 caracteres; `anon` chama | `INVALID_INPUT` nos dois; sem permissão para `anon` |
+| TK05 | Conta do Bruno excluída, com o JWT ainda válido | Chama `register_device_token` | `NOT_AUTHENTICATED`, e nada é gravado |
+| SP01 | Notificação do Fábio com dois tokens; o dublê aceita | `send-push` com a chave interna | `{ "sent": 2, "failed": 0, "tokens_removed": 0 }`, `push_sent_at` preenchido. O dublê recebeu, em cada mensagem, o título e o corpo da linha, `channel_id` `voleiin` e o `data` com `notification_id`, `type` e o `data` da linha |
+| SP02 | Dois tokens; o dublê responde `UNREGISTERED` a um | Idem | `sent` 1, `tokens_removed` 1, e a linha do token recusado sai de `device_tokens` |
+| SP03 | Dois tokens; o dublê responde 500 aos dois | Idem | `sent` 0, `failed` 2, `push_sent_at` nulo, e os tokens continuam |
+| SP04 | Usuário sem token | Idem | Tudo zero, `push_sent_at` nulo |
+| SP05 | — | Sem `x-internal-key`; com a chave errada; corpo sem `uuid`; `uuid` que não existe | `NOT_AUTHENTICATED` (401) nos dois; `INVALID_INPUT` (422); `NOT_FOUND` (404) |
+| SP06 | Fábio com um token, Supabase local com o `functions serve` e o dublê | Ana chama `mark_charge_paid` no valor do Fábio | Em até 10 s, `net._http_response` registra `200` da `send-push`, e o dublê recebeu a mensagem do `charge_paid`: o caminho do `pg_net` ao FCM funciona |
+
+### 15.4 RLS e Realtime
+
+pgTAP, em `supabase/tests/database/notification_rls.test.sql`. Dados como na base, mais uma notificação de cada pessoa e uma preferência do Bruno.
+
+| ID | Dado | Quando | Então |
+|----|------|--------|-------|
+| NR01 | Uma notificação do Bruno e uma da Carla | Bruno lê `notifications` | Só a dele |
+| NR02 | Idem | Bruno grava `read_at` na da Carla | 0 linhas afetadas |
+| NR03 | Idem | Bruno tenta mudar `title`, `body`, `type`, `data`, `user_id` ou `push_sent_at` da própria | `42501` (sem privilégio de coluna) |
+| NR04 | — | Bruno tenta inserir e apagar notificação | `42501` nos dois |
+| NR05 | Preferência do Bruno | Bruno grava `(groups, false)` para si, por `upsert`, e depois `enabled` verdadeiro; Carla lê e grava a do Bruno; Bruno insere com `user_id` da Carla | Aceito. Carla não lê (0 linhas) nem muda (0 linhas). `42501` na inserção em nome de outra |
+| NR06 | Conta do Bruno excluída, com o JWT válido | Grava `read_at` numa notificação dele, muda a preferência dele e insere uma nova | Nada é gravado: os dois `update` afetam 0 linhas, e a inserção recebe `42501` |
+| NR07 | `anon` | Lê `notifications`, `device_tokens`, `notification_preferences` e `scheduled_notifications_log` | Sem permissão nas quatro |
+| NR08 | Banco após reset | Lê a publicação `supabase_realtime` | Contém `notifications`, além das tabelas da fatia 4 |
+
+### 15.5 Lembretes e cobrança diária (RN111 a RN113)
+
+pgTAP, em `supabase/tests/database/scheduled_notifications.test.sql` (etapa B). **Jogo dos lembretes:** um jogo Aberto do Quinta, inserido direto, com os horários relativos a `now()` que o cenário diz; Ana admin, recebedora e na lista; Bruno e Carla na lista; Edu na espera; Diego fora.
+
+| ID | Dado | Quando | Então |
+|----|------|--------|-------|
+| LM01 | Prazo em `now() + 1h59` | Roda `send_game_reminders()` | `reminder_cancellation_deadline` a Ana, Bruno e Carla, não ao Edu (RN112) nem ao Diego. Três linhas no log com `scheduled_for` = prazo. Devolve 3 |
+| LM02 | Depois do LM01 | Roda de novo | Devolve 0. Nada novo (RN111) |
+| LM03 | Prazo em `now() + 2h01`; prazo em `now()`; prazo em `now() − 1 min` | Roda | Nada nos três |
+| LM04 | Depois do LM01: Fábio entra na lista; Carla cancela | Roda | Só o Fábio recebe (decisão de 30/11/2026). Carla não recebe de novo |
+| LM05 | Depois do LM01 | Ana chama `update_game` com o prazo em `now() + 1h30`, e roda | Os três recebem de novo, com `scheduled_for` = o prazo novo (RN111) |
+| LM06 | Prazo dentro da janela; o jogo Cancelado; outro Concluído | Roda | Nada nos dois |
+| LM07 | Prazo já passado, início em `now() + 1h` | Roda; depois, roda de novo | `reminder_game_start` a Ana, Bruno e Carla, não ao Edu. Na segunda vez, nada |
+| LM08 | Fim em `now() − 10 min`, Ana e Edu admins do jogo, Edu fora da lista; outro jogo com fim em `now() − 61 min` | Roda duas vezes | `reminder_complete_game` uma vez à Ana e uma ao Edu, e a nenhum participante que não é admin. Nada no segundo jogo (passou da janela da RN45) |
+| LM09 | Prazo e início iguais, em `now() + 1h` | Roda | Cada participante recebe os dois tipos, um de cada |
+| LM10 | Banco após reset | Lê `cron.job` | Uma tarefa com `send_game_reminders()` e `*/5 * * * *`; duas com `send_charge_reminders()`, com `0 12 * * *` e `0 23 * * *` |
+| CB01 | Fábio com dois valores Pendentes de 2.084 em dois jogos; Bruno com um Pendente e um Em análise; Carla com um Isento e um Pago; Diego sem valor | Roda `send_charge_reminders()` | Uma `charge_reminder` ao Fábio, com `{ "total_cents": 4168, "games_count": 2 }` e o corpo `Você tem R$ 41,68 a pagar em 2 jogos.`; uma ao Bruno, com 2084 e 1. Ninguém mais. `scheduled_for` = a hora cheia da execução em Fortaleza. Devolve 2 |
+| CB02 | Depois do CB01; outro caso com uma linha do Fábio no log de outro horário | Roda de novo | Nada novo. No outro caso, a cobrança do Fábio sai: o horário anterior não bloqueia o atual (RN113) |
+| CB03 | Fábio com `(charge_reminder, false)` | Roda | A notificação do Fábio é gravada, e o push não é pedido (RN110) |
+
+| ID | Fatia | Dado | Quando | Então |
+|----|-------|------|--------|-------|
+| C19 | 7 (B) | Jogo com o prazo na janela e três participantes | Duas execuções simultâneas de `send_game_reminders()`, em conexões separadas | Cada participante tem exatamente um `reminder_cancellation_deadline`. A soma dos retornos é 3 |
+
+### 15.6 App
+
+**Modelos**, teste unitário em `app/test/`:
+
+| ID | Entrada | Função | Resultado |
+|----|---------|--------|-----------|
+| U16 | Cada linha da tabela de `docs/ui/telas.md` (10.3), com o `data` mínimo; um tipo desconhecido | `notificationRoute` | A rota da tabela; nenhuma rota para `group_join_decided` recusado, `removed_from_group` e o tipo desconhecido; `/games/{id}` para `penalty_waived` sem `charge_id` |
+| U17 | O jogo do exemplo do `docs/copy.md` (11.5); o mesmo, avulso; sem ninguém na espera | `buildShareListText` | O texto do exemplo, letra por letra; a 2ª linha sem o grupo; sem o bloco **Lista de espera** e sem linha em branco no fim |
+
+**Telas**, testes de widget com os repositórios, o Firebase e o relógio trocados por dublês:
+
+| ID | Tela | Quando | Então |
+|----|------|--------|-------|
+| S90 | Raízes das abas | Sem não lidas; com uma; chega um evento do Realtime; tocar no sino | Sino sem ponto, com `notificationsTitle`; com o ponto e `notificationsUnreadLabel`; o ponto aparece sem recarregar; abre `/notifications`. Nas quatro abas |
+| S91 | Notificações | Três notificações, uma não lida; tocar na não lida de `charge_created`; tocar numa `removed_from_group`; **Marcar todas como lidas**; lista vazia; 31 notificações e rolar até o fim; chega uma pelo Realtime | Da mais nova para a mais antiga, o título e o corpo gravados, o ponto só na não lida; grava `read_at` e vai para `/charges/:chargeId`; só grava `read_at`; um `update` e o botão some; `notificationsEmpty`; carrega a 31ª; ela entra no topo |
+| S92 | Preferências | Sem linhas; desligar **Cobrança diária**; a gravação falha; permissão negada; negada de vez | Seis interruptores ligados, na ordem, com as linhas de apoio; `upsert` de `(charge_reminder, false)`; o interruptor volta e o `SnackBar`; `notificationPrefsSystemOff` com **Permitir notificações**; `notificationPrefsSystemBlocked`, sem botão |
+| S93 | Meu perfil | Tocar em **Notificações**; **Sair**; **Sair** sem conexão | Abre `/profile/notifications`; apaga o token do aparelho, chama `deleteToken` e encerra a sessão, nessa ordem; encerra a sessão mesmo com as duas falhas |
+| S94 | Abertura e push | App aberto por um push de `charge_created`, com sessão; o mesmo sem sessão; push tocado com o app em segundo plano; primeira chegada às abas no Android 13; segunda; o FCM troca o token | Vai para `/charges/:chargeId` depois da conferência dos termos e grava `read_at`; vai para o login; vai para a rota; o pedido de permissão aparece uma vez; não aparece de novo; `register_device_token` na abertura e de novo com o token novo |
+| S95 | Detalhe do jogo | Bruno na lista de um jogo Aberto; Edu só na espera; Diego, membro fora da lista; jogo Cancelado; tocar em compartilhar | O botão `gameShareList` para o Bruno; sem botão para os outros e no Cancelado; o compartilhamento recebe o texto de `buildShareListText` |
+| S96 | Todas as telas da seção 10 do `telas.md` | Fonte do sistema em 150% | Nenhum *overflow* |
+| S97 | Sino, Notificações, Preferências e o botão de compartilhar | Leitura pelo TalkBack (`Semantics`) | Sino com o rótulo do estado; cada linha lida inteira, com `notificationsUnread` quando for o caso; interruptores com o rótulo e a linha de apoio; área de 48 × 48 |
+
+**Fluxos**, testes de integração no emulador (API 29 e 36) contra o Supabase local, pelos `scripts/` (`setup.md`, 3.1). O FCM não entra nos fluxos: o sino chega pelo Realtime, e o push é conferido no M11. Cada fluxo prepara o próprio jogo, como o L22, e a mudança feita "pela Ana" usa um segundo cliente do Supabase, com a sessão dela, dentro do teste.
+
+| ID | Dado | Quando | Então |
+|----|------|--------|-------|
+| L27 | Bruno logado; jogo Aberto `L27`, com Bruno na lista | A Ana cancela o jogo; Bruno abre o sino e toca na notificação | O ponto do sino aparece sem recarregar. A linha mostra o título do jogo `L27` (local e data curta) e `O jogo foi cancelado.` O toque abre o detalhe do jogo Cancelado, e o ponto some |
+| L28 | Bruno logado | Desliga **Cobrança diária**, volta ao Perfil, reabre o app e entra de novo na tela | Continua desligada. `notification_preferences` tem `(charge_reminder, false)` para o Bruno |
+| L29 | Bruno logado; jogo Aberto `L29`, com três na lista e um na espera | Toca em compartilhar no detalhe | O dublê do compartilhamento recebe o texto do formato 11.5, com os nomes do seed na ordem de entrada |
+
+**Conferência manual**, com o build da produção:
+
+| ID | O que conferir |
+|----|----------------|
+| M11 | No celular do responsável, com uma segunda conta de teste: com o app fechado, um evento real (um valor marcado como pago, ou um jogo de teste cancelado) chega como push, com o texto do `copy.md`, e o toque abre a tela certa; com o app aberto, aparece a notificação do sistema; com a categoria desligada, o próximo evento entra no sino e não toca o celular; depois de **Sair**, o próximo evento não chega ao celular |
+| M12 | Na produção: o lembrete de início chega 2 horas antes de um jogo de teste (com a tolerância de 5 minutos da tarefa); a cobrança das 20h chega com o total e o número de jogos certos; a lista compartilhada no WhatsApp mostra o título em negrito e as listas na ordem |
+
+## 16. Rastreabilidade
 
 | Regra | Cenários |
 |-------|----------|
@@ -1261,3 +1431,11 @@ Deno test, em `supabase/functions/_tests/concurrency/payments_test.ts`, 50 repet
 | RN90 | RS01 a RS04, S77, S81 |
 | RN91, RN92 | SC01 a SC06, S82 |
 | RN103, RN104 | EX01 a EX12, C17, S86, S87, L26 |
+| RN110 | FM01 a FM04, NT01 a NT19, NC01, EN01 a EN06, CN01 a CN04, CB03, SP01 a SP06, S91, S92, L28, M11 |
+| RN111, RN112 | LM01 a LM10, C19, M12 |
+| RN113 | CB01 a CB03, NT16, M12 |
+| RN114 | NT06, L27 |
+| RN115 | CN04, NT15 |
+| RF07, RF88 | TK01 a TK05, S93, S94, M11 |
+| RF99, RF104 | NR01 a NR08, U16, S90, S91, L27 |
+| RF100 | U17, S95, L29, M12 |
