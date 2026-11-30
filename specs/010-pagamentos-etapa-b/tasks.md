@@ -50,7 +50,9 @@ Os PNGs de comprovante já estão em `docs/ui/referencias/fatia-6/` (`charge-env
 - [x] T019 L24 e L25 nas APIs 29 e 36
 
 **T019 em 26/11/2026:** o dublê da Claude API (`supabase/functions/_tests/claude_stub.ts`) e `scripts/functions-serve-stub.sh`, que sobe o `supabase functions serve` com `ANTHROPIC_BASE_URL` apontando para ele, sem o `supabase/functions/.env`. Conferido antes por `curl` (Ana conclui o `...0209`, Bruno envia a imagem boa: `approved`, valor `paid`). L24 e L25 verdes nas APIs 36 e 29, cada um logo depois de um `db reset`. Sem resultado esperado alterado, dois ajustes de montagem no L25, que não tinha rodado: o seed "Quinta com comprovantes" (`...0212`) já deixa um comprovante do Bruno Em análise para a Ana, então **Para conferir** mostra 2, e o teste abre a linha do comprovante do `...0209` pela chave `toReview-<id>`, em vez do texto "Brunão", que aparece duas vezes; e espera a sheet da recusa abrir antes de escrever a observação. O CI passou a checar os tipos do dublê.
-- [ ] T020 M09 com a API real e o build da produção
+- [x] T020 M09 com a API real e o build da produção
+
+**T020 em 29/11/2026:** feito pelo agente, no celular do responsável, por depuração sem fio, com o build da produção desta máquina (`docs/setup.md`, 9.13). Os três comprovantes reais foram lidos como estão no arquivo, cada um em até 7,8 s, e foram para Em análise, como esperado de pagamentos feitos a outras pessoas. **Pergunta aberta para o responsável:** o Mercado Pago mostra valores inteiros sem centavos ("R$ 4"), e a normalização exige duas casas (`comprovantes-ia.md`, seção 4). Assim, um Pix de valor inteiro pago pelo Mercado Pago nunca é aprovado sozinho. Achado no M09, fora do escopo dele: no resumo de Cobranças, a contagem 0 aparece como "em 1 jogo" e "de 1 pessoa", porque o `=1` do ARB vira a categoria `one`, que no português inclui o 0.
 - [x] T021 Chave `voleiin-prod`, `RECEIPT_MODEL` na produção, ensaio, `supabase db push`, deploy da `process-receipt`; advisors
 
 **T021 em 26/11/2026:** feito antes do T020, que precisa da produção pronta (`docs/setup.md`, 9.13).
