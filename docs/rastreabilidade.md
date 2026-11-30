@@ -29,6 +29,8 @@ A fatia 1 (Fundação) não tem RF: ela entrega o schema, o RLS e o CI, cobertos
 
 **Fatia 6, etapa B, em 29/11/2026:** L24 e L25 nas APIs 29 e 36, as 2 migrações e a `process-receipt` na produção (`setup.md`, 9.13) e o M09 no celular do responsável, com a API real: três comprovantes de bancos diferentes lidos como estão no arquivo, em até 7,8 s cada. RF77 a RF83 e RF86 ficam *Em andamento* até a etapa C, que fecha a fatia.
 
+**Fatia 6, em 30/11/2026:** etapa C (limpeza do Storage e exclusão de conta) com testes automáticos verdes e L26 nas APIs 29 e 36, as 2 migrações, os segredos e a `storage-cleanup` na produção (`setup.md`, 9.14), com o caminho `pg_cron` → `pg_net` → função conferido na produção. M10 conferido no celular do responsável em 30/11/2026, com o build da produção. Os 12 RFs da fatia estão concluídos.
+
 **Fatia 6, etapa A, em 25/11/2026:** valor a pagar com a chave Pix, marcar como pago e reverter. Testes automáticos verdes e L23 nas APIs 29 e 36, com a migração `create_manual_payment` na produção (`setup.md`, 9.12). RF84 e RF85 ficam *Em andamento* até a etapa C, que fecha a fatia.
 
 | RF | Fatia | RN | Banco e serviços | Telas | Testes | Status |
@@ -45,7 +47,7 @@ A fatia 1 (Fundação) não tem RF: ela entrega o schema, o RLS e o CI, cobertos
 | RF10 | 2 | RN101 | `profile_private.phone`, `phone_visible` | `/profile/edit` | P08, S12, U03, U04, L10 | Concluído |
 | RF11 | 2 | RN102, RN105 | `profile_private.pix_key_type`, `pix_key`; `private.is_valid_cpf`, `private.is_valid_cnpj` | `/profile/pix` | X01 a X14, U01, U02, U05, U06, S13 | Concluído |
 | RF12 | 2 | RN105 | `profiles`, `profile_private`; `profile_private_guard_pix_key_removal` | `/profile/edit`, `/profile/pix` | P01 a P09, N01 a N09, S12, S13, L10 | Concluído |
-| RF13 | 6 | RN65, RN103, RN104 | — | — | — | Pendente |
+| RF13 | 6 | RN65, RN103, RN104 | `delete_account`, `require_uid`, `change_receiver` | `/profile`, `/profile/delete` | EX01 a EX12, RS10, C17, S86, S87, E17, L26, M10 | Concluído |
 | RF14 | 3 | RN10, RN106 | `groups`, `group_members`; `create_group`; Storage `avatars` (`groups/<id>/`) | `/groups/new` | G01 a G03, S20, S21, L13 | Concluído |
 | RF15 | 3 | RN11 | `groups.invite_code`; `regenerate_group_invite`, `invalidate_group_invite` | Sheet do convite em `/groups/:groupId` | G07 a G10, S27, S28, L13, M05 | Concluído |
 | RF16 | 3 | RN12 | `group_join_requests`; `request_group_join`; Edge Function `preview-invite` | `/groups/join` | G11 a G14, Q01 a Q07, C13, S22 a S24, L12 | Concluído |
@@ -109,17 +111,17 @@ A fatia 1 (Fundação) não tem RF: ela entrega o schema, o RLS e o CI, cobertos
 | RF74 | 5 | RN76 | RLS de `charges` (Y05 a Y07) | `/games/:gameId/split` | Y05 a Y07, S69, L20 | Concluído |
 | RF75 | 5 | — | RLS de `charges` | `/charges` | S74 a S76, L22 | Concluído |
 | RF76 | 5 | — | RLS de `charges` | `/charges` | S74 a S76, Y04 | Concluído |
-| RF77 | 6 | RN102 | `charges`, `get_profile_contact` | `/charges/:chargeId` | S77, S85 | Em andamento |
-| RF78 | 6 | RN86, RN87 | `process-receipt`, Storage `receipts` | `/charges/:chargeId` (Enviar comprovante) | PR04 a PR06, PR09, RS06, RS07, CP17, CP21, S78, S79, L24 | Em andamento |
-| RF79 | 6 | — | `process-receipt` (Claude API) | `/charges/:chargeId` (Enviar comprovante) | PR01, PR07, PR08, NM01 a NM05, CF01 a CF26, S79, M09 | Em andamento |
-| RF80 | 6 | RN32, RN88 | `record_receipt` | `/charges/:chargeId`, `/receipts/:receiptId` | CP01 a CP14, CP23, C12, CF01 a CF24, U14, S80, S82, L24 | Em andamento |
-| RF81 | 6 | RN89 | `record_receipt`, `receipts_transaction_id_idx` | `/charges/:chargeId` (Enviar comprovante) | CP15, CP16, C10, CF22, S80 | Em andamento |
-| RF82 | 6 | RN80 | `record_receipt` | `/charges/:chargeId` (Enviar comprovante) | CP01, PR01, C11, S80, L24 | Em andamento |
-| RF83 | 6 | RN81, RN82, RN83 | `record_receipt`, `review_receipt` | `/receipts/:receiptId`, `/charges`, `/games/:gameId/split` | CP17 a CP20, RV01 a RV06, C18, S81 a S85, L25 | Em andamento |
-| RF84 | 6 | RN84 | `mark_charge_paid` | `/games/:gameId/split` | PG01 a PG03, C09, S84, L23 | Em andamento |
-| RF85 | 6 | RN85 | `revert_charge` | `/games/:gameId/split` | PG04 a PG07, S84, L23 | Em andamento |
-| RF86 | 6 | RN90 | `receipts` (RLS) | `/charges/:chargeId`, `/receipts/:receiptId` | RS01 a RS05, RS08, S77, S81 | Em andamento |
-| RF87 | 6 | RN91, RN92 | — | — | — | Pendente |
+| RF77 | 6 | RN102 | `charges`, `get_profile_contact` | `/charges/:chargeId` | S77, S85 | Concluído |
+| RF78 | 6 | RN86, RN87 | `process-receipt`, Storage `receipts` | `/charges/:chargeId` (Enviar comprovante) | PR04 a PR06, PR09, RS06, RS07, CP17, CP21, S78, S79, L24 | Concluído |
+| RF79 | 6 | — | `process-receipt` (Claude API) | `/charges/:chargeId` (Enviar comprovante) | PR01, PR07, PR08, NM01 a NM05, CF01 a CF26, S79, M09 | Concluído |
+| RF80 | 6 | RN32, RN88 | `record_receipt` | `/charges/:chargeId`, `/receipts/:receiptId` | CP01 a CP14, CP23, C12, CF01 a CF24, U14, S80, S82, L24 | Concluído |
+| RF81 | 6 | RN89 | `record_receipt`, `receipts_transaction_id_idx` | `/charges/:chargeId` (Enviar comprovante) | CP15, CP16, C10, CF22, S80 | Concluído |
+| RF82 | 6 | RN80 | `record_receipt` | `/charges/:chargeId` (Enviar comprovante) | CP01, PR01, C11, S80, L24 | Concluído |
+| RF83 | 6 | RN81, RN82, RN83 | `record_receipt`, `review_receipt` | `/receipts/:receiptId`, `/charges`, `/games/:gameId/split` | CP17 a CP20, RV01 a RV06, C18, S81 a S85, L25 | Concluído |
+| RF84 | 6 | RN84 | `mark_charge_paid` | `/games/:gameId/split` | PG01 a PG03, C09, S84, L23 | Concluído |
+| RF85 | 6 | RN85 | `revert_charge` | `/games/:gameId/split` | PG04 a PG07, S84, L23 | Concluído |
+| RF86 | 6 | RN90 | `receipts` (RLS) | `/charges/:chargeId`, `/receipts/:receiptId` | RS01 a RS05, RS08, S77, S81 | Concluído |
+| RF87 | 6 | RN91, RN92 | `storage-cleanup`, `list_storage_cleanup`, `mark_receipts_file_deleted`, `pg_cron` e `pg_net` | — | SC01 a SC07, S82 | Concluído |
 | RF88 | 7 | RN110 | — | — | — | Pendente |
 | RF89 | 7 | — | — | — | — | Pendente |
 | RF90 | 7 | RN53 | — | — | — | Pendente |

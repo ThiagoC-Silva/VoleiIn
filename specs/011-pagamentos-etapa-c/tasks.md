@@ -39,7 +39,14 @@ Os PNGs da exclusão já estão em `docs/ui/referencias/fatia-6/` (`profileDelet
 
 ## Sessão 4 — Validação
 
-- [ ] T015 L26 nas APIs 29 e 36
-- [ ] T016 Vault e `INTERNAL_FUNCTION_KEY` da produção, ensaio, `supabase db push`, deploy da `storage-cleanup`; advisors
-- [ ] T017 M10 no celular
-- [ ] T018 Fechar a fatia 6 (`docs/trabalho-com-agente.md`, seção 11)
+- [x] T015 L26 nas APIs 29 e 36
+- [x] T016 Vault e `INTERNAL_FUNCTION_KEY` da produção, ensaio, `supabase db push`, deploy da `storage-cleanup`; advisors
+- [x] T017 M10 no celular
+- [x] T018 Fechar a fatia 6 (`docs/trabalho-com-agente.md`, seção 11)
+
+**Sessão 4 concluída em 30/11/2026** no *branch* `fatia-6/validacao-c`. Sem mudança de código.
+
+- **L26** verde nas APIs 29 e 36, com o arquivo `account_flow_test.dart` inteiro (L08 a L11 e L26), cada API depois de um `supabase db reset`.
+- **Produção** (`docs/setup.md`, 9.14): ensaio com a cópia nova (968 testes pgTAP, contagens iguais, as 2 contas ativas), `supabase db push` das 2 migrações, a `INTERNAL_FUNCTION_KEY` gerada no shell e gravada no `secrets` e no Vault, o `project_url` no Vault e o deploy da `storage-cleanup`. O caminho `private.request_storage_cleanup()` → `pg_net` → função respondeu 200, sem nada a apagar. Advisors: a `delete_account` entra no WARN de `SECURITY DEFINER`, por desenho; o resto igual.
+- **M10** no celular do responsável, com o build da produção: a segunda conta de teste, só com Google, quitou o valor do M09 (o responsável aprovou o comprovante pelo app), foi excluída pelo Perfil, ficou anonimizada e barrada, e o mesmo Google criou uma conta nova e vazia.
+- **Fechamento da fatia 6:** os itens de "Pronto quando" de `docs/plano-implementacao.md` conferidos (o conjunto fixo e a leitura em até 30 s na etapa B, com o M09; a limpeza do Storage pelos SC01 a SC07 e o caminho na produção; a exclusão pelos EX01 a EX12, o L26 e o M10), os 12 RFs concluídos em `docs/rastreabilidade.md` e o `CLAUDE.md` atualizado. Os seeds da fatia vieram nas sessões 2 de cada etapa.
