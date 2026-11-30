@@ -23,6 +23,13 @@ Deno.test('NM02: valores fora do formato, zero ou negativos ficam nulos', () => 
   );
 });
 
+Deno.test('NM06: valores inteiros, sem centavos, valem como ,00', () => {
+  assertEquals(
+    ['R$ 4', 'R$ 1.828', '20', 'R$ 0'].map(normalizeAmount),
+    [400, 182800, 2000, null],
+  );
+});
+
 Deno.test('NM03: data e hora AAAA-MM-DDTHH:MM, que existe, de um Pix realizado', () => {
   assertEquals(
     [

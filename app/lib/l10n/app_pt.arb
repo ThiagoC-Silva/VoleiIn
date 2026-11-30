@@ -173,7 +173,7 @@
   "groupsJoin": "Entrar com código",
   "groupsEmptyTitle": "Você ainda não está em nenhum grupo",
   "groupsEmptyBody": "Crie um grupo ou peça para entrar com o código de convite.",
-  "groupsMemberCount": "{count, plural, =1{1 integrante} other{{count} integrantes}}",
+  "groupsMemberCount": "{count, plural, =0{0 integrantes} =1{1 integrante} other{{count} integrantes}}",
   "@groupsMemberCount": {
     "placeholders": {
       "count": {
@@ -181,7 +181,7 @@
       }
     }
   },
-  "groupsPendingCount": "{count, plural, =1{1 solicitação} other{{count} solicitações}}",
+  "groupsPendingCount": "{count, plural, =0{0 solicitações} =1{1 solicitação} other{{count} solicitações}}",
   "@groupsPendingCount": {
     "placeholders": {
       "count": {
@@ -243,7 +243,7 @@
   "groupJoinOpen": "Abrir o grupo",
   "groupJoinOtherCode": "Usar outro código",
   "groupMembers": "Integrantes",
-  "groupMembersSubtitle": "{count, plural, =1{1 pessoa} other{{count} pessoas}}",
+  "groupMembersSubtitle": "{count, plural, =0{0 pessoas} =1{1 pessoa} other{{count} pessoas}}",
   "@groupMembersSubtitle": {
     "placeholders": {
       "count": {
@@ -503,7 +503,7 @@
   "gameReceiverNotice": "Você vai ser o recebedor deste jogo. Quem entrar na lista vê a sua chave Pix.",
   "gameCreated": "Jogo criado.",
   "gameEdit": "Editar jogo",
-  "gameSlotsOccupiedHint": "{count, plural, =1{1 pessoa na lista} other{{count} pessoas na lista}}",
+  "gameSlotsOccupiedHint": "{count, plural, =0{0 pessoas na lista} =1{1 pessoa na lista} other{{count} pessoas na lista}}",
   "@gameSlotsOccupiedHint": {
     "placeholders": {
       "count": {
@@ -529,7 +529,7 @@
   "gameTrioSlots": "Vagas",
   "gameTrioPerPerson": "Por pessoa",
   "gameTrioDeadline": "Prazo",
-  "gameTrioFreeSlots": "{count, plural, =1{1 livre} other{{count} livres}}",
+  "gameTrioFreeSlots": "{count, plural, =0{0 livres} =1{1 livre} other{{count} livres}}",
   "@gameTrioFreeSlots": {
     "placeholders": {
       "count": {
@@ -690,7 +690,7 @@
   "gameAdminStepDownBody": "Só outro admin do jogo poderá devolver esse papel a você.",
   "gameAdminSteppedDown": "Você não é mais admin deste jogo.",
   "groupLeaveGamesBody": "Você também sai da lista e da espera dos jogos do grupo que ainda não começaram, sem multa.",
-  "groupLeftWithGames": "{count, plural, =1{Você saiu do grupo e de 1 jogo.} other{Você saiu do grupo e de {count} jogos.}}",
+  "groupLeftWithGames": "{count, plural, =0{Você saiu do grupo e de 0 jogos.} =1{Você saiu do grupo e de 1 jogo.} other{Você saiu do grupo e de {count} jogos.}}",
   "@groupLeftWithGames": {
     "placeholders": {
       "count": {
@@ -706,7 +706,7 @@
       }
     }
   },
-  "groupMemberRemovedWithGames": "{count, plural, =1{Removemos {name} do grupo e de 1 jogo.} other{Removemos {name} do grupo e de {count} jogos.}}",
+  "groupMemberRemovedWithGames": "{count, plural, =0{Removemos {name} do grupo e de 0 jogos.} =1{Removemos {name} do grupo e de 1 jogo.} other{Removemos {name} do grupo e de {count} jogos.}}",
   "@groupMemberRemovedWithGames": {
     "placeholders": {
       "name": {
@@ -790,7 +790,7 @@
       }
     }
   },
-  "completeExemptedCount": "{count, plural, =1{1 multa de cancelamento isentada: sobraram vagas.} other{{count} multas de cancelamento isentadas: sobraram vagas.}}",
+  "completeExemptedCount": "{count, plural, =0{0 multas de cancelamento isentadas: sobraram vagas.} =1{1 multa de cancelamento isentada: sobraram vagas.} other{{count} multas de cancelamento isentadas: sobraram vagas.}}",
   "@completeExemptedCount": {
     "placeholders": {
       "count": {
@@ -798,7 +798,7 @@
       }
     }
   },
-  "completeUncoveredWarning": "{count, plural, =1{1 vaga ficou sem ninguém. {amount} fica por conta de {name}.} other{{count} vagas ficaram sem ninguém. {amount} fica por conta de {name}.}}",
+  "completeUncoveredWarning": "{count, plural, =0{0 vagas ficaram sem ninguém. {amount} fica por conta de {name}.} =1{1 vaga ficou sem ninguém. {amount} fica por conta de {name}.} other{{count} vagas ficaram sem ninguém. {amount} fica por conta de {name}.}}",
   "@completeUncoveredWarning": {
     "placeholders": {
       "count": {
@@ -979,7 +979,7 @@
   "chargesTitle": "Cobranças",
   "chargesToPay": "A pagar",
   "chargesToReceive": "A receber",
-  "chargesToPayGames": "{count, plural, =1{em 1 jogo} other{em {count} jogos}}",
+  "chargesToPayGames": "{count, plural, =0{em 0 jogos} =1{em 1 jogo} other{em {count} jogos}}",
   "@chargesToPayGames": {
     "placeholders": {
       "count": {
@@ -987,7 +987,7 @@
       }
     }
   },
-  "chargesToReceivePeople": "{count, plural, =1{de 1 pessoa} other{de {count} pessoas}}",
+  "chargesToReceivePeople": "{count, plural, =0{de 0 pessoas} =1{de 1 pessoa} other{de {count} pessoas}}",
   "@chargesToReceivePeople": {
     "placeholders": {
       "count": {
@@ -995,7 +995,7 @@
       }
     }
   },
-  "chargesPeopleCount": "{count, plural, =1{1 pessoa} other{{count} pessoas}}",
+  "chargesPeopleCount": "{count, plural, =0{0 pessoas} =1{1 pessoa} other{{count} pessoas}}",
   "@chargesPeopleCount": {
     "placeholders": {
       "count": {
@@ -1007,7 +1007,7 @@
   "chargesNothingToReceive": "Ninguém te deve.",
   "chargesEmptyTitle": "Tudo certo por aqui",
   "chargesEmptyBody": "Quando um jogo for concluído, os valores aparecem aqui.",
-  "chargesTabBadgeLabel": "{count, plural, =1{1 valor a pagar} other{{count} valores a pagar}}",
+  "chargesTabBadgeLabel": "{count, plural, =0{0 valores a pagar} =1{1 valor a pagar} other{{count} valores a pagar}}",
   "@chargesTabBadgeLabel": {
     "placeholders": {
       "count": {

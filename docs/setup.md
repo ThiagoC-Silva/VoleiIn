@@ -443,6 +443,7 @@ O projeto `VoleiIn` tem o banco do v0, em português, e precisa ficar como novo 
   | Banco do Brasil | PDF de 1 página | Tudo igual ao arquivo | Em análise: o destinatário confere (a chave do responsável), mas o valor e a data não | 4,4 s |
 
   De 2.463 a 2.689 tokens de entrada e de 97 a 454 de saída por leitura, cerca de US$ 0,001 nas três. O terceiro envio usou a última leitura automática (`auto_reads_used = 3`) e ficou Em análise, à espera da decisão do responsável. Antes do build, três ajustes nesta máquina, todos na seção 11: o `JAVA_HOME`, o `--android-skip-build-dependency-validation` e o `GOOGLE_WEB_CLIENT_ID` real no `env/prod.json`. O cliente Android com o SHA-1 da chave de debug desta máquina, criada em 25/11/2026, foi cadastrado pelo responsável em 29/11/2026 (seção 6.2).
+- **Deploy da `process-receipt` em 29/11/2026**, depois do M09: a normalização passou a aceitar valor sem centavos (`R$ 4` vale R$ 4,00, NM06, `comprovantes-ia.md`, seção 4). `supabase functions deploy process-receipt`. A função responde `401` sem login, e os advisors seguem iguais aos de cima.
 
 ## 10. Domínio, e-mail e convites
 

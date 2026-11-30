@@ -1096,6 +1096,7 @@ Deno test, em `supabase/functions/process-receipt/`, com a Claude API simulada e
 | NM03 | `2026-11-19T22:15`; `2026-02-30T10:00`; `19/11/2026 22:15`; o primeiro com `payment_status` `scheduled` | O mesmo texto; nulo; nulo; nulo |
 | NM04 | ` e18236120 202611200115\ns0123456789 `; com 31 caracteres; com 33; `D1823...` com 32 | `E18236120202611200115S0123456789`; nulo; nulo; nulo |
 | NM05 | Chave `***.982.247-**`; `529.982.247-25`; `   ` | Nulo; `529.982.247-25`; nulo |
+| NM06 | `R$ 4`; `R$ 1.828`; `20`; `R$ 0` (valor inteiro, sem centavos; decisão de 29/11/2026, achado no M09) | 400; 182800; 2000; nulo |
 
 ### 14.4 Limpeza do Storage (RN91, RN92)
 
@@ -1165,6 +1166,7 @@ Deno test, em `supabase/functions/_tests/concurrency/payments_test.ts`, 50 repet
 | ID | Entrada | Função | Resultado |
 |----|---------|--------|-----------|
 | U14 | `validation` com as quatro verdadeiras; com `amount` falso e `paid_at` nulo; com `skipped` `api_failed` | Linhas da conferência (`docs/ui/telas.md`, 9.4) | Quatro **Confere**; **Não confere** no valor e **Não lido** na data; só a frase `receiptSkippedApi` |
+| U15 | A contagem 0, 1 e 2 em `chargesToPayGames` e `chargesToReceivePeople`; o `app_pt.arb` inteiro | Plurais do ARB (`docs/copy.md`, seção 7) | `em 0 jogos`, `em 1 jogo`, `de 0 pessoas`, `de 2 pessoas`; todo plural com `=1` também define `=0`. No português, a categoria `one` vale para 0 e 1, e sem o `=0` a contagem 0 mostrava o singular (achado no M09, 29/11/2026) |
 
 **Conversão de erros**, em `app/test/core/errors/`: o E15 cobre também os códigos da seção 10.7 do `docs/copy.md`, inclusive pela resposta de erro da Edge Function (`{ "error": { "code" } }`).
 

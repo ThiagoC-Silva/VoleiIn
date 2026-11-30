@@ -273,7 +273,7 @@ O código vai também no assunto para aparecer na notificação do celular, e a 
 
 Decisões de 15/11/2026. Telas em `docs/ui/telas.md`, seção 6. A palavra do domínio é **solicitação** (`join_request_status`, `modelo-dados.md`, seção 3); o verbo dos botões é **pedir** ("Pedir para entrar").
 
-**Plurais** usam a sintaxe ICU do ARB: `{count, plural, =1{1 integrante} other{{count} integrantes}}`. Nas tabelas abaixo, a forma do singular vem antes da barra e a do plural depois.
+**Plurais** usam a sintaxe ICU do ARB: `{count, plural, =0{0 integrantes} =1{1 integrante} other{{count} integrantes}}`. Nas tabelas abaixo, a forma do singular vem antes da barra e a do plural depois. **O zero usa a forma do plural** ("em 0 jogos", decisão de 29/11/2026), e todo plural com `=1` define também `=0`: no português, a categoria `one` vale para 0 e 1, e sem o `=0` a contagem 0 mostrava o singular (U15). A exceção é um texto próprio para o zero, como o de `groupRequestsSubtitle`.
 
 Os textos provisórios da seção 5.2 continuam no ARB: as abas Jogos e Cobranças ainda os usam.
 
