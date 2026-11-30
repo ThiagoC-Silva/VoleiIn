@@ -92,7 +92,9 @@ jobs:
       # JWT_SECRET assina os tokens dessas contas (research R7 de
       # specs/003-jogo-etapa-a). A process-receipt roda no próprio processo do
       # teste, com a Claude API simulada, e lê os comprovantes do conjunto fixo
-      # (--allow-read; research R7 e R10 de specs/010-pagamentos-etapa-b).
+      # (--allow-read; research R7 e R10 de specs/010-pagamentos-etapa-b). A
+      # storage-cleanup também, com uma chave interna só do teste (research R8
+      # de specs/011-pagamentos-etapa-c).
       - name: Testes contra o Supabase local (Deno)
         working-directory: supabase/functions
         run: |
@@ -123,4 +125,4 @@ jobs:
       # Os testes das Edge Functions precisam do Supabase de pé e rodam no job
       # database (research R6 de specs/002-grupos). Aqui, só a checagem de tipos.
       - name: Tipos
-        run: deno check preview-invite/index.ts process-receipt/index.ts process-receipt/live.ts _tests/claude_stub.ts
+        run: deno check preview-invite/index.ts process-receipt/index.ts process-receipt/live.ts storage-cleanup/index.ts _tests/claude_stub.ts

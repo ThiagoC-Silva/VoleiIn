@@ -418,8 +418,8 @@ Sem permissão de execução para o app.
 | `emit_notification(p_type, p_user_id, p_data)` | Funções SQL e Edge Functions | Grava em `notifications` e devolve o `id` da linha. Até a fatia 7, com texto provisório (`title` = o tipo, `body` vazio). A partir dela, com o texto final e o disparo de `send-push` | RN110 |
 | `auto_complete_due_games()` | `pg_cron`, a cada 5 minutos | Conclui os jogos com `ends_at + 1h <= now()`, com a mesma lógica de `complete_game` (`completion_mode = automatic`) | RF42, RN45, RN46, RN49 |
 | `record_receipt(p_charge_id uuid, p_payer_id uuid, p_storage_path text, p_mime_type text, p_size_bytes integer, p_reading jsonb)` | Edge Function `process-receipt` | Bloqueia o jogo e o valor, confere a RN88 e grava o comprovante, os eventos e as notificações, numa transação. Fica em `public`, com `execute` só para `service_role` (ADR 0019). Erros: `NOT_FOUND`, `NOT_CHARGE_PAYER`, `CHARGE_NOT_PENDING`, `INVALID_INPUT` (caminho de outro valor ou já usado por um comprovante). `p_reading` em `docs/comprovantes-ia.md`, seção 4. Devolve o retorno de `process-receipt` | RF79 a RF83, RN80, RN81, RN86 a RN89 |
-| `list_storage_cleanup()` | Edge Function `storage-cleanup` | Lista os arquivos a apagar, por motivo (`receipt_expired`, `receipt_orphan`, `photo_orphan`). Em `public`, só para `service_role` | RF87, RN91, RN92 |
-| `mark_receipts_file_deleted(p_receipt_ids uuid[])` | Edge Function `storage-cleanup` | Grava `file_deleted_at` e `storage_path` nulo, só nos comprovantes decididos há mais de 30 dias. Em `public`, só para `service_role` | RN91 |
+| `list_storage_cleanup()` | Edge Function `storage-cleanup` | Lista os arquivos a apagar, por motivo (`receipt_expired`, `receipt_orphan`, `photo_orphan`), como `table (reason, bucket, path, receipt_id)`. Em `public`, só para `service_role` | RF87, RN91, RN92 |
+| `mark_receipts_file_deleted(p_receipt_ids uuid[])` | Edge Function `storage-cleanup` | Grava `file_deleted_at` e `storage_path` nulo, só nos comprovantes decididos há mais de 30 dias, e devolve quantos mudou. Em `public`, só para `service_role` | RN91 |
 | `send_game_reminders()` | `pg_cron`, a cada 5 minutos | Lembretes de prazo e de início (`reminder_cancellation_deadline`, `reminder_game_start`) e aviso de fim (`reminder_complete_game`), sem repetir | RF92 a RF94, RN111, RN112 |
 | `send_charge_reminders()` | `pg_cron`, às 9h e às 20h de `America/Fortaleza` | Uma cobrança por usuário com total Pendente (`charge_reminder`) | RF96, RN113 |
 
@@ -465,7 +465,7 @@ Sem permissão de execução para o app.
 
 ### `storage-cleanup` (fatia 6)
 
-- **Autenticação:** chave interna (`INTERNAL_FUNCTION_KEY`, `setup.md`, 5.2), no cabeçalho `x-internal-key`. Chamada por `pg_cron` uma vez por dia, às 4h de `America/Fortaleza`, via `pg_net`, com a chave lida do Vault.
+- **Autenticação:** chave interna (`INTERNAL_FUNCTION_KEY`, `setup.md`, 5.2), no cabeçalho `x-internal-key`. Chamada por `pg_cron` uma vez por dia, às 4h de `America/Fortaleza`, via `pg_net`, com a chave e o endereço do projeto lidos do Vault (`internal_function_key` e `project_url`, `setup.md`, 5.2).
 - **Erros:** `NOT_AUTHENTICATED`.
 - **Efeitos:** apaga os arquivos pela API do Storage, para que não fiquem órfãos:
   - comprovantes decididos há mais de 30 dias, gravando `file_deleted_at` e deixando `storage_path` nulo (RN91, RN92);

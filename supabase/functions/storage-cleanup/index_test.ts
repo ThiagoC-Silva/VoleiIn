@@ -182,7 +182,11 @@ Deno.test('storage-cleanup (SC01 a SC06)', options, async (t) => {
         insert into public.groups (name, created_by, archived_at, archived_by)
         values ('Grupo arquivado', ${w.ana.id}, now(), ${w.ana.id})
         returning id`;
-      const groupPhoto = await avatar(w, `groups/${group.id}/${crypto.randomUUID()}.png`, '25 hours');
+      const groupPhoto = await avatar(
+        w,
+        `groups/${group.id}/${crypto.randomUUID()}.png`,
+        '25 hours',
+      );
       await w.sql`update public.groups set photo_path = ${groupPhoto} where id = ${group.id}`;
 
       // A conta "gone" é a excluída, anonimizada: photo_path nulo.

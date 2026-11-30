@@ -412,6 +412,11 @@ verify_jwt = false
 [functions.process-receipt]
 verify_jwt = false
 
+# Chamada pelo pg_cron com a chave interna no cabeçalho x-internal-key, e não
+# com JWT (research R8 de specs/011-pagamentos-etapa-c).
+[functions.storage-cleanup]
+verify_jwt = false
+
 [edge_runtime]
 enabled = true
 # Supported request policies: `oneshot`, `per_worker`.

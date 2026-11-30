@@ -258,6 +258,7 @@ Deno.test('C17: troca de recebedor e exclusão de conta ao mesmo tempo', options
     auth: { persistSession: false, autoRefreshToken: false },
   });
   const sql = postgres(dbUrl, { max: 2, onnotice: () => {} });
+  const wins = { change: 0, deletion: 0 };
   try {
     for (let i = 0; i < REPETITIONS; i++) {
       const email = `c17-${crypto.randomUUID()}@voleiin.test`;
@@ -283,10 +284,15 @@ Deno.test('C17: troca de recebedor e exclusão de conta ao mesmo tempo', options
       const joined = await rpc(client, 'join_game', { p_game_id: gameId });
       assertEquals(joined.error, null, `repetition ${i}: join_game`);
 
-      const [change, deletion] = await Promise.all([
-        rpc(owner.client, 'change_receiver', { p_game_id: gameId, p_new_receiver_id: id }),
-        rpc(client, 'delete_account', {}),
-      ]);
+      // A ordem de disparo alterna, para as duas chamadas vencerem às vezes.
+      const change$ = () =>
+        rpc(owner.client, 'change_receiver', { p_game_id: gameId, p_new_receiver_id: id });
+      const deletion$ = () => rpc(client, 'delete_account', {});
+      const [change, deletion] = i % 2 === 0
+        ? await Promise.all([change$(), deletion$()])
+        : await Promise.all([deletion$(), change$()]).then(([d, c]) => [c, d]);
+      if (change.error) wins.deletion++;
+      else wins.change++;
       if (change.error) {
         // A exclusão venceu.
         assertEquals(change.error.message, 'RECEIVER_MUST_BE_PARTICIPANT', `repetition ${i}`);
@@ -304,6 +310,7 @@ Deno.test('C17: troca de recebedor e exclusão de conta ao mesmo tempo', options
         where g.id = ${gameId}`;
       assertEquals(game.receiver_deleted, false, `repetition ${i}: never a deleted receiver`);
     }
+    console.log(JSON.stringify({ c17_wins: wins }));
   } finally {
     await sql.end();
   }

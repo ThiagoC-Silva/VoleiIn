@@ -5,7 +5,7 @@
 -- Base própria, sem depender do seed. O Fábio é membro do Quinta, sem papel de
 -- admin, com telefone, chave Pix, apelido, foto, um token, uma preferência,
 -- uma identidade e uma sessão. Cada cenário roda entre um savepoint e o
--- rollback para ele.
+-- rollback para ele, salvo o último.
 
 begin;
 create extension if not exists pgtap with schema extensions;
@@ -583,6 +583,7 @@ rollback to savepoint ex07;
 
 -- EX08 ----------------------------------------------------------------------
 -- Jogo não iniciado, com o prazo vencido: o Fábio cancelou depois do prazo.
+savepoint ex08base;
 select pg_temp.game(
   '00000000-0000-0000-0000-000000000e81', 'open', interval '1 day',
   '00000000-0000-0000-0000-00000000000a', array['00000000-0000-0000-0000-00000000000a']::uuid[],
@@ -640,6 +641,7 @@ select is(
   'EX08d: removido pelo admin: aceito'
 );
 rollback to savepoint ex08d;
+rollback to savepoint ex08base;
 
 -- EX09 ----------------------------------------------------------------------
 -- O jogo em andamento do EX07 é concluído, com o valor do Fábio Pendente.
@@ -753,7 +755,8 @@ select is(
 rollback to savepoint ex11;
 
 -- EX12 ----------------------------------------------------------------------
-savepoint ex12;
+-- É o último e fica fora de savepoint: o rollback para ele apagaria a contagem
+-- do pgTAP.
 select is(
   pg_temp.delete_as('00000000-0000-0000-0000-00000000000f'),
   '{"deleted": true}'::jsonb,
@@ -783,7 +786,6 @@ select is(
   '{"name": "Fábio Novo", "deleted": false, "groups": 0, "games": 0, "charges": 0}'::jsonb,
   'EX12c: perfil novo, sem grupos, jogos nem valores do antigo'
 );
-rollback to savepoint ex12;
 
 select * from finish();
 rollback;

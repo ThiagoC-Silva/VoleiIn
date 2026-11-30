@@ -4,17 +4,24 @@
 
 ## Sessão 2 — Servidor
 
-- [ ] T001 [P] B03, B06a e B06c com as linhas da etapa C
-- [ ] T002 [P] [US1] EX01 a EX12 em `delete_account.test.sql`
-- [ ] T003 [P] [US2, US3] RS09 com as funções da etapa C e RS10 em `receipt_security.test.sql`
-- [ ] T004 [P] [US3] SC07 em `storage_cleanup.test.sql`
-- [ ] T005 [P] [US3] SC01 a SC06 em `storage-cleanup/index_test.ts`
-- [ ] T006 [P] [US1] C17 em `concurrency/payments_test.ts`
-- [ ] T007 Saída da falha e *commit* só de testes
-- [ ] T008 Migração `create_delete_account` (research R1 a R6)
-- [ ] T009 Migração `create_storage_cleanup` (research R7 e R9)
-- [ ] T010 `storage-cleanup`: handler e `index.ts` (research R8); segredos do Vault no `seed.sql`
-- [ ] T011 Comandos verdes, documentos e PR
+- [x] T001 [P] B03, B06a e B06c com as linhas da etapa C
+- [x] T002 [P] [US1] EX01 a EX12 em `delete_account.test.sql`
+- [x] T003 [P] [US2, US3] RS09 com as funções da etapa C e RS10 em `receipt_security.test.sql`
+- [x] T004 [P] [US3] SC07 em `storage_cleanup.test.sql`
+- [x] T005 [P] [US3] SC01 a SC06 em `storage-cleanup/index_test.ts`
+- [x] T006 [P] [US1] C17 em `concurrency/payments_test.ts`
+- [x] T007 Saída da falha e *commit* só de testes
+- [x] T008 Migração `create_delete_account` (research R1 a R6)
+- [x] T009 Migração `create_storage_cleanup` (research R7 e R9)
+- [x] T010 `storage-cleanup`: handler e `index.ts` (research R8); segredos do Vault no `seed.sql`
+- [x] T011 Comandos verdes, documentos e PR
+
+**Sessão 2 concluída em 30/11/2026** no *branch* `fatia-6/servidor-c`: `supabase test db` (968 testes), `supabase db lint`, `deno fmt --check`, `deno lint`, `deno check` e `deno test --allow-net --allow-env --allow-read` (31 testes, 66 passos) verdes. Testes antes no *commit* "Testes da etapa C da fatia 6 no servidor, antes do código", com a saída da falha. Depois dele, sem resultado esperado alterado, três ajustes de montagem: a base do EX08 ganhou um savepoint próprio, porque o jogo com o cancelamento fora do prazo ficava para o EX09 a EX12; o EX12, o último, saiu do savepoint, porque o rollback para ele apagava a contagem do pgTAP; e o C17 alterna a ordem de disparo das duas chamadas, porque, com a troca sempre disparada primeiro, ela venceu nas 100 repetições, e o caminho em que a exclusão vence não era exercitado (agora, 49 × 1).
+
+- **Migrações:** `create_delete_account` (`require_uid` com conta ativa, as três políticas da etapa C, `delete_account` e a `change_receiver` sem valor para conta excluída, research R1 a R6) e `create_storage_cleanup` (`pg_net`, `list_storage_cleanup`, `mark_receipts_file_deleted`, `private.request_storage_cleanup` e a tarefa `storage-cleanup` às `0 7 * * *`, research R7 e R9).
+- **Edge Function** `storage-cleanup`, com `handler.ts` e `index.ts`, `verify_jwt = false` no `config.toml` e a checagem de tipos no CI.
+- **Seed:** os segredos `internal_function_key` e `project_url` (`http://kong:8000`) no Vault local. Conferido no local, com o `supabase functions serve`: `private.request_storage_cleanup()` chega à função pelo `pg_net` e recebe 200.
+- **Para a sessão 4:** gerar a `INTERNAL_FUNCTION_KEY` da produção, gravá-la com `supabase secrets set` e no Vault (`internal_function_key`), gravar `project_url` = `https://zmokpmovphikmobynssy.supabase.co` no Vault, o ensaio, o `db push` das 2 migrações (a `create_storage_cleanup` liga o `pg_net` na produção) e o deploy da `storage-cleanup`. Sem os dois segredos no Vault, a tarefa diária só registra um aviso.
 
 ## Sessão 3 — App
 
