@@ -13,11 +13,11 @@ os grupos do seed (`docs/setup.md`, seção 8):
   na etapa B da fatia 6, com a `record_receipt` e a `review_receipt`; C17 na etapa C, com uma conta
   `c17-*` nova por repetição, que se exclui enquanto vira recebedora);
 - `receipts_test.ts`: o bucket `receipts` (RS06 a RS08);
-- `send_push.test.ts`: a `send-push` (SP01 a SP06, research R10 de `specs/012-notificacoes-etapa-a`).
-  SP01 a SP05 rodam o handler no processo do teste, com o dublê do FCM (`fcm_stub.ts`) também
-  aqui. O SP06 confere o caminho `pg_net` → gateway → Edge Runtime → dublê e só roda com
-  `FCM_STUB_URL=http://127.0.0.1:54398` e o `scripts/functions-serve-stub.sh` de pé; sem a
-  variável, fica ignorado.
+- `send_push.test.ts`: a `send-push` (SP01 a SP06, research R10 de
+  `specs/012-notificacoes-etapa-a`). SP01 a SP05 rodam o handler no processo do teste, com o dublê
+  do FCM (`fcm_stub.ts`) também aqui. O SP06 confere o caminho `pg_net` → gateway → Edge Runtime →
+  dublê e só roda com `FCM_STUB_URL=http://127.0.0.1:54398` e o `scripts/functions-serve-stub.sh` de
+  pé; sem a variável, fica ignorado.
 
 Os testes da etapa B da fatia 6 usam as contas `rcpt-*@voleiin.test`, criadas por
 `process-receipt/test_support.ts` se faltarem, e um jogo concluído novo por cenário (research R10 de
@@ -47,10 +47,9 @@ simulada por um servidor local (research R7 de `specs/010-pagamentos-etapa-b`), 
 
 `claude_stub.ts` não é teste: é o dublê da Claude API do `supabase functions serve` dos fluxos L24 e
 L25 no emulador, que `scripts/functions-serve-stub.sh` sobe (`docs/setup.md`, seção 3). Ele responde
-pela imagem enviada, as duas de `app/integration_test/receipts_flow_test.dart`. `fcm_stub.ts`
-também não: é o dublê do FCM e do token do Google, que responde pelo prefixo do token do aparelho
-(`unregistered-`, `invalid-`, `fail-`) e que o mesmo script sobe para o SP06 e os fluxos da fatia
-7.
+pela imagem enviada, as duas de `app/integration_test/receipts_flow_test.dart`. `fcm_stub.ts` também
+não: é o dublê do FCM e do token do Google, que responde pelo prefixo do token do aparelho
+(`unregistered-`, `invalid-`, `fail-`) e que o mesmo script sobe para o SP06 e os fluxos da fatia 7.
 
 **Com a API real** (`docs/comprovantes-ia.md`, seções 7 e 9), à parte e fora do CI, porque gasta
 crédito: com as mesmas variáveis, `deno task receipts:live <modelo>`, que lê a `ANTHROPIC_API_KEY`
