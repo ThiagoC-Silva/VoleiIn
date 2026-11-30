@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:voleiin/core/errors/error_code.dart';
 import 'package:voleiin/core/format/date_time.dart';
+import 'package:voleiin/core/theme/app_theme.dart';
 
 import '../../../helpers/harness.dart';
 import '../../../helpers/notification_fakes.dart';
@@ -84,6 +85,24 @@ void main() {
     expect(dotIn('n-confirmed'), findsNothing);
     expect(dotIn('n-group'), findsNothing);
     expect(markAll(), findsOneWidget);
+  });
+
+  testWidgets('S91: a não lida tem o fundo surfaceHigh; a lida, o da tela', (
+    tester,
+  ) async {
+    three();
+    await h.pumpApp(tester, location: '/notifications');
+
+    Color? background(String id) => tester
+        .widget<Material>(
+          find.descendant(of: row(id), matching: find.byType(Material)).first,
+        )
+        .color;
+    expect(
+      background(chargeNotificationId),
+      appTheme.colorScheme.surfaceContainerHigh,
+    );
+    expect(background('n-confirmed'), Colors.transparent);
   });
 
   testWidgets(

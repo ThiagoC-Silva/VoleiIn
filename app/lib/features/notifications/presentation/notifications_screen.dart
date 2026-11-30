@@ -190,6 +190,7 @@ class _NotificationRow extends ConsumerWidget {
     final (icon, color, foreground) = categoryLook(
       context,
       notification.category,
+      unread: unread,
     );
     final label = [
       notification.title,
@@ -204,8 +205,11 @@ class _NotificationRow extends ConsumerWidget {
       label: label,
       excludeSemantics: true,
       child: Material(
-        // Não lida: um tom acima do fundo (notifications.png).
-        color: unread ? theme.colorScheme.surface : Colors.transparent,
+        // Não lida: o fundo um tom acima, em `surfaceHigh` (telas.md, 10.2;
+        // design-system.md, seção 3).
+        color: unread
+            ? theme.colorScheme.surfaceContainerHigh
+            : Colors.transparent,
         child: InkWell(
           onTap: () => _open(context, ref),
           child: Container(
@@ -281,17 +285,23 @@ class _NotificationRow extends ConsumerWidget {
 
 /// O ícone e as cores de cada categoria (telas.md, 10.2; notifications.png):
 /// as cores de significado do app, e o tipo que o app não conhece com o sino.
+/// O quadrado neutro é `surfaceHigh` sobre o fundo da tela e `surface` sobre a
+/// linha não lida, que já é `surfaceHigh`.
 (IconData, Color, Color) categoryLook(
   BuildContext context,
-  NotificationCategory? category,
-) {
+  NotificationCategory? category, {
+  bool unread = false,
+}) {
   final theme = Theme.of(context);
   final colors = VoleiColors.of(context);
   final navy = theme.colorScheme.onPrimary;
+  final neutral = unread
+      ? theme.colorScheme.surface
+      : theme.colorScheme.surfaceContainerHigh;
   return switch (category) {
     NotificationCategory.groups => (
       Symbols.groups,
-      theme.colorScheme.surfaceContainerHigh,
+      neutral,
       theme.colorScheme.onSurface,
     ),
     NotificationCategory.games => (
@@ -315,10 +325,6 @@ class _NotificationRow extends ConsumerWidget {
       colors.receive,
       navy,
     ),
-    null => (
-      Symbols.notifications,
-      theme.colorScheme.surfaceContainerHigh,
-      theme.colorScheme.onSurface,
-    ),
+    null => (Symbols.notifications, neutral, theme.colorScheme.onSurface),
   };
 }

@@ -1165,7 +1165,7 @@ Decisões de 30/11/2026. A fatia 7 entrega o sino, as preferências por categori
 2. **Lista**, da mais nova para a mais antiga, 30 por vez, carregando as próximas 30 ao chegar ao fim. Cada linha:
    - à esquerda, o quadrado de ícone (`design-system.md`, 7.14) da categoria: `groups` (Grupos), `sports_volleyball` (Jogos), `alarm` (Lembretes de jogo), `request_quote` (Conclusão e valores), `payments` (Cobrança diária) e `receipt_long` (Pagamentos);
    - o `title` em `title.sm`, o `body` em `body.md` (até 3 linhas, com reticências) e a linha `notificationsTime` em `caption` `onSurfaceVariant`;
-   - não lida: o ponto `primary` de 10 à direita e o fundo um tom acima do fundo da tela (`surface`, como em `notifications.png`); lida, sem ponto e no fundo da tela.
+   - não lida: o ponto `primary` de 10 à direita e o fundo um tom acima (`surfaceHigh`), com o quadrado de ícone neutro (Grupos) em `surface`; lida, sem ponto e no fundo da tela.
 3. Puxar para baixo relê a primeira página.
 
 | Situação | O que acontece |
