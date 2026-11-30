@@ -1069,10 +1069,13 @@ begin
           union
           select payer_id from public.charges where game_id = %L and status = 'pending'
           except
-          select %L::uuid $q$,
+          select %L::uuid
+          except
+          select user_id from public.notifications
+          where type = 'charge_created' and data ->> 'origin' = 'receiver_change' $q$,
       pg_temp.u(p_last_old), pg_temp.u(p_receiver), p_game, pg_temp.u('A')
     ),
-    p_label || 'g: receiver_changed ao antigo e ao novo recebedor e a quem tem valor Pendente, exceto a Ana (RN115)'
+    p_label || 'g: receiver_changed ao antigo e ao novo recebedor e a quem tem valor Pendente, exceto a Ana e o antigo recebedor que ganha valor (RN110, RN115)'
   );
 end;
 $fn$;

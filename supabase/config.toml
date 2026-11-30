@@ -417,6 +417,11 @@ verify_jwt = false
 [functions.storage-cleanup]
 verify_jwt = false
 
+# Chamada pelo pg_net, a pedido de emit_notification, com a chave interna no
+# cabeçalho x-internal-key (ADR 0020).
+[functions.send-push]
+verify_jwt = false
+
 [edge_runtime]
 enabled = true
 # Supported request policies: `oneshot`, `per_worker`.

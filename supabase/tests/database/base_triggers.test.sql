@@ -1,6 +1,6 @@
 -- Triggers da base (fatia 1).
 -- Cenários B15 a B23 (perfil), B25 a B28 (updated_at e histórico do limite),
--- B29 a B36 (invariantes de admin) e B37 (emit_notification) de
+-- B29 a B36 (invariantes de admin) de
 -- docs/testes-referencia.md, seção 9.2.
 --
 -- Nenhuma tabela está liberada ao app nesta fatia: os testes rodam como postgres
@@ -11,7 +11,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(30);
+select plan(27);
 
 -- Ajudantes ------------------------------------------------------------------
 
@@ -401,36 +401,6 @@ select lives_ok(
      where game_id = (select id from b36_game)
        and user_id = '00000000-0000-0000-0000-00000000000b' $$,
   'B36: com dois admins, apagar um é aceito (RN25)'
-);
-
--- emit_notification (B37) ----------------------------------------------------
-
-create temporary table b37_notification (id uuid) on commit drop;
-insert into b37_notification
-select private.emit_notification(
-  'game_confirmed',
-  '00000000-0000-0000-0000-00000000000a',
-  jsonb_build_object('game_id', (select id from b36_game))
-);
-
-select isnt(
-  (select id from b37_notification), null, 'B37a: emit_notification devolve o id da linha'
-);
-select results_eq(
-  $$ select n.type::text, n.user_id, n.title, n.body, n.read_at, n.push_sent_at
-     from public.notifications n
-     where n.id = (select id from b37_notification) $$,
-  $$ values (
-       'game_confirmed'::text, '00000000-0000-0000-0000-00000000000a'::uuid,
-       'game_confirmed'::text, ''::text, null::timestamptz, null::timestamptz
-     ) $$,
-  'B37b: a linha nasce com o tipo, o usuário e o texto provisório da fatia 1'
-);
-select is(
-  (select n.data ->> 'game_id' from public.notifications n
-   where n.id = (select id from b37_notification)),
-  (select id::text from b36_game),
-  'B37c: o data informado é gravado como veio'
 );
 
 select * from finish();

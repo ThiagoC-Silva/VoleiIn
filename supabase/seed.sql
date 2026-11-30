@@ -453,3 +453,67 @@ select vault.create_secret('local-internal-key-voleiin', 'internal_function_key'
   'Chave da storage-cleanup (docs/setup.md, 5.2)');
 select vault.create_secret('http://kong:8000', 'project_url',
   'Endereço do Supabase visto pelo pg_net (docs/setup.md, 5.2)');
+
+-- Fatia 7, etapa A: notificações lidas e não lidas da Ana e do Bruno, das
+-- quatro primeiras categorias, com os textos finais, e a Cobrança diária
+-- desligada para o Bruno (docs/setup.md, seção 8; research R11 de
+-- specs/012-notificacoes-etapa-a). As que as funções acima já emitiram ficam.
+-- Ninguém tem token no seed: nenhum push é pedido.
+do $seed$
+declare
+  v_ana constant uuid := '00000000-0000-0000-0000-00000000000a';
+  v_bruno constant uuid := '00000000-0000-0000-0000-00000000000b';
+  v_id uuid;
+  v_row record;
+begin
+  for v_row in
+    select * from (values
+      -- (pessoa, tipo, data, há quanto tempo, lida)
+      (v_bruno, 'group_join_requested'::public.notification_type,
+       jsonb_build_object(
+         'group_id', '00000000-0000-0000-0000-000000000102', 'group_name', 'Vôlei de Domingo',
+         'request_id', (select r.id from public.group_join_requests r
+                        where r.group_id = '00000000-0000-0000-0000-000000000102'
+                          and r.user_id = '00000000-0000-0000-0000-00000000000d'
+                          and r.status = 'pending')),
+       interval '20 minutes', false),
+      (v_bruno, 'waitlist_slot_opened',
+       private.game_notification_data('00000000-0000-0000-0000-000000000202')
+         || '{"reason": "slot_freed"}', interval '2 hours', false),
+      (v_bruno, 'game_cancelled',
+       private.game_notification_data('00000000-0000-0000-0000-000000000204'),
+       interval '1 day', true),
+      (v_bruno, 'reminder_game_start',
+       private.game_notification_data('00000000-0000-0000-0000-000000000203')
+         || jsonb_build_object('scheduled_for',
+              (select starts_at from public.games
+               where id = '00000000-0000-0000-0000-000000000203')),
+       interval '3 hours', true),
+      (v_ana, 'game_confirmed',
+       private.game_notification_data('00000000-0000-0000-0000-000000000202'),
+       interval '40 minutes', false),
+      (v_ana, 'reminder_complete_game',
+       private.game_notification_data('00000000-0000-0000-0000-000000000209')
+         || jsonb_build_object('scheduled_for',
+              (select ends_at from public.games
+               where id = '00000000-0000-0000-0000-000000000209')),
+       interval '5 minutes', false),
+      (v_ana, 'game_updated',
+       private.game_notification_data('00000000-0000-0000-0000-000000000201'),
+       interval '1 day 2 hours', true),
+      (v_ana, 'game_completed',
+       private.game_notification_data('00000000-0000-0000-0000-000000000208')
+         || '{"completion_mode": "manual"}', interval '2 days', true)
+    ) v (user_id, type, data, ago, read)
+  loop
+    v_id := private.emit_notification(v_row.type, v_row.user_id, v_row.data);
+    update public.notifications set created_at = now() - v_row.ago where id = v_id;
+    if v_row.read then
+      update public.notifications set read_at = now() where id = v_id;
+    end if;
+  end loop;
+
+  insert into public.notification_preferences (user_id, category, enabled)
+  values (v_bruno, 'charge_reminder', false);
+end;
+$seed$;

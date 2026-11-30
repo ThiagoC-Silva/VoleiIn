@@ -84,8 +84,24 @@ jobs:
       - name: Testes pgTAP
         run: supabase test db
 
+      # O SP06 confere o caminho pg_net → gateway → send-push → FCM, com o
+      # functions serve dos dublês da Claude API e do FCM, sem chave real
+      # (research R10 de specs/012-notificacoes-etapa-a). O processo fica de pé
+      # para o passo seguinte.
+      - name: Sobe o functions serve com os dublês
+        run: |
+          nohup setsid scripts/functions-serve-stub.sh > /tmp/functions-serve.log 2>&1 &
+          for i in $(seq 1 90); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -X POST \
+              http://127.0.0.1:54321/functions/v1/send-push -d '{}' || true)
+            [ "$code" = "401" ] && exit 0
+            sleep 2
+          done
+          cat /tmp/functions-serve.log
+          exit 1
+
       # Todos os testes Deno falam com o Supabase de pé: Storage (A01 a A13),
-      # preview-invite servida pelo start (Q01 a Q07) e concorrência (C13 e C15)
+      # preview-invite servida pelo Edge Runtime (Q01 a Q07) e concorrência (C13 e C15)
       # (docs/arquitetura-app.md, 14.4; research R6 de specs/002-grupos). As
       # chaves são as do projeto local, geradas pelo próprio start; a secreta
       # conta linhas no Q07 e cria as contas da concorrência dos jogos, e o
@@ -94,14 +110,21 @@ jobs:
       # teste, com a Claude API simulada, e lê os comprovantes do conjunto fixo
       # (--allow-read; research R7 e R10 de specs/010-pagamentos-etapa-b). A
       # storage-cleanup também, com uma chave interna só do teste (research R8
-      # de specs/011-pagamentos-etapa-c).
+      # de specs/011-pagamentos-etapa-c), e a send-push nos SP01 a SP05 (research
+      # R10 de specs/012-notificacoes-etapa-a).
       - name: Testes contra o Supabase local (Deno)
         working-directory: supabase/functions
+        env:
+          FCM_STUB_URL: http://127.0.0.1:54398
         run: |
           eval "$(supabase status -o env | grep -E '^(API_URL|PUBLISHABLE_KEY|SECRET_KEY|JWT_SECRET)=')"
           SUPABASE_URL="$API_URL" SUPABASE_PUBLISHABLE_KEY="$PUBLISHABLE_KEY" \
             SUPABASE_SECRET_KEY="$SECRET_KEY" SUPABASE_JWT_SECRET="$JWT_SECRET" \
             deno test --allow-net --allow-env --allow-read
+
+      - name: Log do functions serve
+        if: failure()
+        run: cat /tmp/functions-serve.log || true
 
   functions:
     name: Edge Functions (Deno)
@@ -125,4 +148,4 @@ jobs:
       # Os testes das Edge Functions precisam do Supabase de pé e rodam no job
       # database (research R6 de specs/002-grupos). Aqui, só a checagem de tipos.
       - name: Tipos
-        run: deno check preview-invite/index.ts process-receipt/index.ts process-receipt/live.ts storage-cleanup/index.ts _tests/claude_stub.ts
+        run: deno check preview-invite/index.ts process-receipt/index.ts process-receipt/live.ts storage-cleanup/index.ts send-push/index.ts _tests/claude_stub.ts _tests/fcm_stub.ts

@@ -465,7 +465,8 @@ Sem permissão de execução para o app.
 - **Efeitos:** lê a notificação e os tokens do usuário com a chave de serviço e envia uma mensagem por token pela API HTTP v1 do FCM, com a credencial `FCM_SERVICE_ACCOUNT`. Com ao menos um envio aceito, grava `push_sent_at`. Apaga o token que o FCM recusa como inválido (`UNREGISTERED`, ou `INVALID_ARGUMENT` sobre o token). Outras falhas ficam no log, não apagam token e não desfazem o histórico. A preferência já foi conferida por `emit_notification`: esta função não a lê de novo (decisão de 30/11/2026).
 - **Mensagem:** `notification` com o `title` e o `body` da linha; `data` com `notification_id`, `type` e `data` (o `jsonb` da linha, em texto); `android.notification.channel_id` = `voleiin` e prioridade alta.
 - **Tempo:** o token de acesso do Google é guardado na memória da instância até perto de vencer. O endereço do FCM e o do token vêm de variáveis com o padrão do Google, para os testes usarem um dublê (`setup.md`, 5.2), como o da Claude API na fatia 6.
-- **Retorno (HTTP 200):** `{ "sent", "failed", "tokens_removed" }`. Usuário sem token devolve tudo zero.
+- **Retorno (HTTP 200):** `{ "sent", "failed", "tokens_removed" }`. `sent` conta as mensagens aceitas pelo FCM; `failed`, todas as outras, inclusive as dos tokens apagados (research R9 de `specs/012-notificacoes-etapa-a`). Usuário sem token devolve tudo zero.
+- **Erro interno** (credencial ausente ou inválida, falha do banco ou do Google): `INTERNAL_ERROR` (500), como a `storage-cleanup`, com o log sem dado pessoal.
 - **Origem:** RF88, RN110.
 
 ### `storage-cleanup` (fatia 6)
