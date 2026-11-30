@@ -37,6 +37,7 @@ class ArrowRow extends StatelessWidget {
     required this.title,
     required this.onTap,
     this.subtitle,
+    this.destructive = false,
     super.key,
   });
 
@@ -45,9 +46,14 @@ class ArrowRow extends StatelessWidget {
   final String? subtitle;
   final VoidCallback onTap;
 
+  /// Tom destrutivo, como Excluir conta (profile.png da fatia 6): ícone,
+  /// título e seta em `errorText`, sobre o quadrado tingido.
+  final bool destructive;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final error = theme.colorScheme.error;
     return InkWell(
       onTap: onTap,
       child: ConstrainedBox(
@@ -56,7 +62,13 @@ class ArrowRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           child: Row(
             children: [
-              IconSquare(icon: icon),
+              destructive
+                  ? IconSquare(
+                      icon: icon,
+                      background: error.withValues(alpha: 0.2),
+                      foreground: error,
+                    )
+                  : IconSquare(icon: icon),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -68,6 +80,7 @@ class ArrowRow extends StatelessWidget {
                       title,
                       style: theme.textTheme.bodyLarge?.copyWith(
                         fontWeight: FontWeight.w700,
+                        color: destructive ? error : null,
                       ),
                     ),
                     if (subtitle != null) ...[
@@ -85,7 +98,7 @@ class ArrowRow extends StatelessWidget {
               const SizedBox(width: 8),
               Icon(
                 Symbols.chevron_right,
-                color: theme.colorScheme.onSurfaceVariant,
+                color: destructive ? error : theme.colorScheme.onSurfaceVariant,
               ),
             ],
           ),

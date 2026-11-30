@@ -77,6 +77,7 @@ String errorText(AppLocalizations l10n, ErrorCode code) {
     ErrorCode.receiptTooLarge => l10n.errorReceiptTooLarge,
     // O ID repetido usa o texto do resultado (copy.md, 10.7).
     ErrorCode.duplicateTransaction => l10n.receiptDuplicate,
+    ErrorCode.accountDeleteBlocked => l10n.errorAccountDeleteBlocked,
   };
 }
 

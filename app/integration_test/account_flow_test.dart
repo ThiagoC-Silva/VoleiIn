@@ -11,7 +11,8 @@ import 'package:voleiin/shared/widgets/code_field.dart';
 import '../test/helpers/test_app.dart';
 import 'mailpit.dart';
 
-/// Cenários L08 a L11 de docs/testes-referencia.md, seção 10.4.
+/// Cenários L08 a L11 de docs/testes-referencia.md, seção 10.4, e L26, da
+/// seção 14.8.
 ///
 /// Roda no emulador, contra o Supabase local com o seed (docs/setup.md, 8). O
 /// código de cada e-mail chega pelo Mailpit. Cada fluxo deixa o seed como
@@ -295,6 +296,65 @@ void main() {
     // O antigo não entra mais.
     await signOutFromProfile(tester);
     await fillLogin(tester, oldEmail, password);
+    await pumpUntil(tester, find.text(l10nPt.errorAuthInvalidCredentials));
+    expect(loginScreen, findsOneWidget);
+  });
+
+  // L26 (docs/testes-referencia.md, 14.8; fatia 6, etapa C). A conta nasce
+  // pelo próprio Supabase, com o código do Mailpit, os termos aceitos e a
+  // entrada no Quinta aprovada pela Ana. O seed não muda (docs/setup.md, 8).
+  testWidgets('L26: exclui a conta pelo Perfil e não entra mais com ela', (
+    tester,
+  ) async {
+    final email = 'l26-${DateTime.now().millisecondsSinceEpoch}@voleiin.test';
+    final db = Supabase.instance.client;
+
+    final before = await mailpit.snapshot(email);
+    await auth().signUp(
+      email: email,
+      password: password,
+      data: {'name': 'Conta L26'},
+    );
+    final code = await mailpit.waitForCode(email, before: before);
+    await auth().verifyOTP(email: email, token: code, type: OtpType.email);
+    final userId = auth().currentUser!.id;
+    await db.from('terms_acceptances').insert([
+      {'user_id': userId, 'document': 'terms_of_use', 'version': '1.0'},
+      {'user_id': userId, 'document': 'privacy_policy', 'version': '1.0'},
+    ]);
+    final request = await db.rpc(
+      'request_group_join',
+      params: {'p_invite_code': 'VoleiQuinta1'},
+    );
+    await auth().signOut();
+    await auth().signInWithPassword(
+      email: 'ana@voleiin.test',
+      password: password,
+    );
+    await db.rpc(
+      'decide_join_request',
+      params: {'p_request_id': request['request_id'], 'p_approve': true},
+    );
+    await auth().signOut();
+
+    await openApp(tester);
+    await fillLogin(tester, email, password);
+    await pumpUntil(tester, gamesTab);
+
+    await openProfileTab(tester);
+    await tapReady(tester, find.text(l10nPt.deleteAccount));
+    await tapReady(
+      tester,
+      find.widgetWithText(OutlinedButton, l10nPt.deleteAction),
+    );
+    await tapReady(
+      tester,
+      find.widgetWithText(FilledButton, l10nPt.deleteConfirmAction),
+    );
+    await pumpUntil(tester, find.text(l10nPt.accountDeleted));
+    expect(loginScreen, findsOneWidget);
+
+    await fillLogin(tester, email, password);
     await pumpUntil(tester, find.text(l10nPt.errorAuthInvalidCredentials));
     expect(loginScreen, findsOneWidget);
   });

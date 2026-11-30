@@ -357,4 +357,37 @@ void main() {
       expect(toAppException(exception).code, entry.value);
     });
   }
+
+  // Fatia 6, etapa C: delete_account (docs/copy.md, 10.7; E17 de
+  // docs/testes-referencia.md, 14.8).
+  test('E15 (fatia 6, etapa C): P0001 com ACCOUNT_DELETE_BLOCKED vira '
+      'accountDeleteBlocked', () {
+    const exception = PostgrestException(
+      message: 'ACCOUNT_DELETE_BLOCKED',
+      code: 'P0001',
+    );
+    expect(toAppException(exception).code, ErrorCode.accountDeleteBlocked);
+  });
+
+  test('E17: ACCOUNT_DELETE_BLOCKED guarda os motivos do detail, na ordem', () {
+    const exception = PostgrestException(
+      message: 'ACCOUNT_DELETE_BLOCKED',
+      code: 'P0001',
+      details: '{"reasons":["pending_charges","unfinished_game"]}',
+    );
+    final error = toAppException(exception);
+    expect(error.code, ErrorCode.accountDeleteBlocked);
+    expect(error.reasons, ['pending_charges', 'unfinished_game']);
+  });
+
+  test('E17: o detail já decodificado também vale', () {
+    const exception = PostgrestException(
+      message: 'ACCOUNT_DELETE_BLOCKED',
+      code: 'P0001',
+      details: {
+        'reasons': ['last_group_admin'],
+      },
+    );
+    expect(toAppException(exception).reasons, ['last_group_admin']);
+  });
 }

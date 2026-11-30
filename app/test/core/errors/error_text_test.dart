@@ -195,4 +195,12 @@ void main() {
       expect(errorText(l10nPt, entry.key), entry.value, reason: entry.key.name);
     }
   });
+
+  test('E15 (fatia 6, etapa C): texto do erro da exclusão de conta '
+      '(docs/copy.md, 10.7)', () {
+    expect(
+      errorText(l10nPt, ErrorCode.accountDeleteBlocked),
+      'Resolva as pendências antes de excluir a conta.',
+    );
+  });
 }

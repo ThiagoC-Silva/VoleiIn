@@ -109,6 +109,10 @@ class Routes {
   static const String profilePassword = 'profilePassword';
   static const String profilePasswordPath = 'password';
 
+  /// `/profile/delete`: Excluir conta (telas.md, 9.6).
+  static const String profileDelete = 'profileDelete';
+  static const String profileDeletePath = 'delete';
+
   /// Rotas de acesso: abrem sem sessão (docs/ui/telas.md, 3.1).
   static const Set<String> accessPaths = {
     loginPath,

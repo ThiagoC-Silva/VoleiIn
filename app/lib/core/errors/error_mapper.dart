@@ -22,9 +22,11 @@ AppException toAppException(Object error) {
   // Função SQL e trigger de escrita direta: código em `message`, errcode P0001.
   if (error is PostgrestException) {
     if (error.code == 'P0001') {
+      final detail = _detail(error.details);
       return AppException(
         _serverCodes[error.message.trim()] ?? ErrorCode.internalError,
-        gameIds: _gameIds(error.details),
+        gameIds: _strings(detail, 'game_ids'),
+        reasons: _strings(detail, 'reasons'),
       );
     }
     return const AppException(ErrorCode.internalError);
@@ -87,19 +89,22 @@ Future<T> guard<T>(Future<T> Function() call) async {
 
 /// Códigos do servidor (docs/contratos-api.md, seção 2) que esta fatia conhece.
 /// Cada fatia acrescenta os seus.
-/// Os `game_ids` do `detail` do erro (contratos-api.md, `leave_group`), que
-/// o PostgREST devolve como texto JSON.
-List<String> _gameIds(Object? details) {
-  Object? decoded = details;
-  if (details is String) {
-    try {
-      decoded = jsonDecode(details);
-    } on FormatException {
-      return const [];
-    }
+/// O `detail` do erro, que o PostgREST devolve como texto JSON
+/// (contratos-api.md, seção 1).
+Object? _detail(Object? details) {
+  if (details is! String) return details;
+  try {
+    return jsonDecode(details);
+  } on FormatException {
+    return null;
   }
-  if (decoded is Map && decoded['game_ids'] is List) {
-    return [for (final id in decoded['game_ids'] as List) '$id'];
+}
+
+/// Uma lista de textos do `detail`: os `game_ids` da RN16 (`leave_group`) e
+/// os `reasons` da RN103 (`delete_account`).
+List<String> _strings(Object? detail, String key) {
+  if (detail is Map && detail[key] is List) {
+    return [for (final item in detail[key] as List) '$item'];
   }
   return const [];
 }
@@ -167,6 +172,8 @@ const Map<String, ErrorCode> _serverCodes = {
   'RECEIPT_TYPE_INVALID': ErrorCode.receiptTypeInvalid,
   'RECEIPT_TOO_LARGE': ErrorCode.receiptTooLarge,
   'DUPLICATE_TRANSACTION': ErrorCode.duplicateTransaction,
+  // delete_account (fatia 6, etapa C).
+  'ACCOUNT_DELETE_BLOCKED': ErrorCode.accountDeleteBlocked,
 };
 
 /// Códigos do Supabase Auth (docs/copy.md, seções 5.5 e 6.8).
