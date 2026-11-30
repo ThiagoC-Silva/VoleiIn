@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "612447030412",
+    "project_id": "voleiin",
+    "storage_bucket": "voleiin.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:612447030412:android:1ea9b1d019a3457133ffa9",
+        "android_client_info": {
+          "package_name": "br.com.voleiin"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "612447030412-5ebk5kbdou3rmrt51d8tp4gn6fjh0age.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB5PhZfvvF_MpgZuVx090cj9cdnjDhA3NY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "612447030412-5ebk5kbdou3rmrt51d8tp4gn6fjh0age.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
