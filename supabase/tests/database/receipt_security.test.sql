@@ -1,8 +1,7 @@
--- Leitura e escrita de receipts (fatia 6, etapa B). Cenários RS01 a RS05 e
--- RS09 de docs/testes-referencia.md, seção 14.5 (RF87). Políticas e
--- privilégios: docs/rls-matriz.md, fatia 6. RS06 a RS08 (Storage) ficam em
--- supabase/functions/_tests/receipts_test.ts. Em RS09, list_storage_cleanup e
--- mark_receipts_file_deleted entram na etapa C.
+-- Leitura e escrita de receipts (fatia 6, etapas B e C). Cenários RS01 a RS05,
+-- RS09 e RS10 de docs/testes-referencia.md, seção 14.5 (RF87, RN104).
+-- Políticas e privilégios: docs/rls-matriz.md, fatia 6. RS06 a RS08 (Storage)
+-- ficam em supabase/functions/_tests/receipts_test.ts.
 --
 -- A mesma base de receipt_rules.test.sql. Cada cenário roda entre um savepoint
 -- e o rollback para ele, salvo o último.
@@ -11,7 +10,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(14);
+select plan(26);
 
 -- Personagens (docs/setup.md, seção 8), mais o Edu e o Fábio, que só existem
 -- nos testes.
@@ -301,8 +300,60 @@ select throws_ok(
 reset role;
 rollback to savepoint rs05;
 
--- RS09. O app não executa as funções de service_role (as da etapa C entram
--- nela). É o último e fica fora de savepoint.
+-- RS10. O Fábio excluiu a conta, e o token dele ainda vale (research R6 de
+-- specs/011-pagamentos-etapa-c). A exclusão é simulada por deleted_at.
+savepoint rs10;
+update public.profiles set deleted_at = now()
+where id = '00000000-0000-0000-0000-00000000000f';
+select pg_temp.login_as('00000000-0000-0000-0000-00000000000f');
+set local role authenticated;
+select throws_ok(
+  $$ select public.create_group('Grupo do Fábio') $$,
+  'P0001', 'NOT_AUTHENTICATED', 'RS10a: create_group com a conta excluída: NOT_AUTHENTICATED'
+);
+select lives_ok(
+  $$ update public.profiles set name = 'Fábio de Volta'
+     where id = '00000000-0000-0000-0000-00000000000f' $$,
+  'RS10b: o update em profiles não falha'
+);
+select lives_ok(
+  $$ update public.profile_private set phone = '+5586999990001'
+     where user_id = '00000000-0000-0000-0000-00000000000f' $$,
+  'RS10c: o update em profile_private não falha'
+);
+select throws_ok(
+  $$ insert into public.terms_acceptances (user_id, document, version)
+     values ('00000000-0000-0000-0000-00000000000f', 'terms_of_use', '1.0') $$,
+  '42501', null, 'RS10d: insert em terms_acceptances com a conta excluída: 42501'
+);
+select throws_ok(
+  $$ insert into storage.objects (bucket_id, name)
+     values ('avatars', 'profiles/00000000-0000-0000-0000-00000000000f/00000000-0000-0000-0000-0000000000f2.jpg') $$,
+  '42501', null, 'RS10e: foto em avatars com a conta excluída: 42501'
+);
+reset role;
+select isnt(
+  (select name from public.profiles where id = '00000000-0000-0000-0000-00000000000f'),
+  'Fábio de Volta', 'RS10f: o update em profiles não mudou a linha'
+);
+select is(
+  (select count(*)::int from public.profile_private
+   where user_id = '00000000-0000-0000-0000-00000000000f' and phone = '+5586999990001'),
+  0, 'RS10g: o update em profile_private não mudou a linha'
+);
+-- Controle: a Ana, com a conta ativa, envia a própria foto.
+select pg_temp.login_as('00000000-0000-0000-0000-00000000000a');
+set local role authenticated;
+select lives_ok(
+  $$ insert into storage.objects (bucket_id, name)
+     values ('avatars', 'profiles/00000000-0000-0000-0000-00000000000a/00000000-0000-0000-0000-0000000000a2.jpg') $$,
+  'RS10h: com a conta ativa, a foto em avatars passa'
+);
+reset role;
+rollback to savepoint rs10;
+
+-- RS09. O app não executa as funções de service_role. É o último e fica fora
+-- de savepoint.
 select pg_temp.login_as('00000000-0000-0000-0000-00000000000f');
 set local role authenticated;
 select throws_ok(
@@ -321,6 +372,25 @@ select throws_ok(
        '00000000-0000-0000-0000-000000000c01/00000000-0000-0000-0000-0000000000f1.jpg',
        'image/jpeg', 200000, '{"outcome": "failed"}'::jsonb) $$,
   '42501', null, 'RS09b: a Ana chama record_receipt: 42501'
+);
+select throws_ok(
+  $$ select * from public.list_storage_cleanup() $$,
+  '42501', null, 'RS09c: a Ana chama list_storage_cleanup: 42501'
+);
+select throws_ok(
+  $$ select public.mark_receipts_file_deleted(array['00000000-0000-0000-0000-0000000000f1']::uuid[]) $$,
+  '42501', null, 'RS09d: a Ana chama mark_receipts_file_deleted: 42501'
+);
+reset role;
+select pg_temp.login_as('00000000-0000-0000-0000-00000000000f');
+set local role authenticated;
+select throws_ok(
+  $$ select * from public.list_storage_cleanup() $$,
+  '42501', null, 'RS09e: o Fábio chama list_storage_cleanup: 42501'
+);
+select throws_ok(
+  $$ select public.mark_receipts_file_deleted(array['00000000-0000-0000-0000-0000000000f1']::uuid[]) $$,
+  '42501', null, 'RS09f: o Fábio chama mark_receipts_file_deleted: 42501'
 );
 reset role;
 

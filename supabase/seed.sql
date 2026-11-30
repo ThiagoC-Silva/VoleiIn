@@ -6,7 +6,8 @@
 -- Fatia 4: os sete jogos (Aberto, Confirmado, em andamento, Cancelado, prazo
 -- vencido, o da Carla e o avulso). Fatia 5, etapa A: o jogo concluído, com os
 -- valores, e o jogo aguardando conclusão. Fatia 6, etapa B: o jogo com
--- comprovantes nos três status.
+-- comprovantes nos três status. Fatia 6, etapa C: os segredos do Vault da
+-- storage-cleanup.
 -- Cada fatia acrescenta os seus cenários (jogos, valores, comprovantes...).
 --
 -- IDs fixos e legíveis, para testes e anotações poderem citá-los:
@@ -443,3 +444,12 @@ begin
     and r.status <> 'under_review';
 end;
 $seed$;
+
+-- Fatia 6, etapa C: os segredos do Vault que a tarefa diária da storage-cleanup
+-- lê (research R9 de specs/011-pagamentos-etapa-c). A chave é só do local, a
+-- mesma do supabase/functions/.env.example. O endereço é o do gateway visto de
+-- dentro da rede do Docker, onde o banco roda.
+select vault.create_secret('local-internal-key-voleiin', 'internal_function_key',
+  'Chave da storage-cleanup (docs/setup.md, 5.2)');
+select vault.create_secret('http://kong:8000', 'project_url',
+  'Endereço do Supabase visto pelo pg_net (docs/setup.md, 5.2)');

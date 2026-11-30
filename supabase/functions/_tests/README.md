@@ -10,7 +10,8 @@ os grupos do seed (`docs/setup.md`, seção 8):
   5, que dispara `auto_complete_due_games` por uma conexão de `postgres`, com `SUPABASE_DB_URL` e,
   sem ela, o banco local, research R6 de `specs/006-conclusao-etapa-a`; C09 na fatia 6, com a
   isenção e a marcação de pagamento, research R7 de `specs/009-pagamentos-etapa-a`; C10 a C12 e C18
-  na etapa B da fatia 6, com a `record_receipt` e a `review_receipt`);
+  na etapa B da fatia 6, com a `record_receipt` e a `review_receipt`; C17 na etapa C, com uma conta
+  `c17-*` nova por repetição, que se exclui enquanto vira recebedora);
 - `receipts_test.ts`: o bucket `receipts` (RS06 a RS08).
 
 Os testes da etapa B da fatia 6 usam as contas `rcpt-*@voleiin.test`, criadas por
@@ -32,9 +33,12 @@ concorrência dos jogos cria as próprias contas de teste e as usa com tokens as
 grupo "Concorrência" dessas contas ficam no banco até o próximo `supabase db reset`.
 
 Os testes das Edge Functions ficam na pasta de cada uma (`preview-invite/index_test.ts`,
-`process-receipt/index_test.ts`) e rodam com o mesmo comando. A `process-receipt` roda no próprio
-processo do teste, com a Claude API simulada por um servidor local (research R7 de
-`specs/010-pagamentos-etapa-b`).
+`process-receipt/index_test.ts`, `storage-cleanup/index_test.ts`) e rodam com o mesmo comando. A
+`preview-invite` é chamada pelo gateway e precisa do Edge Runtime de pé (o do `supabase start` ou um
+`supabase functions serve`). A `process-receipt` roda no próprio processo do teste, com a Claude API
+simulada por um servidor local (research R7 de `specs/010-pagamentos-etapa-b`), e a
+`storage-cleanup` também, com uma chave interna só do teste (research R8 de
+`specs/011-pagamentos-etapa-c`).
 
 `claude_stub.ts` não é teste: é o dublê da Claude API do `supabase functions serve` dos fluxos L24 e
 L25 no emulador, que `scripts/functions-serve-stub.sh` sobe (`docs/setup.md`, seção 3). Ele responde

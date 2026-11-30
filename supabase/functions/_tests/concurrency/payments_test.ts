@@ -1,5 +1,5 @@
 // Concorrência nos pagamentos (fatia 6). Cenários C09 (etapa A), C10 a C12 e
-// C18 (etapa B) de docs/testes-referencia.md, seções 8 e 14.7.
+// C18 (etapa B) e C17 (etapa C) de docs/testes-referencia.md, seções 8 e 14.7.
 //
 // C10 a C12 e C18 usam as contas e o jogo de process-receipt/test_support.ts
 // (research R10 de specs/010-pagamentos-etapa-b): record_receipt é chamada
@@ -14,13 +14,14 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { assert, assertEquals } from '@std/assert';
 import postgres from 'postgres';
-import { concurrencyFixture, newGame, outcomes, rpc } from './support.ts';
+import { concurrencyFixture, newGame, outcomes, rpc, signToken } from './support.ts';
 import {
   closeWorld,
   newGame as newReceiptGame,
   type Person,
   publishableKey,
   receiptWorld,
+  secretKey,
   supabaseUrl,
   type World,
 } from '../../process-receipt/test_support.ts';
@@ -242,5 +243,75 @@ Deno.test('C18: aprovar e recusar o mesmo comprovante ao mesmo tempo', options, 
     }
   } finally {
     await closeWorld();
+  }
+});
+
+// Etapa C ---------------------------------------------------------------------
+
+// A cada repetição, uma conta nova (c17-*) com chave Pix entra no grupo de
+// teste e na lista de um jogo Aberto da conc-00, que a troca para recebedora
+// enquanto a conta se exclui (research R1 de specs/011-pagamentos-etapa-c).
+Deno.test('C17: troca de recebedor e exclusão de conta ao mesmo tempo', options, async () => {
+  const fixture = await concurrencyFixture();
+  const [owner] = fixture.accounts;
+  const admin = createClient(supabaseUrl, secretKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const sql = postgres(dbUrl, { max: 2, onnotice: () => {} });
+  const wins = { change: 0, deletion: 0 };
+  try {
+    for (let i = 0; i < REPETITIONS; i++) {
+      const email = `c17-${crypto.randomUUID()}@voleiin.test`;
+      const created = await admin.auth.admin.createUser({
+        email,
+        password: crypto.randomUUID(),
+        email_confirm: true,
+        user_metadata: { name: 'Conta C17' },
+      });
+      if (created.error) throw new Error(`Could not create ${email}: ${created.error.message}`);
+      const id = created.data.user.id;
+      await sql`
+        update public.profile_private set pix_key_type = 'email', pix_key = ${email}
+        where user_id = ${id}`;
+      await sql`
+        insert into public.group_members (group_id, user_id, role)
+        values (${fixture.groupId}, ${id}, 'member')`;
+      const client = createClient(supabaseUrl, publishableKey, {
+        auth: { persistSession: false, autoRefreshToken: false },
+        global: { headers: { Authorization: `Bearer ${await signToken(id)}` } },
+      });
+      const gameId = await newGame(fixture, 10, []);
+      const joined = await rpc(client, 'join_game', { p_game_id: gameId });
+      assertEquals(joined.error, null, `repetition ${i}: join_game`);
+
+      // A ordem de disparo alterna, para as duas chamadas vencerem às vezes.
+      const change$ = () =>
+        rpc(owner.client, 'change_receiver', { p_game_id: gameId, p_new_receiver_id: id });
+      const deletion$ = () => rpc(client, 'delete_account', {});
+      const [change, deletion] = i % 2 === 0
+        ? await Promise.all([change$(), deletion$()])
+        : await Promise.all([deletion$(), change$()]).then(([d, c]) => [c, d]);
+      if (change.error) wins.deletion++;
+      else wins.change++;
+      if (change.error) {
+        // A exclusão venceu.
+        assertEquals(change.error.message, 'RECEIVER_MUST_BE_PARTICIPANT', `repetition ${i}`);
+        assertEquals(deletion.error, null, `repetition ${i}: delete_account`);
+      } else {
+        // A troca venceu.
+        const error = deletion.error as { message: string; details?: string } | null;
+        assertEquals(error?.message, 'ACCOUNT_DELETE_BLOCKED', `repetition ${i}`);
+        assertEquals(JSON.parse(error?.details ?? '{}'), { reasons: ['game_receiver'] });
+      }
+
+      const [game] = await sql`
+        select p.deleted_at is not null as receiver_deleted
+        from public.games g join public.profiles p on p.id = g.receiver_id
+        where g.id = ${gameId}`;
+      assertEquals(game.receiver_deleted, false, `repetition ${i}: never a deleted receiver`);
+    }
+    console.log(JSON.stringify({ c17_wins: wins }));
+  } finally {
+    await sql.end();
   }
 });
