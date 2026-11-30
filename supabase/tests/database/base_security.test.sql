@@ -45,8 +45,8 @@ select set_eq(
 );
 
 -- B03. Políticas de public. Lista esperada: as seis da fatia 2, as seis da
--- fatia 3, as cinco da fatia 4, as três da fatia 5, etapa A, e a da fatia 6,
--- etapa B (docs/rls-matriz.md).
+-- fatia 3, as cinco da fatia 4, as três da fatia 5, etapa A, a da fatia 6,
+-- etapa B, e as sete da fatia 7, etapa A (docs/rls-matriz.md).
 select set_eq(
   $$ select tablename || '.' || policyname from pg_policies where schemaname = 'public' $$,
   array[
@@ -70,14 +70,21 @@ select set_eq(
     'charges.charges_select_party',
     'charge_events.charge_events_select_party',
     'receiver_changes.receiver_changes_select_admin',
-    'receipts.receipts_select_party'
+    'receipts.receipts_select_party',
+    'notifications.notifications_select_own',
+    'notifications.notifications_update_own',
+    'device_tokens.device_tokens_select_own',
+    'device_tokens.device_tokens_delete_own',
+    'notification_preferences.notification_preferences_select_own',
+    'notification_preferences.notification_preferences_insert_own',
+    'notification_preferences.notification_preferences_update_own'
   ],
-  'B03: as políticas de public são exatamente as da lista esperada (fatia 6, etapa B)'
+  'B03: as políticas de public são exatamente as da lista esperada (fatia 7, etapa A)'
 );
 
 -- B04. Privilégios de tabela e de coluna de anon e authenticated em public.
--- Lista esperada: a da fatia 2, a da fatia 3, a da fatia 4, a da fatia 5 e a da
--- fatia 6, etapa B. anon continua sem nenhum.
+-- Lista esperada: a da fatia 2, a da fatia 3, a da fatia 4, a da fatia 5, a da
+-- fatia 6, etapa B, e a da fatia 7, etapa A. anon continua sem nenhum.
 select set_eq(
   $$ select a.grantee::regrole::text || ' ' || c.relname || ' ' || a.privilege_type
      from pg_class c
@@ -100,9 +107,13 @@ select set_eq(
     'authenticated charges SELECT',
     'authenticated charge_events SELECT',
     'authenticated receiver_changes SELECT',
-    'authenticated receipts SELECT'
+    'authenticated receipts SELECT',
+    'authenticated notifications SELECT',
+    'authenticated device_tokens SELECT',
+    'authenticated device_tokens DELETE',
+    'authenticated notification_preferences SELECT'
   ],
-  'B04a: privilégios de tabela iguais à lista esperada (fatia 6, etapa B)'
+  'B04a: privilégios de tabela iguais à lista esperada (fatia 7, etapa A)'
 );
 
 select set_eq(
@@ -123,17 +134,22 @@ select set_eq(
     'authenticated profile_private.pix_key UPDATE',
     'authenticated terms_acceptances.user_id INSERT',
     'authenticated terms_acceptances.document INSERT',
-    'authenticated terms_acceptances.version INSERT'
+    'authenticated terms_acceptances.version INSERT',
+    'authenticated notifications.read_at UPDATE',
+    'authenticated notification_preferences.user_id INSERT',
+    'authenticated notification_preferences.category INSERT',
+    'authenticated notification_preferences.enabled INSERT',
+    'authenticated notification_preferences.enabled UPDATE'
   ],
-  'B04b: privilégios de coluna iguais à lista esperada (fatia 6, sem coluna nova)'
+  'B04b: privilégios de coluna iguais à lista esperada (fatia 7, etapa A)'
 );
 
 -- B06. Funções de public que anon ou authenticated podem executar, fora as de
 -- extensões. Lista esperada: current_terms_versions() (fatia 2), as dez
 -- funções de grupo (fatia 3), as sete da etapa A, as três da etapa B e as três
 -- da etapa C da fatia 4, as duas da etapa A, a da etapa B e a da etapa C da fatia 5 e
--- as duas da etapa A, a da etapa B e a da etapa C da fatia 6, só para
--- authenticated.
+-- as duas da etapa A, a da etapa B e a da etapa C da fatia 6 e a da etapa A da
+-- fatia 7, só para authenticated.
 -- auto_complete_due_games() é interna e fica fora (Y07). Este é o teste que cobra o `revoke execute ... from public, anon`
 -- de toda função nova (docs/arquitetura-app.md, 14.3).
 select set_eq(
@@ -175,9 +191,10 @@ select set_eq(
     'mark_charge_paid(uuid)',
     'revert_charge(uuid)',
     'review_receipt(uuid,boolean,text)',
-    'delete_account()'
+    'delete_account()',
+    'register_device_token(text,device_platform)'
   ],
-  'B06a: authenticated executa só as funções da lista esperada (fatia 6, etapa C)'
+  'B06a: authenticated executa só as funções da lista esperada (fatia 7, etapa A)'
 );
 
 select is_empty(

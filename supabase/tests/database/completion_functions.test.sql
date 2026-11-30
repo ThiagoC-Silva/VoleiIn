@@ -1,6 +1,7 @@
 -- Conclusão manual e automática e isenção (fatia 5). Etapa A: T11 a T15
 -- (seção 3), F03 e F04 (seção 6) e Z01 a Z07 (seção 13.1). Etapa B: T16 (seção
--- 3), Z08 e Z09 (seção 13.2). Etapa C: Z10 a Z15 (seção 13.2) de
+-- 3), Z08 e Z09 (seção 13.2). Etapa C: Z10 a Z15 (seção 13.2). Fatia 7, etapa
+-- A: Z01, Z05 e Z15 atualizados e CN01 a CN04 (seção 15.2) de
 -- docs/testes-referencia.md. Contratos: docs/contratos-api.md, seções 5 e 7.
 --
 -- Base da seção 13, inserida aqui sem depender do seed: o Quinta, com Ana admin
@@ -12,7 +13,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(72);
+select plan(78);
 
 -- Personagens (docs/setup.md, seção 8), mais o Edu e o Fábio, que só existem
 -- nos testes, e dez pessoas para completar as listas (P01 a P10).
@@ -390,38 +391,30 @@ select results_eq(
   $$ values ('game_completed'::text, '00000000-0000-0000-0000-00000000000a'::uuid, 'game'::text) $$,
   'Z01d: uma linha game_completed em audit_log'
 );
-select set_eq(
-  $$ select user_id from public.notifications where type = 'game_completed' $$,
-  array[
-    '00000000-0000-0000-0000-00000000000b', '00000000-0000-0000-0000-00000000000e',
-    '00000000-0000-0000-0000-000000000501', '00000000-0000-0000-0000-000000000502',
-    '00000000-0000-0000-0000-000000000503', '00000000-0000-0000-0000-000000000504',
-    '00000000-0000-0000-0000-000000000505', '00000000-0000-0000-0000-000000000506',
-    '00000000-0000-0000-0000-000000000507'
-  ]::uuid[],
-  'Z01e: game_completed às passagens que ocupam vaga, exceto Ana'
+-- A partir da etapa A da fatia 7 (RN110): um aviso por pessoa (CN01).
+select is_empty(
+  $$ select 1 from public.notifications where type = 'game_completed' $$,
+  'Z01e (CN01): nenhum game_completed, porque Ana concluiu e é a única sem valor'
 );
-select is(
-  (select count(*)::integer from public.notifications where type = 'game_completed'), 9,
-  'Z01f: um game_completed por pessoa'
+select bag_eq(
+  $$ select user_id, type::text from public.notifications $$,
+  $$ select payer_id, 'charge_created' from public.charges
+     where game_id = '00000000-0000-0000-0000-000000000611' $$,
+  'Z01f (CN01): cada pagador tem exatamente uma notificação deste jogo, o charge_created'
 );
 select set_eq(
   $$ select n.user_id, n.data from public.notifications n where n.type = 'charge_created' $$,
   $$ select c.payer_id, jsonb_build_object(
        'game_id', c.game_id, 'group_name', 'Vôlei de Quinta', 'location_name', 'Quadra do Sesc',
-       'starts_at', g.starts_at, 'charge_id', c.id, 'kind', c.kind, 'amount_cents', c.amount_cents)
+       'starts_at', g.starts_at, 'charge_id', c.id, 'kind', c.kind, 'amount_cents', c.amount_cents,
+       'origin', 'completion')
      from public.charges c join public.games g on g.id = c.game_id
      where c.game_id = '00000000-0000-0000-0000-000000000611' $$,
-  'Z01g: charge_created a cada pagador, com o data da seção 5 do contrato'
+  'Z01g: charge_created a cada pagador, com o data da seção 5 do contrato e origin completion'
 );
 select is(
-  (select data from public.notifications
-   where type = 'game_completed' and user_id = '00000000-0000-0000-0000-00000000000b'),
-  (select jsonb_build_object(
-     'game_id', id, 'group_name', 'Vôlei de Quinta', 'location_name', 'Quadra do Sesc',
-     'starts_at', starts_at, 'completion_mode', 'manual')
-   from public.games where id = '00000000-0000-0000-0000-000000000611'),
-  'Z01h: data de game_completed como na seção 5 do contrato'
+  (select count(*)::integer from public.notifications), 11,
+  'Z01h (CN01): 11 notificações, uma por valor criado'
 );
 rollback to savepoint z01;
 
@@ -558,18 +551,61 @@ select results_eq(
   $$ values ('game_completed'::text, null::uuid) $$,
   'Z05d: audit_log com actor_id nulo'
 );
+-- A partir da etapa A da fatia 7 (RN110): um aviso por pessoa (CN02).
 select set_eq(
   $$ select user_id from public.notifications where type = 'game_completed' $$,
-  $$ select user_id from public.game_participants
-     where game_id = '00000000-0000-0000-0000-000000000620' $$,
-  'Z05e: game_completed a todas as passagens que ocupam vaga, inclusive Ana'
+  array['00000000-0000-0000-0000-00000000000a']::uuid[],
+  'Z05e (CN02): game_completed só a Ana, a recebedora'
 );
 select is(
   (select count(*)::integer from public.notifications
    where type = 'game_completed' and data ->> 'completion_mode' = 'automatic'),
-  5, 'Z05f: cinco game_completed, com completion_mode automatic'
+  1, 'Z05f (CN02): um game_completed, com completion_mode automatic'
+);
+select bag_eq(
+  $$ select user_id, type::text from public.notifications
+     where user_id <> '00000000-0000-0000-0000-00000000000a' $$,
+  $$ select payer_id, 'charge_created' from public.charges
+     where game_id = '00000000-0000-0000-0000-000000000620' $$,
+  'CN02a: cada pagador, inclusive o Edu com a falta, tem só o charge_created'
+);
+select is_empty(
+  $$ select 1 from public.notifications
+     where user_id = '00000000-0000-0000-0000-00000000000a' and type = 'charge_created' $$,
+  'CN02b: Ana não tem charge_created'
 );
 rollback to savepoint z05;
+
+-- CN03. Edu, admin e na lista, conclui: ele paga e recebe só o charge_created;
+-- Ana, recebedora, recebe o game_completed (RN110).
+savepoint cn03;
+select pg_temp.ended_game('00000000-0000-0000-0000-000000000622', 10000, 10);
+select pg_temp.fill('00000000-0000-0000-0000-000000000622', 4);
+insert into public.game_admins (game_id, user_id, added_by)
+values ('00000000-0000-0000-0000-000000000622', '00000000-0000-0000-0000-00000000000e',
+        '00000000-0000-0000-0000-00000000000a');
+select pg_temp.login_as('00000000-0000-0000-0000-00000000000e');
+set local role authenticated;
+select public.complete_game('00000000-0000-0000-0000-000000000622');
+reset role;
+select bag_eq(
+  $$ select user_id, type::text from public.notifications $$,
+  $$ values ('00000000-0000-0000-0000-00000000000a'::uuid, 'game_completed'),
+            ('00000000-0000-0000-0000-00000000000b', 'charge_created'),
+            ('00000000-0000-0000-0000-00000000000c', 'charge_created'),
+            ('00000000-0000-0000-0000-00000000000e', 'charge_created') $$,
+  'CN03a: Ana tem o game_completed; Edu, que concluiu e paga, só o charge_created'
+);
+select is(
+  (select data from public.notifications
+   where type = 'game_completed' and user_id = '00000000-0000-0000-0000-00000000000a'),
+  (select jsonb_build_object(
+     'game_id', id, 'group_name', 'Vôlei de Quinta', 'location_name', 'Quadra do Sesc',
+     'starts_at', starts_at, 'completion_mode', 'manual')
+   from public.games where id = '00000000-0000-0000-0000-000000000622'),
+  'CN03b: data de game_completed como na seção 5 do contrato, manual'
+);
+rollback to savepoint cn03;
 
 -- Z06. Jogo concluído: cancelar e concluir de novo.
 savepoint z06;
@@ -967,8 +1003,9 @@ select set_eq(
      union all
      select 'charge_created', '00000000-0000-0000-0000-00000000000a'::uuid,
             private.game_notification_data('00000000-0000-0000-0000-000000000645')
-            || jsonb_build_object('kind', 'share', 'amount_cents', 2000) $$,
-  'Z15d: receiver_changed a Carla, Davi e Edu e charge_created à Ana'
+            || jsonb_build_object('kind', 'share', 'amount_cents', 2000,
+                                  'origin', 'receiver_change') $$,
+  'Z15d: receiver_changed a Carla, Davi e Edu e charge_created à Ana, com origin receiver_change'
 );
 select is(
   (select data ->> 'charge_id' from public.notifications where type = 'charge_created'),
@@ -992,6 +1029,43 @@ select results_eq(
   'Z15g: share_cents e total_cents não mudam (RN36)'
 );
 rollback to savepoint z15;
+
+-- CN04. Base do V02, com Edu admin: Edu troca para a Carla. Ana, antiga
+-- recebedora que passa a dever, recebe só o charge_created (RN110, RN115).
+savepoint cn04;
+select pg_temp.ended_game('00000000-0000-0000-0000-000000000646', 10000, 5);
+select pg_temp.join('00000000-0000-0000-0000-000000000646', '00000000-0000-0000-0000-00000000000b');
+select pg_temp.join('00000000-0000-0000-0000-000000000646', '00000000-0000-0000-0000-00000000000c');
+select pg_temp.join('00000000-0000-0000-0000-000000000646', pg_temp.p(1));
+select pg_temp.join('00000000-0000-0000-0000-000000000646', '00000000-0000-0000-0000-00000000000e');
+insert into public.game_admins (game_id, user_id, added_by)
+values ('00000000-0000-0000-0000-000000000646', '00000000-0000-0000-0000-00000000000e',
+        '00000000-0000-0000-0000-00000000000a');
+select pg_temp.ana_calls(
+  'complete_game', 'cn04c', '00000000-0000-0000-0000-000000000646', null,
+  array['00000000-0000-0000-0000-00000000000e'::uuid]
+);
+update public.charges set status = 'paid', paid_at = now(), paid_via = 'manual'
+where game_id = '00000000-0000-0000-0000-000000000646'
+  and payer_id = '00000000-0000-0000-0000-00000000000b';
+delete from public.notifications;
+select pg_temp.change_as(
+  '00000000-0000-0000-0000-00000000000e', '00000000-0000-0000-0000-000000000646',
+  '00000000-0000-0000-0000-00000000000c', 'cn04'
+);
+select bag_eq(
+  $$ select user_id, type::text from public.notifications $$,
+  $$ values ('00000000-0000-0000-0000-00000000000a'::uuid, 'charge_created'),
+            ('00000000-0000-0000-0000-00000000000c', 'receiver_changed'),
+            ('00000000-0000-0000-0000-000000000501', 'receiver_changed') $$,
+  'CN04a: Ana só com charge_created; Carla e Davi com receiver_changed; Edu, que trocou, sem nada'
+);
+select is(
+  (select data ->> 'origin' from public.notifications
+   where user_id = '00000000-0000-0000-0000-00000000000a' and type = 'charge_created'),
+  'receiver_change', 'CN04b: o charge_created da Ana tem origin receiver_change'
+);
+rollback to savepoint cn04;
 
 -- Z07. O agendamento.
 select results_eq(
