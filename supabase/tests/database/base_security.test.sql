@@ -132,7 +132,8 @@ select set_eq(
 -- extensões. Lista esperada: current_terms_versions() (fatia 2), as dez
 -- funções de grupo (fatia 3), as sete da etapa A, as três da etapa B e as três
 -- da etapa C da fatia 4, as duas da etapa A, a da etapa B e a da etapa C da fatia 5 e
--- as duas da etapa A e a da etapa B da fatia 6, só para authenticated.
+-- as duas da etapa A, a da etapa B e a da etapa C da fatia 6, só para
+-- authenticated.
 -- auto_complete_due_games() é interna e fica fora (Y07). Este é o teste que cobra o `revoke execute ... from public, anon`
 -- de toda função nova (docs/arquitetura-app.md, 14.3).
 select set_eq(
@@ -173,9 +174,10 @@ select set_eq(
     'change_receiver(uuid,uuid)',
     'mark_charge_paid(uuid)',
     'revert_charge(uuid)',
-    'review_receipt(uuid,boolean,text)'
+    'review_receipt(uuid,boolean,text)',
+    'delete_account()'
   ],
-  'B06a: authenticated executa só as funções da lista esperada (fatia 6, etapa B)'
+  'B06a: authenticated executa só as funções da lista esperada (fatia 6, etapa C)'
 );
 
 select is_empty(
@@ -189,7 +191,8 @@ select is_empty(
 );
 
 -- B06c. As funções das Edge Functions (ADR 0019): service_role executa, anon e
--- authenticated não. Lista esperada: record_receipt (fatia 6, etapa B).
+-- authenticated não. Lista esperada: record_receipt (fatia 6, etapa B),
+-- list_storage_cleanup e mark_receipts_file_deleted (etapa C).
 select set_eq(
   $$ select p.oid::regprocedure::text
             || ' service_role=' || has_function_privilege('service_role', p.oid, 'execute')
@@ -197,9 +200,14 @@ select set_eq(
             || ' anon=' || has_function_privilege('anon', p.oid, 'execute')
      from pg_proc p
      join pg_namespace n on n.oid = p.pronamespace
-     where n.nspname = 'public' and p.proname in ('record_receipt') $$,
-  array['record_receipt(uuid,uuid,text,text,integer,jsonb) service_role=true authenticated=false anon=false'],
-  'B06c: só service_role executa record_receipt (ADR 0019)'
+     where n.nspname = 'public'
+       and p.proname in ('record_receipt', 'list_storage_cleanup', 'mark_receipts_file_deleted') $$,
+  array[
+    'record_receipt(uuid,uuid,text,text,integer,jsonb) service_role=true authenticated=false anon=false',
+    'list_storage_cleanup() service_role=true authenticated=false anon=false',
+    'mark_receipts_file_deleted(uuid[]) service_role=true authenticated=false anon=false'
+  ],
+  'B06c: só service_role executa as funções das Edge Functions (ADR 0019)'
 );
 
 -- B05. Tabela e função criadas depois da primeira migração nascem fechadas.
