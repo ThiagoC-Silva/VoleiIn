@@ -20,8 +20,8 @@ void main() {
   });
 
   test('U15: todo plural com =1 também define =0', () {
-    final arb = jsonDecode(File('lib/l10n/app_pt.arb').readAsStringSync())
-        as Map<String, dynamic>;
+    final source = File('lib/l10n/app_pt.arb').readAsStringSync();
+    final arb = jsonDecode(source) as Map<String, dynamic>;
     final missing = [
       for (final entry in arb.entries)
         if (entry.value is String &&
