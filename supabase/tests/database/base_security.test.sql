@@ -11,7 +11,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(25);
+select plan(26);
 
 -- B01. Nenhuma tabela de public sem RLS. É o teste "tabela sem RLS" do CI.
 select is_empty(
@@ -225,6 +225,24 @@ select set_eq(
     'mark_receipts_file_deleted(uuid[]) service_role=true authenticated=false anon=false'
   ],
   'B06c: só service_role executa as funções das Edge Functions (ADR 0019)'
+);
+
+-- B06d. As tarefas agendadas da fatia 7, etapa B, ficam em public, como
+-- auto_complete_due_games, sem execute para anon e authenticated
+-- (docs/rls-matriz.md, fatia 7).
+select set_eq(
+  $$ select p.oid::regprocedure::text
+            || ' authenticated=' || has_function_privilege('authenticated', p.oid, 'execute')
+            || ' anon=' || has_function_privilege('anon', p.oid, 'execute')
+     from pg_proc p
+     join pg_namespace n on n.oid = p.pronamespace
+     where n.nspname = 'public'
+       and p.proname in ('send_game_reminders', 'send_charge_reminders') $$,
+  array[
+    'send_game_reminders() authenticated=false anon=false',
+    'send_charge_reminders() authenticated=false anon=false'
+  ],
+  'B06d: as tarefas agendadas existem e o app não as executa'
 );
 
 -- B05. Tabela e função criadas depois da primeira migração nascem fechadas.
