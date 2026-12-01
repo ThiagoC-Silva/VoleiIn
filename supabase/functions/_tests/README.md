@@ -11,8 +11,8 @@ os grupos do seed (`docs/setup.md`, seção 8):
   sem ela, o banco local, research R6 de `specs/006-conclusao-etapa-a`; C09 na fatia 6, com a
   isenção e a marcação de pagamento, research R7 de `specs/009-pagamentos-etapa-a`; C10 a C12 e C18
   na etapa B da fatia 6, com a `record_receipt` e a `review_receipt`; C17 na etapa C, com uma conta
-  `c17-*` nova por repetição, que se exclui enquanto vira recebedora; C19 na etapa B da fatia 7,
-  com duas rodadas de `send_game_reminders` por duas conexões de `postgres`, research R6 de
+  `c17-*` nova por repetição, que se exclui enquanto vira recebedora; C19 na etapa B da fatia 7, com
+  duas rodadas de `send_game_reminders` por duas conexões de `postgres`, research R6 de
   `specs/013-notificacoes-etapa-b`);
 - `receipts_test.ts`: o bucket `receipts` (RS06 a RS08);
 - `send_push.test.ts`: a `send-push` (SP01 a SP06, research R10 de
