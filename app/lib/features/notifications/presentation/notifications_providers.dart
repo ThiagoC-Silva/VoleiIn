@@ -158,8 +158,14 @@ class NotificationPrefsNotifier
   Future<Map<NotificationCategory, bool>> build() =>
       ref.watch(notificationsRepositoryProvider).fetchPreferences();
 
-  /// Muda na hora e grava. Na falha, volta à posição anterior e devolve o
-  /// erro para o `SnackBar`.
+  /// A gravação anterior. Cada uma tem dois passos no servidor, e duas ao
+  /// mesmo tempo podiam terminar fora de ordem (L28): a próxima só sai
+  /// depois desta.
+  Future<void> _writes = Future.value();
+
+  /// Muda na hora e grava, depois das gravações anteriores. Na falha, a
+  /// categoria volta à posição anterior, se nenhum toque mais novo a mudou, e
+  /// o erro vai para o `SnackBar`.
   Future<AppException?> toggle(
     NotificationCategory category,
     bool enabled,
@@ -167,13 +173,19 @@ class NotificationPrefsNotifier
     final before = state.value;
     if (before == null) return null;
     state = AsyncData({...before, category: enabled});
+    final repository = ref.read(notificationsRepositoryProvider);
+    final write = _writes.then(
+      (_) => repository.setPreference(category, enabled),
+    );
+    _writes = write.then((_) {}, onError: (_) {});
     try {
-      await ref
-          .read(notificationsRepositoryProvider)
-          .setPreference(category, enabled);
+      await write;
       return null;
     } catch (error) {
-      state = AsyncData(before);
+      final current = state.value;
+      if (current != null && current[category] == enabled) {
+        state = AsyncData({...current, category: before[category] ?? true});
+      }
       return toAppException(error);
     }
   }
