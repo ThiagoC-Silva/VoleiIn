@@ -35,6 +35,8 @@ A fatia 1 (Fundação) não tem RF: ela entrega o schema, o RLS e o CI, cobertos
 
 **Fatia 7, etapa A, sessões 2 e 3, em 30/11/2026:** no servidor, os textos finais, a preferência por categoria, o pedido de push pelo `pg_net`, `register_device_token`, um aviso por pessoa na conclusão e na troca e a `send-push` com o dublê do FCM; no app, o sino, Notificações, as preferências, a permissão, o registro do token e a abertura da rota, com U16, S90 a S94, S96 e S97 verdes e L27 e L28 verdes na API 36 (`specs/012-notificacoes-etapa-a/tasks.md`). RF88, RF89, RF90, RF91, RF95, RF97, RF98, RF99 e RF104 ficam *Em andamento* até a sessão 4 (API 29, produção e M11); os lembretes e a cobrança diária (RF92 a RF94, RF96) e a lista em texto (RF100) são da etapa B.
 
+**Fatia 7, etapa A, em 01/12/2026:** L27 e L28 nas APIs 29 e 36, as 2 migrações e a `send-push` na produção (`setup.md`, 9.15), com o caminho `pg_net` → `send-push` → FCM conferido, e o M11 no celular do responsável, com o build da produção. Os RFs da etapa A ficam *Em andamento* até a etapa B, que fecha a fatia.
+
 | RF | Fatia | RN | Banco e serviços | Telas | Testes | Status |
 |----|-------|----|------------------|-------|--------|--------|
 | RF01 | 2 | — | Auth; `profiles`, `profile_private` (`on_auth_user_confirmed`) | `/signup` | S01, S02, L08 | Concluído |
@@ -124,7 +126,7 @@ A fatia 1 (Fundação) não tem RF: ela entrega o schema, o RLS e o CI, cobertos
 | RF85 | 6 | RN85 | `revert_charge` | `/games/:gameId/split` | PG04 a PG07, S84, L23 | Concluído |
 | RF86 | 6 | RN90 | `receipts` (RLS) | `/charges/:chargeId`, `/receipts/:receiptId` | RS01 a RS05, RS08, S77, S81 | Concluído |
 | RF87 | 6 | RN91, RN92 | `storage-cleanup`, `list_storage_cleanup`, `mark_receipts_file_deleted`, `pg_cron` e `pg_net` | — | SC01 a SC07, S82 | Concluído |
-| RF88 | 7 | RN110 | `emit_notification`, `request_send_push`, `send-push`, `register_device_token`, `device_tokens` | Sino nas abas, `/notifications` | EN01 a EN05, TK01 a TK05, SP01 a SP06, S93, S94 | Em andamento |
+| RF88 | 7 | RN110 | `emit_notification`, `request_send_push`, `send-push`, `register_device_token`, `device_tokens` | Sino nas abas, `/notifications` | EN01 a EN05, TK01 a TK05, SP01 a SP06, S93, S94, M11 | Em andamento |
 | RF89 | 7 | — | `notification_content` (`group_*`) | `/notifications` | NT01 a NT03, U16 | Em andamento |
 | RF90 | 7 | RN53 | `notification_content` (`waitlist_slot_opened`) | `/notifications` | NT01 a NT19, U16 | Em andamento |
 | RF91 | 7 | RN114 | `notification_content` (`game_*`), um aviso por pessoa na conclusão | `/notifications` | NT01 a NT19, CN01 a CN04, Z01, Z05, U16, L27 | Em andamento |
@@ -134,7 +136,7 @@ A fatia 1 (Fundação) não tem RF: ela entrega o schema, o RLS e o CI, cobertos
 | RF95 | 7 | — | `notification_content` (`charge_created`, com `origin`) | `/notifications` | NT01 a NT19, CN01 a CN04, U16, S91 | Em andamento |
 | RF96 | 7 | RN01, RN113 | — | — | — | Pendente |
 | RF97 | 7 | RN115 | `notification_content` (`receipt_needs_review`, `payment_received`, `charge_*`, `receiver_changed`), `change_receiver` | `/notifications` | NT01 a NT19, Z15, U16 | Em andamento |
-| RF98 | 7 | RN110 | `notification_preferences` por categoria, `emit_notification` | `/profile/notifications` | EN02, NR05, NR06, S92, L28 | Em andamento |
+| RF98 | 7 | RN110 | `notification_preferences` por categoria, `emit_notification` | `/profile/notifications` | EN02, NR05, NR06, S92, L28, M11 | Em andamento |
 | RF99 | 7 | RN110 | `notifications` (RLS, `read_at`, Realtime) | Sino nas abas, `/notifications` | EN06, NR01 a NR08, S90, S91, L27 | Em andamento |
 | RF100 | 7 | RN52 | — | — | — | Pendente |
 | RF101 | 4 | RN101, RN107 | `get_profile_contact` (telefone) | `/people/:userId`, `/games/:gameId/people/:userId` | W12, U12, S58, M07 | Concluído |
