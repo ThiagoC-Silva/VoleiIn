@@ -37,6 +37,8 @@ A fatia 1 (Fundação) não tem RF: ela entrega o schema, o RLS e o CI, cobertos
 
 **Fatia 7, etapa A, em 01/12/2026:** L27 e L28 nas APIs 29 e 36, as 2 migrações e a `send-push` na produção (`setup.md`, 9.15), com o caminho `pg_net` → `send-push` → FCM conferido, e o M11 no celular do responsável, com o build da produção. Os RFs da etapa A ficam *Em andamento* até a etapa B, que fecha a fatia.
 
+**Fatia 7, etapa B, sessão 2 (servidor), em 01/12/2026:** `send_game_reminders` e `send_charge_reminders`, com o log e as três tarefas do `pg_cron`, com LM01 a LM10, CB01 a CB03, C19 e o B06d verdes (`specs/013-notificacoes-etapa-b/tasks.md`). RF92 a RF94 e RF96 ficam *Em andamento* até a sessão 4 (produção e M12); a lista em texto (RF100) é da sessão 3.
+
 | RF | Fatia | RN | Banco e serviços | Telas | Testes | Status |
 |----|-------|----|------------------|-------|--------|--------|
 | RF01 | 2 | — | Auth; `profiles`, `profile_private` (`on_auth_user_confirmed`) | `/signup` | S01, S02, L08 | Concluído |
@@ -130,11 +132,11 @@ A fatia 1 (Fundação) não tem RF: ela entrega o schema, o RLS e o CI, cobertos
 | RF89 | 7 | — | `notification_content` (`group_*`) | `/notifications` | NT01 a NT03, U16 | Em andamento |
 | RF90 | 7 | RN53 | `notification_content` (`waitlist_slot_opened`) | `/notifications` | NT01 a NT19, U16 | Em andamento |
 | RF91 | 7 | RN114 | `notification_content` (`game_*`), um aviso por pessoa na conclusão | `/notifications` | NT01 a NT19, CN01 a CN04, Z01, Z05, U16, L27 | Em andamento |
-| RF92 | 7 | RN111, RN112 | — | — | — | Pendente |
-| RF93 | 7 | RN111, RN112 | — | — | — | Pendente |
-| RF94 | 7 | RN111 | — | — | — | Pendente |
+| RF92 | 7 | RN111, RN112 | `send_game_reminders`, `scheduled_notifications_log`, `pg_cron` | `/notifications` | LM01 a LM06, LM10, C19 | Em andamento |
+| RF93 | 7 | RN111, RN112 | `send_game_reminders`, `scheduled_notifications_log`, `pg_cron` | `/notifications` | LM07, LM09, LM10 | Em andamento |
+| RF94 | 7 | RN111 | `send_game_reminders` (admins do jogo, até a RN45) | `/notifications` | LM08 | Em andamento |
 | RF95 | 7 | — | `notification_content` (`charge_created`, com `origin`) | `/notifications` | NT01 a NT19, CN01 a CN04, U16, S91 | Em andamento |
-| RF96 | 7 | RN01, RN113 | — | — | — | Pendente |
+| RF96 | 7 | RN01, RN113 | `send_charge_reminders`, `scheduled_notifications_log`, `pg_cron` | `/notifications` | CB01 a CB03, LM10 | Em andamento |
 | RF97 | 7 | RN115 | `notification_content` (`receipt_needs_review`, `payment_received`, `charge_*`, `receiver_changed`), `change_receiver` | `/notifications` | NT01 a NT19, Z15, U16 | Em andamento |
 | RF98 | 7 | RN110 | `notification_preferences` por categoria, `emit_notification` | `/profile/notifications` | EN02, NR05, NR06, S92, L28, M11 | Em andamento |
 | RF99 | 7 | RN110 | `notifications` (RLS, `read_at`, Realtime) | Sino nas abas, `/notifications` | EN06, NR01 a NR08, S90, S91, L27 | Em andamento |
