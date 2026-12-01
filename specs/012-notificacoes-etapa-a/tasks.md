@@ -45,6 +45,15 @@
 
 ## Sessão 4 — Validação
 
-- [ ] T016 L27 e L28 nas APIs 29 e 36
+- [x] T016 L27 e L28 nas APIs 29 e 36
 - [ ] T017 `FCM_SERVICE_ACCOUNT` na produção, ensaio, `supabase db push`, deploy da `send-push`; advisors
 - [ ] T018 M11 no celular
+
+**Sessão 4 em andamento (30/11/2026)**, no *branch* `fatia-7/validacao-a`:
+
+- **T016 feito:** L27 e L28 verdes nas APIs 36 (3 rodadas seguidas) e 29 (3 rodadas, a primeira logo depois do `supabase db reset`), depois de duas correções. `dart analyze` e `flutter test` (768 testes) verdes.
+  - **Build nesta máquina:** o `compileSdk = 37` fazia o AGP 9.1.0 procurar o `android-37`, mas o pacote da API 37 é o `platforms;android-37.0`, e o build parava em `Failed to find target with hash string 'android-37'`. O `build.gradle.kts` passa a pedir `release(37) { minorApiLevel = 0 }` (`setup.md`, seção 11).
+  - **Preferências fora de ordem (research R14):** o L28 falhou uma vez em 5 rodadas. Cada toque grava em dois passos, e dois toques seguidos podiam chegar ao servidor fora de ordem, com a tela ligada e o servidor desligado. As gravações passam a sair uma de cada vez. O S92 ganhou o caso "dois toques seguidos, o servidor fica com o último", que falhou antes da correção.
+  - **L27:** falhou uma vez, na primeira rodada da sessão (o ponto do sino não acendeu em 20 s), e passou nas 9 seguintes, inclusive logo depois de um `db reset`. A causa não apareceu; fica registrado como falha isolada.
+- **T017:** a `FCM_SERVICE_ACCOUNT` foi gravada pelo responsável em 30/11/2026 (`setup.md`, seção 7), conferida pelo `supabase secrets list`. O `supabase db dump` do ensaio foi barrado pela permissão do modo automático do agente (a cópia tem dados pessoais): o responsável roda os dois dumps da seção 9.2 com `!` ou libera o comando. Sem o ensaio, nem `db push` nem deploy da `send-push`: as 2 migrações (`20261130130000` e `20261130130100`) seguem só no local.
+- **T018:** depende do T017 e do celular pareado.
