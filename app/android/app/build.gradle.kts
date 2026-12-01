@@ -11,7 +11,9 @@ android {
     namespace = "br.com.voleiin"
     // O flutter_local_notifications (fatia 7) pede o compileSdk 37. O alvo
     // continua o targetSdk abaixo.
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 0 }
+    }
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

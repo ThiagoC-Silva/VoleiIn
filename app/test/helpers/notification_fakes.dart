@@ -125,9 +125,20 @@ class FakeNotificationsRepository implements NotificationsRepository {
     bool enabled,
   ) async {
     log.add('setPreference:${category.value}:$enabled');
+    if (holdPreferences) {
+      final gate = Completer<void>();
+      heldPreferences.add(gate);
+      await gate.future;
+    }
     if (preferenceError != null) throw preferenceError!;
     preferences[category] = enabled;
   }
+
+  /// Com [holdPreferences], cada gravação de preferência espera a sua vez em
+  /// [heldPreferences], para o teste decidir a ordem em que o servidor
+  /// responde.
+  bool holdPreferences = false;
+  final heldPreferences = <Completer<void>>[];
 
   @override
   Future<void> registerDeviceToken(String token) async {

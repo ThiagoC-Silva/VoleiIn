@@ -114,6 +114,37 @@ void main() {
     expect(find.byType(FilledButton), findsNothing);
   });
 
+  // Achado da sessão 4 (L28 instável): cada toque grava em dois passos, e
+  // dois toques seguidos chegavam ao servidor fora de ordem.
+  testWidgets('S92: dois toques seguidos, o servidor fica com o último', (
+    tester,
+  ) async {
+    h.notifications.holdPreferences = true;
+    await h.pumpApp(tester, location: path);
+
+    await tester.ensureVisible(switchOf('charge_reminder'));
+    await tester.pumpAndSettle();
+    await tester.tap(switchOf('charge_reminder'));
+    await tester.pump();
+    await tester.tap(switchOf('charge_reminder'));
+    await tester.pump();
+    expect(isOn(tester, 'charge_reminder'), isTrue);
+
+    // O servidor responde sempre à gravação mais nova antes das outras.
+    final held = h.notifications.heldPreferences;
+    for (var round = 0; round < 10 && held.isNotEmpty; round++) {
+      held.removeLast().complete();
+      await tester.pumpAndSettle();
+    }
+    expect(held, isEmpty);
+
+    expect(
+      h.notifications.preferences[NotificationCategory.chargeReminder],
+      isTrue,
+    );
+    expect(isOn(tester, 'charge_reminder'), isTrue);
+  });
+
   testWidgets('S92: a gravação falha, o interruptor volta e o SnackBar', (
     tester,
   ) async {
