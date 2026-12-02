@@ -41,6 +41,8 @@ A fatia 1 (Fundação) não tem RF: ela entrega o schema, o RLS e o CI, cobertos
 
 **Fatia 7, etapa B, sessão 3 (app), em 01/12/2026:** o botão de compartilhar a lista no detalhe do jogo, com `buildShareListText`, e U17, S95 e o botão no S96 e no S97 verdes; o L29 escrito, para a sessão 4 (`specs/013-notificacoes-etapa-b/tasks.md`). RF100 fica *Em andamento* até o L29 nas APIs 29 e 36 e o M12.
 
+**Fatia 7, etapa B, sessão 4 (validação), em 01/12/2026:** L29 nas APIs 29 e 36 e a migração `create_scheduled_notifications` na produção, com o ensaio (`setup.md`, 9.16): as três tarefas do `pg_cron` já rodam lá. RF92 a RF94, RF96 e RF100 ficam *Em andamento* até o M12, que depende do celular do responsável.
+
 | RF | Fatia | RN | Banco e serviços | Telas | Testes | Status |
 |----|-------|----|------------------|-------|--------|--------|
 | RF01 | 2 | — | Auth; `profiles`, `profile_private` (`on_auth_user_confirmed`) | `/signup` | S01, S02, L08 | Concluído |
