@@ -41,3 +41,17 @@
 - **L29** verde na API 36 e na API 29 (`scripts/integration-test.sh integration_test/share_list_flow_test.dart`), cada um com o banco local recriado pelo seed.
 - **Ensaio, `db push` e advisors:** `docs/setup.md`, seção 9.16. Desta vez, o modo automático deixou o agente rodar os dois `supabase db dump --linked`.
 - **T012 (M12) fica para depois:** pede o celular pareado (lembrete de início de um jogo de teste, cobrança das 20h e a lista colada no WhatsApp), e o responsável estava dormindo. Para rodar: criar na produção um jogo de teste que comece mais de 2 horas depois, com a conta de teste do celular na lista e com o login feito (o token saiu de `device_tokens` no Sair do M11), e um valor Pendente dessa conta antes das 20h. A fatia 7 só fecha depois do M12.
+
+**T012 (M12) em 02/12/2026**, no *branch* `fatia-7/m12`, pelo agente, no celular do responsável (motorola edge 60 pro, por depuração sem fio), com o build da produção feito nesta data na máquina do Flutter 3.47.7 (`flutter build apk --release --dart-define-from-file=env/prod.json`, instalado por cima às 09:20). A segunda conta de teste (Thiago Carvalho da Silva, membro do "Vôlei Fox") fez o login, e o token voltou a `device_tokens` às 09:20:51. Os jogos foram criados pelo admin com `create_game`, e a conta entrou com `join_game`, com as sessões simuladas no SQL, como no M11. Horas em Fortaleza.
+
+| Jogo | Prazo | Início | Fim | Valor | Vagas |
+|------|-------|--------|-----|-------|-------|
+| Teste M12 lembrete (`b6364588-…`) | 12:00 | 12:30 | 13:30 | R$ 40,00 | 2 |
+| Teste M12 cobrança (`0b65d20d-…`) | 09:00 | 09:45 | 10:00 | R$ 30,00 | 2 |
+
+- **Lista no WhatsApp:** o compartilhar do "Teste M12 lembrete", colado na conversa do próprio responsável, mostrou o título em negrito, "Vôlei Fox · qua, 02/12 · 12:30 às 13:30", "2 de 2 vagas" e a lista numerada, sem espera (ninguém nela). A conta de teste saiu antes do criador, porque os dois ficaram com o mesmo `joined_at`: o jogo e a entrada foram feitos numa transação só, e o `now()` é o da transação. A RN52 não define desempate, e no uso real cada entrada é uma chamada à parte. Nada mudou.
+- **Lembrete do prazo:** gravado às 10:00:00 (prazo menos 2 horas), push às 10:00:03, com "Teste M12 lembrete · qua, 02/12" e "O prazo para cancelar sem multa termina às 12:00." no canal `voleiin`.
+- **Lembrete de início:** gravado às 10:30:00, exatamente 2 horas antes, push às 10:30:04, com "O jogo começa às 12:30.". O admin recebeu os dois no sino, sem push (nenhum aparelho dele).
+- O lembrete de início do "Teste M12 cobrança" rodou às 09:20:00, logo depois da criação (o início já estava a menos de 2 horas), 51 s antes do login: ficou só no sino, com `push_sent_at` nulo. O "Conclua para gerar o rateio" chegou ao admin às 10:00, no sino.
+- **Conclusões à mão pelo admin:** o "Teste M12 cobrança" às 10:01 (parte de R$ 15,00) e o "Teste M12 lembrete" às 13:31 (parte de R$ 20,00), cada uma com um aviso só no celular, "Jogo concluído. Sua parte: R$ 15,00." e "… R$ 20,00.". A conta ficou com 2 valores Pendentes, devidos ao responsável.
+- **Cobrança das 20h:** esperada às 20:00 (`send-charge-reminders-evening`, `0 23 * * *`), com "Você tem R$ 35,00 a pagar em 2 jogos." (`copy.md`, 11.1). Conferência pendente: o responsável leva o celular para casa, e uma nova sessão na outra máquina confere pelo `adb` e pela produção.
