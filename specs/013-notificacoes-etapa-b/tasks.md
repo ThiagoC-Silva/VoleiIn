@@ -34,7 +34,7 @@
 
 - [x] T010 L29 nas APIs 29 e 36
 - [x] T011 Ensaio, `supabase db push` e advisors
-- [ ] T012 M12 na produção
+- [x] T012 M12 na produção
 
 **T010 e T011 feitos em 01/12/2026** no *branch* `fatia-7/validacao-b`, pelo agente, sem o responsável por perto (pedido de 01/12/2026: rodar sozinho o que fosse possível).
 
@@ -54,4 +54,5 @@
 - **Lembrete de início:** gravado às 10:30:00, exatamente 2 horas antes, push às 10:30:04, com "O jogo começa às 12:30.". O admin recebeu os dois no sino, sem push (nenhum aparelho dele).
 - O lembrete de início do "Teste M12 cobrança" rodou às 09:20:00, logo depois da criação (o início já estava a menos de 2 horas), 51 s antes do login: ficou só no sino, com `push_sent_at` nulo. O "Conclua para gerar o rateio" chegou ao admin às 10:00, no sino.
 - **Conclusões à mão pelo admin:** o "Teste M12 cobrança" às 10:01 (parte de R$ 15,00) e o "Teste M12 lembrete" às 13:31 (parte de R$ 20,00), cada uma com um aviso só no celular, "Jogo concluído. Sua parte: R$ 15,00." e "… R$ 20,00.". A conta ficou com 2 valores Pendentes, devidos ao responsável.
-- **Cobrança das 20h:** esperada às 20:00 (`send-charge-reminders-evening`, `0 23 * * *`), com "Você tem R$ 35,00 a pagar em 2 jogos." (`copy.md`, 11.1). Conferência pendente: o responsável leva o celular para casa, e uma nova sessão na outra máquina confere pelo `adb` e pela produção.
+- **Cobrança das 20h:** conferida em 02/12/2026, numa nova sessão na outra máquina, com o celular de volta pela depuração sem fio (o `adb mdns services` não achou o serviço de conexão, e a porta veio de uma varredura das portas altas do celular). A `send-charge-reminders-evening` rodou às 20:00:00 (`succeeded`, `1 row`) e gravou a linha `charge_reminder` em `notifications` e em `scheduled_notifications_log` (`scheduled_for` 23:00 UTC), com "Valores a pagar" e "Você tem R$ 35,00 a pagar em 2 jogos." (`copy.md`, 11.1). `push_sent_at` às 20:00:05, e a `send-push` respondeu 200 com `{"sent":1,"failed":0,"tokens_removed":0}` em `net._http_response`. No celular, o `dumpsys notification --noredact`, filtrado nas linhas `android.title` e `android.text` do VoleiIn, mostrou o mesmo título e o mesmo texto. Sem captura de tela, e nada foi gravado na produção nesta conferência. A cobrança das 09:00 do mesmo dia rodou antes das conclusões, sem valor Pendente, e não gravou nada.
+- **M12 conferido.** A fatia 7 está concluída. Fica em aberto o ícone do app e da notificação, ainda o padrão do Flutter, que nenhum documento define.
