@@ -43,6 +43,8 @@ A fatia 1 (Fundação) não tem RF: ela entrega o schema, o RLS e o CI, cobertos
 
 **Fatia 7, etapa B, sessão 4 (validação), em 01/12/2026:** L29 nas APIs 29 e 36 e a migração `create_scheduled_notifications` na produção, com o ensaio (`setup.md`, 9.16): as três tarefas do `pg_cron` já rodam lá. RF92 a RF94, RF96 e RF100 ficam *Em andamento* até o M12, que depende do celular do responsável.
 
+**Fatia 7, em 02/12/2026:** etapa B (lembretes, cobrança diária e lista em texto) com testes automáticos verdes e L29 nas APIs 29 e 36, e as migrações das duas etapas e a `send-push` na produção (`setup.md`, 9.15 e 9.16), com as três tarefas novas do `pg_cron` rodando lá. M12 conferido no celular do responsável em 02/12/2026, com o build da produção: a lista no WhatsApp, os dois lembretes, as duas conclusões e a cobrança das 20:00, com o push (`specs/013-notificacoes-etapa-b/tasks.md`, T012). Os 14 RFs da fatia estão concluídos.
+
 | RF | Fatia | RN | Banco e serviços | Telas | Testes | Status |
 |----|-------|----|------------------|-------|--------|--------|
 | RF01 | 2 | — | Auth; `profiles`, `profile_private` (`on_auth_user_confirmed`) | `/signup` | S01, S02, L08 | Concluído |
@@ -132,23 +134,23 @@ A fatia 1 (Fundação) não tem RF: ela entrega o schema, o RLS e o CI, cobertos
 | RF85 | 6 | RN85 | `revert_charge` | `/games/:gameId/split` | PG04 a PG07, S84, L23 | Concluído |
 | RF86 | 6 | RN90 | `receipts` (RLS) | `/charges/:chargeId`, `/receipts/:receiptId` | RS01 a RS05, RS08, S77, S81 | Concluído |
 | RF87 | 6 | RN91, RN92 | `storage-cleanup`, `list_storage_cleanup`, `mark_receipts_file_deleted`, `pg_cron` e `pg_net` | — | SC01 a SC07, S82 | Concluído |
-| RF88 | 7 | RN110 | `emit_notification`, `request_send_push`, `send-push`, `register_device_token`, `device_tokens` | Sino nas abas, `/notifications` | EN01 a EN05, TK01 a TK05, SP01 a SP06, S93, S94, M11 | Em andamento |
-| RF89 | 7 | — | `notification_content` (`group_*`) | `/notifications` | NT01 a NT03, U16 | Em andamento |
-| RF90 | 7 | RN53 | `notification_content` (`waitlist_slot_opened`) | `/notifications` | NT01 a NT19, U16 | Em andamento |
-| RF91 | 7 | RN114 | `notification_content` (`game_*`), um aviso por pessoa na conclusão | `/notifications` | NT01 a NT19, CN01 a CN04, Z01, Z05, U16, L27 | Em andamento |
-| RF92 | 7 | RN111, RN112 | `send_game_reminders`, `scheduled_notifications_log`, `pg_cron` | `/notifications` | LM01 a LM06, LM10, C19 | Em andamento |
-| RF93 | 7 | RN111, RN112 | `send_game_reminders`, `scheduled_notifications_log`, `pg_cron` | `/notifications` | LM07, LM09, LM10 | Em andamento |
-| RF94 | 7 | RN111 | `send_game_reminders` (admins do jogo, até a RN45) | `/notifications` | LM08 | Em andamento |
-| RF95 | 7 | — | `notification_content` (`charge_created`, com `origin`) | `/notifications` | NT01 a NT19, CN01 a CN04, U16, S91 | Em andamento |
-| RF96 | 7 | RN01, RN113 | `send_charge_reminders`, `scheduled_notifications_log`, `pg_cron` | `/notifications` | CB01 a CB03, LM10 | Em andamento |
-| RF97 | 7 | RN115 | `notification_content` (`receipt_needs_review`, `payment_received`, `charge_*`, `receiver_changed`), `change_receiver` | `/notifications` | NT01 a NT19, Z15, U16 | Em andamento |
-| RF98 | 7 | RN110 | `notification_preferences` por categoria, `emit_notification` | `/profile/notifications` | EN02, NR05, NR06, S92, L28, M11 | Em andamento |
-| RF99 | 7 | RN110 | `notifications` (RLS, `read_at`, Realtime) | Sino nas abas, `/notifications` | EN06, NR01 a NR08, S90, S91, L27 | Em andamento |
-| RF100 | 7 | RN52 | — (o app monta o texto com o que o detalhe já lê) | `/games/:gameId` (botão `gameShareList`) | U17, S95, S96, S97, L29, M12 | Em andamento |
+| RF88 | 7 | RN110 | `emit_notification`, `request_send_push`, `send-push`, `register_device_token`, `device_tokens` | Sino nas abas, `/notifications` | EN01 a EN05, TK01 a TK05, SP01 a SP06, S93, S94, M11 | Concluído |
+| RF89 | 7 | — | `notification_content` (`group_*`) | `/notifications` | NT01 a NT03, U16 | Concluído |
+| RF90 | 7 | RN53 | `notification_content` (`waitlist_slot_opened`) | `/notifications` | NT01 a NT19, U16 | Concluído |
+| RF91 | 7 | RN114 | `notification_content` (`game_*`), um aviso por pessoa na conclusão | `/notifications` | NT01 a NT19, CN01 a CN04, Z01, Z05, U16, L27 | Concluído |
+| RF92 | 7 | RN111, RN112 | `send_game_reminders`, `scheduled_notifications_log`, `pg_cron` | `/notifications` | LM01 a LM06, LM10, C19 | Concluído |
+| RF93 | 7 | RN111, RN112 | `send_game_reminders`, `scheduled_notifications_log`, `pg_cron` | `/notifications` | LM07, LM09, LM10 | Concluído |
+| RF94 | 7 | RN111 | `send_game_reminders` (admins do jogo, até a RN45) | `/notifications` | LM08 | Concluído |
+| RF95 | 7 | — | `notification_content` (`charge_created`, com `origin`) | `/notifications` | NT01 a NT19, CN01 a CN04, U16, S91 | Concluído |
+| RF96 | 7 | RN01, RN113 | `send_charge_reminders`, `scheduled_notifications_log`, `pg_cron` | `/notifications` | CB01 a CB03, LM10 | Concluído |
+| RF97 | 7 | RN115 | `notification_content` (`receipt_needs_review`, `payment_received`, `charge_*`, `receiver_changed`), `change_receiver` | `/notifications` | NT01 a NT19, Z15, U16 | Concluído |
+| RF98 | 7 | RN110 | `notification_preferences` por categoria, `emit_notification` | `/profile/notifications` | EN02, NR05, NR06, S92, L28, M11 | Concluído |
+| RF99 | 7 | RN110 | `notifications` (RLS, `read_at`, Realtime) | Sino nas abas, `/notifications` | EN06, NR01 a NR08, S90, S91, L27 | Concluído |
+| RF100 | 7 | RN52 | — (o app monta o texto com o que o detalhe já lê) | `/games/:gameId` (botão `gameShareList`) | U17, S95, S96, S97, L29, M12 | Concluído |
 | RF101 | 4 | RN101, RN107 | `get_profile_contact` (telefone) | `/people/:userId`, `/games/:gameId/people/:userId` | W12, U12, S58, M07 | Concluído |
 | RF102 | 4 | RN16 | `leave_group`, `remove_group_member` (`MEMBER_IS_RECEIVER`, `MEMBER_IS_ONLY_GAME_ADMIN`, `detail.game_ids`) | `/groups/:groupId`, `/groups/:groupId/members` | H04 a H07, H09, E16, S56, S57, L19 | Concluído |
 | RF103 | 3 | RN13, RN17 | `archive_group` | `/groups/:groupId/edit` | G30 a G33, K04, S33, L13 | Concluído |
-| RF104 | 7 | RN17, RN58, RN66, RN80 | `notification_content` (`removed_*`, `penalty_waived`) | `/notifications` | NT01 a NT19, U16, S91 | Em andamento |
+| RF104 | 7 | RN17, RN58, RN66, RN80 | `notification_content` (`removed_*`, `penalty_waived`) | `/notifications` | NT01 a NT19, U16, S91 | Concluído |
 | RF105 | 2 | — | `terms_acceptances`; `current_terms_versions()` | `/terms`, `/terms/:document` | P10 a P14, S09, S10, L08 | Concluído |
 | RF106 | 2 | — | Auth, código no endereço novo | `/profile/email` | S11, S14, L11 | Concluído |
 | RF107 | 2 | — | Auth | `/profile/password` | S11, S15 | Concluído |
