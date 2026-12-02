@@ -39,6 +39,8 @@ A fatia 1 (Fundação) não tem RF: ela entrega o schema, o RLS e o CI, cobertos
 
 **Fatia 7, etapa B, sessão 2 (servidor), em 01/12/2026:** `send_game_reminders` e `send_charge_reminders`, com o log e as três tarefas do `pg_cron`, com LM01 a LM10, CB01 a CB03, C19 e o B06d verdes (`specs/013-notificacoes-etapa-b/tasks.md`). RF92 a RF94 e RF96 ficam *Em andamento* até a sessão 4 (produção e M12); a lista em texto (RF100) é da sessão 3.
 
+**Fatia 7, etapa B, sessão 3 (app), em 01/12/2026:** o botão de compartilhar a lista no detalhe do jogo, com `buildShareListText`, e U17, S95 e o botão no S96 e no S97 verdes; o L29 escrito, para a sessão 4 (`specs/013-notificacoes-etapa-b/tasks.md`). RF100 fica *Em andamento* até o L29 nas APIs 29 e 36 e o M12.
+
 | RF | Fatia | RN | Banco e serviços | Telas | Testes | Status |
 |----|-------|----|------------------|-------|--------|--------|
 | RF01 | 2 | — | Auth; `profiles`, `profile_private` (`on_auth_user_confirmed`) | `/signup` | S01, S02, L08 | Concluído |
@@ -140,7 +142,7 @@ A fatia 1 (Fundação) não tem RF: ela entrega o schema, o RLS e o CI, cobertos
 | RF97 | 7 | RN115 | `notification_content` (`receipt_needs_review`, `payment_received`, `charge_*`, `receiver_changed`), `change_receiver` | `/notifications` | NT01 a NT19, Z15, U16 | Em andamento |
 | RF98 | 7 | RN110 | `notification_preferences` por categoria, `emit_notification` | `/profile/notifications` | EN02, NR05, NR06, S92, L28, M11 | Em andamento |
 | RF99 | 7 | RN110 | `notifications` (RLS, `read_at`, Realtime) | Sino nas abas, `/notifications` | EN06, NR01 a NR08, S90, S91, L27 | Em andamento |
-| RF100 | 7 | RN52 | — | — | — | Pendente |
+| RF100 | 7 | RN52 | — (o app monta o texto com o que o detalhe já lê) | `/games/:gameId` (botão `gameShareList`) | U17, S95, S96, S97, L29, M12 | Em andamento |
 | RF101 | 4 | RN101, RN107 | `get_profile_contact` (telefone) | `/people/:userId`, `/games/:gameId/people/:userId` | W12, U12, S58, M07 | Concluído |
 | RF102 | 4 | RN16 | `leave_group`, `remove_group_member` (`MEMBER_IS_RECEIVER`, `MEMBER_IS_ONLY_GAME_ADMIN`, `detail.game_ids`) | `/groups/:groupId`, `/groups/:groupId/members` | H04 a H07, H09, E16, S56, S57, L19 | Concluído |
 | RF103 | 3 | RN13, RN17 | `archive_group` | `/groups/:groupId/edit` | G30 a G33, K04, S33, L13 | Concluído |

@@ -1370,7 +1370,7 @@ pgTAP, em `supabase/tests/database/scheduled_notifications.test.sql` (etapa B). 
 |----|------|--------|-------|
 | L27 | Bruno logado; jogo Aberto `L27`, com Bruno na lista | A Ana cancela o jogo; Bruno abre o sino e toca na notificação | O ponto do sino aparece sem recarregar. A linha mostra o título do jogo `L27` (local e data curta) e `O jogo foi cancelado.` O toque abre o detalhe do jogo Cancelado, e o ponto some |
 | L28 | Bruno logado | Desliga **Cobrança diária**, volta ao Perfil, reabre o app e entra de novo na tela | Continua desligada. `notification_preferences` tem `(charge_reminder, false)` para o Bruno |
-| L29 | Bruno logado; jogo Aberto `L29`, com três na lista e um na espera | Toca em compartilhar no detalhe | O dublê do compartilhamento recebe o texto do formato 11.5, com os nomes do seed na ordem de entrada |
+| L29 | Bruno logado; jogo Aberto `L29`, com Ana e Bruno na lista e Carla na espera: criado com 2 vagas, a Carla entra na espera com a lista cheia, e a Ana sobe o limite para 3 (o Vôlei de Quinta tem três membros no seed; decisão de 01/12/2026) | Toca em compartilhar no detalhe | O dublê do compartilhamento recebe o texto do formato 11.5, com `2 de 3 vagas`, `1. Ana` e `2. Brunão` na lista e `1. Carlinha` na espera |
 
 **Conferência manual**, com o build da produção:
 

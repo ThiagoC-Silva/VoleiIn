@@ -44,3 +44,14 @@ Escolhas de implementação que só interpretam os documentos. Nenhuma muda regr
 - **Decisão:** em `_tests/concurrency/reminders_test.ts`, 50 repetições. Cada uma cria um jogo da `conc-00` com mais duas contas na lista (`newGame`, com o prazo para o dia seguinte), leva o prazo para `now() + 1h` por uma conexão de `postgres` e dispara duas rodadas de `send_game_reminders()` em duas outras conexões, ao mesmo tempo, como o C08.
 - O banco local tem outros jogos (o seed e os de outros testes de concorrência) que podem cair numa janela durante o teste. Os lembretes deles, criados no intervalo da corrida, são contados e descontados da soma dos retornos, que precisa dar 3. Cada participante precisa ter exatamente um lembrete do jogo.
 - O `pg_cron` local também roda a tarefa a cada 5 minutos. Ele só disputa o jogo do teste se disparar nos milissegundos entre a mudança do prazo e a corrida. Nesse caso o lembrete continua único, mas a soma dos retornos do teste fica menor. O risco é aceito e registrado aqui.
+
+## R7. Lista em texto (sessão 3)
+
+- **Decisão:** `buildShareListText(l10n, game)` em `app/lib/features/games/presentation/share_list_text.dart`, função pura com as chaves `shareList*` do `docs/copy.md` (11.5). A lista leva só as passagens `active`, e a espera, as linhas com `left_at` nulo que o detalhe já lê, cada uma ordenada por `joined_at` no app (RN52), sem depender da ordem do servidor.
+- **Vagas:** `{occupied}` é o mesmo número do anel do detalhe (`occupiedSlots`, que conta também o `left_after_start`). Antes do início, é o número de nomes da lista. Depois do início, quem saiu conta a vaga e não aparece na lista, como no detalhe.
+- **Botão:** o `HeroCircleButton` com o ícone `share` e o rótulo `gameShareList`, entre o Maps e o menu dos admins (`game-compartilhar.png`). Aparece com o jogo Aberto ou Confirmado e a passagem de quem lê `active`, também depois do início. O texto vai ao `sharerProvider`, o mesmo do código do grupo, que os testes trocam por dublê. Como o do Maps, o rótulo chega ao TalkBack pelo *tooltip* do `IconButton`, e o S97 confere isso com `isSemantics(tooltip: ...)`.
+
+## R8. Jogo do L29 (decisão de 01/12/2026)
+
+- O L29 pedia três na lista e um na espera, mas o Vôlei de Quinta tem só três membros no seed, e o Diego precisa continuar sem grupo (RN107). O responsável escolheu dois na lista e um na espera: a Ana cria o jogo `L29` com 2 vagas, o Bruno entra e o jogo fica Confirmado, a Carla entra na espera, e a Ana sobe o limite para 3, o que devolve o jogo a Aberto com a Carla ainda na espera. O texto esperado tem `2 de 3 vagas`, `1. Ana`, `2. Brunão` e, na espera, `1. Carlinha`. A linha do L29 em `docs/testes-referencia.md` foi corrigida no *commit* dos testes.
+- O teste fica em `app/integration_test/share_list_flow_test.dart`, com clientes do Supabase da Ana e da Carla e um dublê do `Sharer` no `ProviderScope`. Cada rodada cria um jogo novo, e as anteriores ficam no banco local, como as do L27.

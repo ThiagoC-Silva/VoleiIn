@@ -515,6 +515,69 @@
   "gameEditStarted": "O jogo já começou. Depois do início, os dados não mudam.",
   "gameMenuLabel": "Opções do jogo",
   "gameOpenMaps": "Abrir no Maps",
+  "gameShareList": "Compartilhar lista",
+  "shareListHeader": "*{location}*",
+  "@shareListHeader": {
+    "placeholders": {
+      "location": {
+        "type": "String"
+      }
+    }
+  },
+  "shareListWhen": "{group} · {date} · {start} às {end}",
+  "@shareListWhen": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "shareListWhenNoGroup": "{date} · {start} às {end}",
+  "@shareListWhenNoGroup": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "shareListSlots": "{occupied} de {limit} vagas",
+  "@shareListSlots": {
+    "placeholders": {
+      "occupied": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "shareListItem": "{position}. {name}",
+  "@shareListItem": {
+    "placeholders": {
+      "position": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shareListWaitlist": "Lista de espera",
   "gameTimeRange": "{start} – {end}",
   "@gameTimeRange": {
     "placeholders": {

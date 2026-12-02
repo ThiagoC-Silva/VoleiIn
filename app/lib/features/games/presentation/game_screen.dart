@@ -11,6 +11,7 @@ import '../../../core/format/date_time.dart';
 import '../../../core/format/money.dart';
 import '../../../core/link_opener.dart';
 import '../../../core/router/routes.dart';
+import '../../../core/share.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/avatar.dart';
@@ -31,13 +32,15 @@ import 'game_badges.dart';
 import 'game_controllers.dart';
 import 'game_trio.dart';
 import 'receiver_change_sheet.dart';
+import 'share_list_text.dart';
 import 'split_text.dart';
 import 'games_providers.dart';
 import 'pix_text.dart';
 
-/// Detalhe do jogo (RF37, RF45 a RF47, RF49, RF55; docs/ui/telas.md, 7.3;
-/// game.png, game-admin.png, game-confirmado.png, game-espera.png,
-/// game-andamento.png e game-cancelado.png). Na aba Jogos, com a barra
+/// Detalhe do jogo (RF37, RF45 a RF47, RF49, RF55, RF100; docs/ui/telas.md,
+/// 7.3 e 10.7; game.png, game-admin.png, game-confirmado.png,
+/// game-espera.png, game-andamento.png, game-cancelado.png e
+/// game-compartilhar.png). Na aba Jogos, com a barra
 /// inferior. Relê tudo a cada evento do Realtime. O pé tem as entradas e as
 /// saídas (etapas A e B), o admin remove pela linha da lista, e o menu tem
 /// Editar jogo, Admins do jogo e Cancelar jogo (etapa C).
@@ -410,6 +413,11 @@ class _Hero extends ConsumerWidget {
     final canEdit =
         game.isAdmin && game.status.isActive && now.isBefore(game.startsAt);
     final mapsUrl = game.mapsUrl;
+    // Compartilhar a lista: quem tem passagem `active`, com o jogo Aberto ou
+    // Confirmado (RF100; telas.md, 10.7).
+    final canShare =
+        game.status.isActive &&
+        game.myParticipant?.status == ParticipantStatus.active;
 
     return Container(
       decoration: BoxDecoration(
@@ -450,6 +458,18 @@ class _Hero extends ConsumerWidget {
                     }
                   },
                 ),
+              if (canShare) ...[
+                if (mapsUrl != null) const SizedBox(width: 12),
+                HeroCircleButton(
+                  icon: Symbols.share,
+                  tooltip: l10n.gameShareList,
+                  background: buttonBackground,
+                  foreground: buttonForeground,
+                  onPressed: () => ref
+                      .read(sharerProvider)
+                      .shareText(buildShareListText(l10n, game)),
+                ),
+              ],
               if (game.isAdmin) ...[
                 const SizedBox(width: 12),
                 _AdminMenu(
