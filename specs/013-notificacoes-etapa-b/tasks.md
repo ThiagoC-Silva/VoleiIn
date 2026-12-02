@@ -32,6 +32,12 @@
 
 ## Sessão 4 — Validação
 
-- [ ] T010 L29 nas APIs 29 e 36
-- [ ] T011 Ensaio, `supabase db push` e advisors
+- [x] T010 L29 nas APIs 29 e 36
+- [x] T011 Ensaio, `supabase db push` e advisors
 - [ ] T012 M12 na produção
+
+**T010 e T011 feitos em 01/12/2026** no *branch* `fatia-7/validacao-b`, pelo agente, sem o responsável por perto (pedido de 01/12/2026: rodar sozinho o que fosse possível).
+
+- **L29** verde na API 36 e na API 29 (`scripts/integration-test.sh integration_test/share_list_flow_test.dart`), cada um com o banco local recriado pelo seed.
+- **Ensaio, `db push` e advisors:** `docs/setup.md`, seção 9.16. Desta vez, o modo automático deixou o agente rodar os dois `supabase db dump --linked`.
+- **T012 (M12) fica para depois:** pede o celular pareado (lembrete de início de um jogo de teste, cobrança das 20h e a lista colada no WhatsApp), e o responsável estava dormindo. Para rodar: criar na produção um jogo de teste que comece mais de 2 horas depois, com a conta de teste do celular na lista e com o login feito (o token saiu de `device_tokens` no Sair do M11), e um valor Pendente dessa conta antes das 20h. A fatia 7 só fecha depois do M12.

@@ -488,6 +488,15 @@ O projeto `VoleiIn` tem o banco do v0, em português, e precisa ficar como novo 
   - **Observação, fora do escopo da fatia 7:** o ícone pequeno da notificação, na barra de status e na gaveta, é o logo do Flutter, porque o app ainda usa o ícone padrão. Nenhum documento define o ícone do app nem o da notificação.
   - A produção ficou com o jogo "Teste M11" cancelado e a segunda conta de teste no "Vôlei Fox" como membro.
 
+### 9.16 Migração da etapa B da fatia 7 (01/12/2026)
+
+**Feita em 01/12/2026**, pelo agente. A produção tinha as 40 migrações até a etapa A da fatia 7, com 3 contas (uma excluída no M10), 1 grupo, os jogos "Teste M06" e "Teste M09", concluídos, e o "Teste M11", cancelado.
+
+- Ensaio da seção 9.2: desta vez, o modo automático deixou o agente rodar os dois `supabase db dump --linked`. Banco local na versão `20261130130100`, sem seed, com a carga de `data-local.sql` (o dump sem os 24 blocos `COPY` vazios, como na seção 9.6). A migração `20261201120000` (`create_scheduled_notifications`) aplicou sem erro, os 1087 testes pgTAP passaram, e as contagens ficaram iguais antes e depois, também depois dos testes (3 contas, 3 identidades, 3 perfis, 3 linhas privadas, 6 aceites, 1 grupo, 2 membros, 2 pedidos de entrada, 3 jogos, 5 passagens, 3 admins, 3 linhas de histórico de limite, 1 valor, Pago, 7 eventos de valor, 3 comprovantes, 17 notificações, 16 não lidas, 1 preferência, nenhum aparelho, nenhuma linha no log dos lembretes e 3 linhas de auditoria), sem nenhuma tabela sem RLS. Numa transação desfeita, `send_game_reminders()` e `send_charge_reminders()` devolveram 0 com os dados da produção: nenhum jogo Aberto ou Confirmado e nenhum valor Pendente.
+- `supabase db push --dry-run` listou só essa, sem seed nem roles, e o `supabase db push --linked` a aplicou. Nenhuma Edge Function nova.
+- Conferência: 41 migrações, nenhuma tabela sem RLS, as 5 tarefas do `pg_cron` (`auto-complete-due-games` e `send-game-reminders` em `*/5 * * * *`, `send-charge-reminders-morning` em `0 12 * * *`, `send-charge-reminders-evening` em `0 23 * * *` e `storage-cleanup` em `0 7 * * *`), `send_game_reminders` e `send_charge_reminders` sem `execute` para `authenticated` e `anon`, e o log dos lembretes vazio. Advisors de segurança iguais aos da seção 9.15: o INFO de RLS sem política em `audit_log` e `scheduled_notifications_log`, por desenho, o WARN `authenticated_security_definer_function_executable` nas mesmas 32 funções e os mesmos WARN de Auth.
+- **M12 pendente:** pede o celular do responsável pareado (`specs/013-notificacoes-etapa-b/tasks.md`, T012).
+
 ## 10. Domínio, e-mail e convites
 
 | Item | Valor | Observação |
