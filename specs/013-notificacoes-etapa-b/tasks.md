@@ -20,9 +20,15 @@
 
 ## Sessão 3 — App
 
-- [ ] T007 Testes antes: U17, S95, L29
-- [ ] T008 `buildShareListText` e o botão `gameShareList` no detalhe do jogo (`docs/ui/telas.md`, seção 10; `docs/copy.md`, 11.5)
-- [ ] T009 `dart format`, `dart analyze` e `flutter test` verdes
+- [x] T007 Testes antes: U17, S95, L29 (com o botão também no S96 e no S97)
+- [x] T008 `buildShareListText` e o botão `gameShareList` no detalhe do jogo (`docs/ui/telas.md`, seção 10; `docs/copy.md`, 11.5)
+- [x] T009 `dart format`, `dart analyze` e `flutter test` verdes
+
+**Sessão 3 concluída em 01/12/2026** no *branch* `fatia-7/app-b`: `dart format`, `dart analyze` (só os avisos antigos de depreciação do `material.dart` no Flutter 3.50) e `flutter test` (779 testes) verdes. Testes antes no *commit* "Testes da etapa B da fatia 7 no app, antes do código", que falhava porque `buildShareListText` e a chave `gameShareList` ainda não existiam. Depois dele, duas asserções do próprio teste mudaram, sem mudar resultado esperado: o Edu aparece como "Edu (você)" na espera, e o rótulo do botão chega ao TalkBack pelo *tooltip*, como o do Maps (research R7).
+
+- **App:** `share_list_text.dart`, as chaves `gameShareList` e `shareList*` no ARB e o botão no topo do detalhe (research R7).
+- **L29:** dois na lista e um na espera, porque o Vôlei de Quinta tem três membros no seed (decisão de 01/12/2026, research R8). Escrito em `app/integration_test/share_list_flow_test.dart`, ainda sem rodar no emulador.
+- **Para a sessão 4:** o L29 nas APIs 29 e 36, o ensaio e o `db push` da `create_scheduled_notifications` e o M12, que confere também o texto colado no WhatsApp.
 
 ## Sessão 4 — Validação
 
