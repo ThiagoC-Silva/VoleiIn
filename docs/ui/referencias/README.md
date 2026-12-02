@@ -387,3 +387,19 @@ Detalhe de cada tela em `docs/ui/telas.md`, seção 10. Textos em `docs/copy.md`
 | `games-sino.png` | Topo de uma aba com o sino e o ponto | A | Opcional: segue o `design-system.md` (7.7) |
 | `profile-notificacoes.png` | Meu perfil com a linha Notificações | A | Opcional: segue `profile.png` |
 | `game-compartilhar.png` | Detalhe do jogo com o botão de compartilhar | B | Opcional: botão redondo como o do Maps |
+
+## Fatia 8. Convites por link
+
+Detalhe de cada tela em `docs/ui/telas.md`, seção 11. Textos em `docs/copy.md`, seção 12. Para desenhar sem consultar os outros documentos, a mesma especificação está em `fatia-8/telas-fatia-8.md`, com os textos finais e os exemplos. A fatia tem uma etapa só. A página de convite (`web-convite-*`) não é tela do app, mas segue as cores e as fontes dele, e a sessão 3 a constrói a partir dos PNGs, junto com as telas.
+
+| Arquivo | Tela | Status |
+|---------|------|--------|
+| `inviteGame.png` | Prévia do jogo pelo link, com **Entrar na lista** | Obrigatório |
+| `gameInvite.png` | Sheet Convite do jogo, vista pela admin | Obrigatório |
+| `web-convite-jogo.png` | Página de convite de jogo, no celular | Obrigatório |
+| `web-convite-grupo.png` | Página de convite de grupo, com o código | Obrigatório |
+| `inviteGame-espera.png` | Prévia do jogo cheio | Opcional: muda só o pé e a cor do topo |
+| `inviteGame-invalido.png` | Convite inválido | Opcional: estado vazio (`design-system.md`, 7.16) |
+| `game-convidar.png` | Detalhe do jogo com o botão Convidar | Opcional: botão redondo como o de compartilhar |
+| `login-convite.png` | Login com o aviso do convite | Opcional: aviso em linha (`design-system.md`, 7.14) |
+| `web-convite-outro-aparelho.png` | Página fora do Android, com o aviso | Opcional: aviso em linha |

@@ -209,9 +209,17 @@ O `p_data` de `emit_notification` em cada evento da fatia 3. O nome do grupo vai
 - **Origem:** RF36, RN23, RN33, RN34, RN35, RF91.
 
 ### `join_game(p_game_id uuid, p_invite_code text default null)`
-- **Quem:** membro do grupo do jogo ou quem tem o código. O parâmetro do código é usado a partir da fatia 8.
+- **Quem:** membro do grupo do jogo ou quem tem o código (RN50). O parâmetro do código vale desde a fatia 8.
 - **Erros:** `NOT_FOUND`, `NO_GAME_ACCESS`, `INVITE_INVALID`, `GAME_NOT_OPEN`, `GAME_STARTED`, `ALREADY_PARTICIPANT`, `GAME_FULL`.
-- **Acesso:** quem não pode ver o jogo (`can_view_game`, `rls-matriz.md`, fatia 4) recebe `NOT_FOUND`. Quem vê o jogo mas não atende à RN50, porque não é membro do grupo (como o ex-membro com passagem) ou porque o jogo é avulso (como quem saiu da lista de um avulso), recebe `NO_GAME_ACCESS` quando não manda o código. O código passa a valer na fatia 8. A mesma regra vale para `join_waitlist`.
+- **Acesso**, nesta ordem (decisão de 02/12/2026):
+  1. jogo que não existe: `NOT_FOUND`;
+  2. membro do grupo do jogo: entra, e o código, se vier, é ignorado. Um link antigo não barra quem já tem acesso pela RN50;
+  3. quem está na espera do jogo, com `left_at` nulo: entra na lista sem código, porque já entrou pelo link ou por ser do grupo (decisão de 02/12/2026). Vale também depois de um código novo. Só vale para `join_game`;
+  4. sem código: quem não pode ver o jogo (`can_view_game`, `rls-matriz.md`, fatia 4) recebe `NOT_FOUND`, e quem vê o jogo sem atender à RN50 (o ex-membro com passagem, quem saiu da lista de um avulso) recebe `NO_GAME_ACCESS`;
+  5. com código diferente de `games.invite_code`, comparado com diferença entre maiúsculas e minúsculas: `INVITE_INVALID`, mesmo para quem não vê o jogo;
+  6. com o código certo: entra, sem ser membro do grupo e sem ver o jogo antes.
+
+  Depois do acesso, valem os erros de estado e de lista, na ordem de sempre. A mesma regra vale para `join_waitlist`, sem o item 3.
 - **Efeitos:** bloqueia o jogo, conta as vagas e cria a passagem com `joined_at = now()`. Fecha a passagem na espera, anula o cancelamento anterior da pessoa (RN56) e recalcula o status. Ao encher, notifica os outros participantes com passagem `active` (`game_confirmed`).
 - **Retorno:** `{ participant_id, status }`, em que `status` é o do jogo.
 - **Origem:** RF47, RF48, RF51, RF55, RN03, RN50 a RN54, RN56.
@@ -240,7 +248,7 @@ O `p_data` de `emit_notification` em cada evento da fatia 3. O nome do grupo vai
 - **Origem:** RF52, RF53, RN41, RN42, RN53, RN59.
 
 ### `join_waitlist(p_game_id uuid, p_invite_code text default null)` e `leave_waitlist(p_game_id uuid)`
-- **Quem:** quem atende à RN50, na entrada; a própria pessoa, na saída.
+- **Quem:** quem atende à RN50, na entrada, com o acesso de `join_game` (membro do grupo ou o código, desde a fatia 8); a própria pessoa, na saída.
 - **Erros na entrada:** `NOT_FOUND`, `NO_GAME_ACCESS`, `INVITE_INVALID`, `GAME_NOT_OPEN`, `GAME_STARTED`, `GAME_NOT_FULL`, `ALREADY_PARTICIPANT`, `ALREADY_ON_WAITLIST`.
 - **Erros na saída:** `NOT_FOUND`, `NOT_ON_WAITLIST`.
 - **Efeitos:** entrar cria a linha ou, se ela já existe, limpa `left_at` e grava `joined_at = now()`, para que quem volta à espera fique no fim da ordem (decisão de 16/11/2026). Sair preenche `left_at`. A ordem da espera é só de exibição: a espera não dá prioridade (RN53).
@@ -263,9 +271,16 @@ O `p_data` de `emit_notification` em cada evento da fatia 3. O nome do grupo vai
 
 ### `regenerate_game_invite(p_game_id uuid)` (fatia 8)
 - **Quem:** admin do jogo.
-- **Erros:** `NOT_FOUND`, `NOT_GAME_ADMIN`, `GAME_NOT_OPEN`.
-- **Efeitos:** gera um novo código e invalida o anterior.
+- **Erros:** `NOT_FOUND` (quem não vê o jogo), `NOT_GAME_ADMIN`, `GAME_NOT_OPEN` (cancelado ou concluído). Depois do início, mas antes da conclusão, é aceito: o código novo só não serve para entrar, porque as listas fecharam (RN51).
+- **Efeitos:** bloqueia o jogo e grava um código novo, com 12 caracteres base62 aleatórios, gerado como em `create_game` e diferente do anterior. O anterior deixa de valer em `join_game`, `join_waitlist` e na `preview-invite`. Quem entrou com o código antigo continua na lista e na espera. Não notifica.
 - **Retorno:** `{ invite_code }`.
+- **Origem:** RF43, RN55.
+
+### `get_game_invite(p_game_id uuid)` (fatia 8, decisão de 02/12/2026)
+- **Quem:** quem tem passagem `active` no jogo e os admins do jogo. É `security definer`, porque `authenticated` não lê mais a coluna `games.invite_code` (`rls-matriz.md`, fatia 8).
+- **Erros:** `NOT_FOUND` (jogo que não existe ou que quem chama não vê), `NOT_PARTICIPANT` (vê o jogo, mas não está na lista nem é admin: o membro do grupo fora da lista, quem está só na espera, quem saiu ou foi removido).
+- **Efeitos:** nenhum. Devolve o código em qualquer status do jogo: a sheet só aparece com o jogo Aberto ou Confirmado e antes do início (`docs/ui/telas.md`, 11.4), e as funções de entrada recusam o resto.
+- **Retorno:** `{ invite_code }`. O app monta o link com a base fixa `https://convite.voleiin.com.br/j/`.
 - **Origem:** RF43, RN55.
 
 ### `get_profile_contact(p_user_id uuid)`
@@ -432,11 +447,11 @@ Sem permissão de execução para o app.
 
 - **Autenticação:** JWT do usuário. Sem login, o app guarda o convite e chama a função depois do login.
 - **Corpo:** `{ "code": "<codigo>", "kind": "group" | "game" }`.
-- **Erros:** `NOT_AUTHENTICATED`, `INVALID_INPUT`, `INVITE_INVALID` (HTTP 404). Até a fatia 8, `kind: game` responde `INVALID_INPUT`.
+- **Erros:** `NOT_AUTHENTICATED`, `INVALID_INPUT` (sem `code`, ou `kind` diferente de `group` e `game`), `INVITE_INVALID` (HTTP 404). Desde a fatia 8, `kind: game` procura em `games.invite_code`. O código é procurado só no tipo pedido: o código de um grupo com `kind: game`, e o de um jogo com `kind: group`, respondem `INVITE_INVALID`.
 - **Efeitos:** nenhum. Roda como Edge Function porque precisa gerar URLs assinadas das fotos.
 - **Retorno para grupo:** `{ "kind": "group", "group_id", "name", "photo_url", "is_member", "has_pending_request" }`. `has_pending_request` diz se quem chama já tem solicitação pendente no grupo (decisão de 15/11/2026), para a tela mostrar o pedido no lugar do botão (`docs/ui/telas.md`, 6.3). `photo_url` é nulo quando o grupo não tem foto.
 - **Retorno para jogo:** `{ "kind": "game", "game_id", "group_name", "location_name", "maps_url", "cancellation_deadline", "starts_at", "ends_at", "total_cents", "slot_limit", "occupied_slots", "status", "is_participant", "on_waitlist", "participants": [{ "display_name", "photo_url" }] }`.
-- **Regras:** a lista traz apelido ou nome e foto dos participantes `active`, por ordem de entrada. Não traz telefone, chave Pix, e-mail nem a lista de espera. As URLs são de curta duração. Um jogo cancelado ou concluído devolve o status, sem a lista.
+- **Regras:** a lista traz apelido ou nome e foto dos participantes `active`, por ordem de entrada. Não traz telefone, chave Pix, e-mail nem a lista de espera. As URLs são de curta duração. Um jogo cancelado ou concluído devolve o status, com `participants` vazia. `group_name` é nulo no jogo avulso e vem também de grupo arquivado. `occupied_slots` conta as passagens `active` e `left_after_start`, como no app (`modelo-dados.md`, seção 5). `is_participant` é ter passagem `active`, e `on_waitlist`, ter linha na espera com `left_at` nulo. A prévia não devolve o código nem diz se quem chama é membro do grupo: quem entra pelo link manda o código às funções de entrada.
 - **Origem:** RF16, RF48, RN12, RN107 (exceção da prévia).
 
 ### `process-receipt` (fatia 6)
@@ -496,7 +511,7 @@ Sem permissão de execução para o app.
 | Storage | Envia fotos e comprovantes, conforme as políticas e limites da seção 7 do `modelo-dados.md`. A foto do grupo é enviada pelo admin antes de `update_group` (fatia 3) | Erros do Storage | RF09, RF14, RF18, RF78 |
 | Supabase Auth | Cadastro, login (e-mail e Google), confirmação, recuperação e troca de e-mail por código de 6 dígitos (`verifyOTP`, ADR 0017), troca de senha e logout | Erros do Auth (`docs/copy.md`) | RF01 a RF07, RF106 a RF108 |
 
-**Leitura:** o app lê as tabelas por `select`, limitado pelo RLS, e assina o Realtime nas tabelas do `stacks.md` (seção 4.1). Consultas de leitura não têm contrato próprio, salvo os totais de RF75 e RF76, que somam `charges` por `status`, o rateio de RF73 e RF74 e a função abaixo.
+**Leitura:** o app lê as tabelas por `select`, limitado pelo RLS e, em `games`, sem a coluna `invite_code`, que chega por `get_game_invite` (fatia 8), e assina o Realtime nas tabelas do `stacks.md` (seção 4.1). Consultas de leitura não têm contrato próprio, salvo os totais de RF75 e RF76, que somam `charges` por `status`, o rateio de RF73 e RF74 e a função abaixo.
 
 ### `current_terms_versions()` (fatia 2)
 
@@ -535,6 +550,10 @@ Sem permissão de execução para o app.
 | A preferência de notificação é por categoria e vale só para o push | RF98, RN110, `modelo-dados.md` (seção 3) |
 | O lembrete vai a quem está na lista em qualquer momento da janela de 2 horas | RN111, seção 11 |
 | O push sai pelo `pg_net` depois do *commit*, chamado por `emit_notification` | ADR 0020 |
+| Só quem está na lista e os admins do jogo leem o código do jogo, por `get_game_invite`; `authenticated` perde a leitura da coluna `games.invite_code` | RN55, `get_game_invite`, `rls-matriz.md` (fatia 8) |
+| Para o membro do grupo, o código mandado a `join_game` e `join_waitlist` é ignorado; para os outros, o código errado é `INVITE_INVALID` | `join_game` |
+| Quem está na espera entra na lista sem código, também depois de um código novo | RN50, `join_game` |
+| A `preview-invite` procura o código só no tipo pedido | `preview-invite` |
 
 ## 11. Notificações (fatia 7)
 

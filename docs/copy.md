@@ -349,7 +349,7 @@ Os textos provisórios da seção 5.2 continuam no ARB: as abas Jogos e Cobranç
 | `groupInviteTitle` | Convite do grupo | Título da sheet |
 | `groupInviteIntro` | Quem tiver o código pode pedir para entrar. Um admin aprova cada solicitação. | Frase da sheet |
 | `groupInviteShare` | Compartilhar | Botão principal |
-| `groupInviteShareText` | Entre no grupo {name} no VoleiIn. No app, toque em Grupos, depois em Entrar com código, e use o código: {code} | Texto enviado pelo compartilhamento do Android. O código fica no fim, sozinho, para ser fácil de copiar |
+| `groupInviteShareText` | Entre no grupo {name} no VoleiIn: {link}<br>Se o link não abrir, no app toque em Grupos, depois em Entrar com código, e use o código: {code} | Texto enviado pelo compartilhamento do Android. `{link}` é `https://convite.voleiin.com.br/g/{code}`. O código fica no fim, sozinho, para ser fácil de copiar. Texto da fatia 8 (12.4) |
 | `groupInviteCopy` | Copiar código | Botão de contorno |
 | `groupInviteCopied` | Código copiado. | `SnackBar` |
 | `groupInviteRegenerate` | Gerar novo código | Botão de texto (admin) e botão da confirmação |
@@ -516,7 +516,7 @@ Os textos provisórios da seção 5.2 continuam no ARB: a aba Cobranças ainda o
 | `gameJoin` | Entrar na lista | Botão principal |
 | `gameJoinWaitlist` | Entrar na lista de espera | Botão principal |
 | `gameFullHint` | A lista está cheia. Na espera, você é avisado quando abrir uma vaga. | Frase acima do botão da espera |
-| `gameNeedsInvite` | Para entrar neste jogo, você precisa do convite dele. | Frase do pé para quem não é membro do grupo ou num jogo avulso |
+| `gameNeedsInvite` | Para entrar neste jogo, peça o link do convite a quem está na lista. | Frase do pé para quem não é membro do grupo ou num jogo avulso. Texto da fatia 8 (12.4) |
 | `gameLeaveWaitlist` | Sair da lista de espera | Botão de texto ou de contorno |
 | `gameWaitlistNotice` | Você é o {position}º na espera. Quando abrir uma vaga, ela fica com quem entrar primeiro. | Aviso em linha de quem está na espera (RN53) |
 | `gameReceiverCannotLeave` | Você é o recebedor deste jogo e não pode sair da lista. Se não puder jogar, um admin precisa indicar outro recebedor antes. | Aviso em linha do recebedor (RN29). Texto da fatia 5, com a troca de recebedor |
@@ -1046,3 +1046,80 @@ Vôlei de Quinta · qui, 19/11 · 20:00 às 22:00
 Lista de espera
 1. Edu
 ```
+
+## 12. Fatia 8
+
+Decisões de 02/12/2026. Telas em `docs/ui/telas.md`, seção 11. Palavras do domínio: **convite** (o código e o link), **link** (o endereço `convite.voleiin.com.br/...`, a palavra que a pessoa usa no WhatsApp). Na tela do jogo, o verbo é **entrar** ("Entrar na lista"), como na seção 8; na sheet, **compartilhar** e **gerar**.
+
+### 12.1 Link e retomada
+
+| Chave | Texto | Onde |
+|-------|-------|------|
+| `inviteLoginNotice` | Entre ou crie uma conta para abrir o convite. | Aviso em linha no topo do login, com um convite guardado (`docs/ui/telas.md`, 11.1) |
+
+### 12.2 Convite de jogo por link
+
+A tela reaproveita os textos do detalhe do jogo (seção 8.3): os rótulos do trio, `gameListTitle`, `gameJoin`, `gameJoinWaitlist`, `gameFullHint`, `gameJoined` e `gameJoinedWaitlist`. A pílula "Avulso" e os selos são os da seção 8.1.
+
+| Chave | Texto | Onde |
+|-------|-------|------|
+| `inviteGameTitle` | Convite para jogo | Título da barra superior |
+| `inviteGameAlreadyIn` | Você já está na lista deste jogo. | Frase do pé |
+| `inviteGameAlreadyWaiting` | Você já está na lista de espera deste jogo. | Frase do pé |
+| `inviteGameOpen` | Abrir o jogo | Botão principal do pé |
+| `inviteGameStarted` | O jogo já começou, e as listas fecharam. | Aviso em linha do pé |
+| `inviteGameCancelled` | Este jogo foi cancelado. | Frase do pé |
+| `inviteGameCompleted` | Este jogo já foi concluído. | Frase do pé |
+| `inviteInvalidTitle` | Convite inválido | Título do estado de convite inválido |
+| `inviteGameInvalidBody` | Este link não vale mais. Peça um novo a quem está na lista do jogo. | Frase do estado de convite inválido |
+| `inviteGoToGames` | Ir para os jogos | Botão de contorno do estado de convite inválido |
+
+### 12.3 Convite do jogo (sheet)
+
+| Chave | Texto | Onde |
+|-------|-------|------|
+| `gameInvite` | Convidar | Rótulo e *tooltip* do botão `person_add` da barra do detalhe |
+| `gameInviteTitle` | Convite do jogo | Título da sheet |
+| `gameInviteIntro` | Quem tiver o link pode entrar na lista enquanto houver vaga, mesmo sem ser do grupo. | Frase da sheet, jogo de grupo |
+| `gameInviteIntroStandalone` | Quem tiver o link pode entrar na lista enquanto houver vaga. | Frase da sheet, jogo avulso |
+| `gameInviteShare` | Compartilhar | Botão principal |
+| `gameInviteShareText` | Vôlei em {location}, {date}, das {start} às {end}. Entre na lista pelo VoleiIn: {link} | Texto do compartilhamento do Android. `{date}` com `formatShortDate`, `{start}` e `{end}` com `formatTime`, `{link}` completo, com o `https://`, no fim, para o WhatsApp mostrar a prévia do endereço |
+| `gameInviteCopyLink` | Copiar link | Botão de contorno |
+| `gameInviteLinkCopied` | Link copiado. | `SnackBar` |
+| `gameInviteRegenerate` | Gerar novo link | Botão de texto (admin) e botão destrutivo sólido da confirmação |
+| `gameInviteRegenerateTitle` | Gerar um novo link? | Título da confirmação |
+| `gameInviteRegenerateBody` | O link atual deixa de funcionar. Quem já entrou continua na lista e na espera. | Frase da confirmação |
+| `gameInviteRegenerated` | Novo link gerado. | `SnackBar` |
+| `gameInviteNoAccess` | Só quem está na lista pode compartilhar o convite. | `SnackBar` de `NOT_PARTICIPANT` e `NOT_FOUND` ao abrir a sheet |
+
+O erro e o sem conexão dentro da sheet usam `errorInternalError` e `errorNoConnection` (seção 5.5), com o "Tentar de novo" dos estados de tela.
+
+**Exemplo** do `gameInviteShareText`, com o avulso do seed (`setup.md`, seção 8) num sábado:
+
+```
+Vôlei em Praia do Coqueiro, sáb, 05/12, das 18:00 às 20:00. Entre na lista pelo VoleiIn: https://convite.voleiin.com.br/j/JogoAvulso01
+```
+
+### 12.4 Textos que mudam
+
+| Chave | Texto novo | Antes |
+|-------|------------|-------|
+| `groupInviteShareText` (7.4) | Entre no grupo {name} no VoleiIn: {link}<br>Se o link não abrir, no app toque em Grupos, depois em Entrar com código, e use o código: {code} | Só o caminho no app e o código. Agora com o link `https://convite.voleiin.com.br/g/{code}` e uma quebra de linha antes da segunda frase. O código continua no fim, sozinho |
+| `gameNeedsInvite` (8.3) | Para entrar neste jogo, peça o link do convite a quem está na lista. | "Para entrar neste jogo, você precisa do convite dele." |
+
+### 12.5 Página de convite
+
+Textos da página estática (`docs/ui/telas.md`, 11.6). Ficam no `web/index.html`, fora do ARB, porque a página não é o app. Os nomes abaixo servem só para os documentos e os testes citarem cada texto.
+
+| Nome | Texto | Onde |
+|------|-------|------|
+| `webInviteDocTitle` | Convite do VoleiIn | `<title>` da página |
+| `webInviteGroupTitle` | Chegou um convite para um grupo de vôlei | Título, convite de grupo |
+| `webInviteGameTitle` | Chegou um convite para um jogo de vôlei | Título, convite de jogo |
+| `webInviteBody` | O VoleiIn organiza os jogos, a lista de presença e a divisão do valor da quadra do seu grupo. | Frase abaixo do título, e a única frase da página genérica |
+| `webInvitePlay` | Baixar na Google Play | Botão principal |
+| `webInviteTapAgain` | Depois de instalar, toque de novo no link do convite para abrir no app. | Frase abaixo do botão |
+| `webInviteGroupCode` | Ou, no app, toque em Grupos, depois em Entrar com código, e use este código: | Frase acima do código, só no convite de grupo |
+| `webInviteCopyCode` | Copiar código | Botão de contorno, só no convite de grupo |
+| `webInviteCodeCopied` | Código copiado | Rótulo do botão por 2 s depois de copiar |
+| `webInviteAndroidOnly` | Por enquanto, o VoleiIn só está disponível para Android. | Aviso em linha no topo, fora do Android |

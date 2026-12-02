@@ -213,18 +213,20 @@ Estas decisões organizam o trabalho e não mudam o comportamento do app.
 
 - **RFs:** RF43, RF48.
 - **RNs:** RN55.
-- **Banco:** nenhuma tabela nova.
-- **Funções e serviços:** `regenerate_game_invite`, extensão de `join_game` e `join_waitlist` para aceitar o código, `preview-invite` (jogos), página no Cloudflare Pages, `assetlinks.json`, `app_links`, rotas `/g/<codigo>` e `/j/<codigo>`.
-- **Telas:** prévia e entrada por convite, retomada depois do login e página de fallback.
+- **Banco:** nenhuma tabela nova. A coluna `games.invite_code` sai da leitura de `authenticated` (decisão de 02/12/2026, `rls-matriz.md`, fatia 8).
+- **Funções e serviços:** `regenerate_game_invite`, `get_game_invite` (decisão de 02/12/2026: só quem está na lista e os admins recebem o código), extensão de `join_game` e `join_waitlist` para aceitar o código (com a espera dando acesso à lista), `preview-invite` (jogos), página no Cloudflare Pages, `assetlinks.json`, `app_links`, rotas `/g/<codigo>` e `/j/<codigo>`.
+- **Telas:** prévia e entrada por convite, sheet do convite do jogo, link no texto do convite do grupo, retomada depois do login (em memória) e página de fallback (`docs/ui/telas.md`, seção 11).
+- **Etapas:** uma só, com as sessões 2 a 4 (decisão de 02/12/2026).
 - **Complementa:** o link passa a ser um caminho para o RF15 e o RF16, já entregues por código na fatia 3.
 - **Depende de:** fatia 4.
 - **Pronto quando:**
   - o link abre o app direto, com o domínio verificado, num build instalado no emulador;
-  - sem o app instalado, a página mostra o botão da Play e o código, e o aviso de Android apenas em outros aparelhos;
+  - sem o app instalado, a página mostra o botão da Play e, no convite de grupo, o código; no de jogo, a frase de tocar de novo no link depois de instalar, sem o código, porque o app não tem onde digitar código de jogo (decisão de 02/12/2026). O aviso de Android aparece apenas em outros aparelhos;
   - sem login, o app guarda o convite, conduz o login e retoma o fluxo;
   - um jogo avulso recebe participantes pelo link e chega até a conclusão;
   - o código regenerado invalida o anterior (RN55).
-- **Fora de escopo:** preservar o convite durante a instalação (*deferred deep link*, `stacks.md`, seção 8).
+- **Fora de escopo:** preservar o convite durante a instalação (*deferred deep link*, `stacks.md`, seção 8), entrada por código de jogo digitado no app e guardar o convite no aparelho (RNF07).
+- **Antes da sessão 4:** o responsável cria o projeto no Cloudflare Pages, liga o domínio `convite.voleiin.com.br` pelo DNS do Registro.br e passa a impressão digital da chave de debug da outra máquina (`setup.md`, 10.1).
 
 ## 4. Funções do servidor
 

@@ -293,6 +293,7 @@ Diego continua sem grupo: a solicitação pendente não é contexto (RN107), e e
 | 5 | Etapa A: um jogo Concluído com valores e um aguardando conclusão (tabela acima). Etapa B: uma multa Pendente e um valor Isento, no Quinta com multas (tabela acima). Etapa C: troca de recebedor, no Quinta com troca (tabela acima) |
 | 6 | Etapa A: um valor Pago marcado pela Ana, o da Carla no Quinta concluído (tabela acima). Etapa B: um jogo do Quinta com valores Em análise e Pago por comprovante, e comprovantes nos três status. O `seed.sql` não envia arquivos: os decididos ficam com o arquivo já apagado, e o Em análise, com um caminho sem arquivo (a tela mostra o erro de abrir). Os fluxos enviam os próprios arquivos. Etapa C: nada (cada fluxo cria a conta que exclui) |
 | 7 | Etapa A: notificações lidas e não lidas da Ana e do Bruno, de tipos das quatro primeiras categorias, com textos finais, e a categoria **Cobrança diária** desligada para o Bruno. Etapa B: nada (os fluxos L27 e L29 preparam o próprio jogo, como o L22) |
+| 8 | Nada: os testes da prévia e os fluxos L30 a L32 usam os códigos fixos dos grupos e dos jogos (tabelas acima) |
 
 Jogos com horário relativo usam `now()` (por exemplo, `now() + interval '2 days'`), para o seed continuar válido em qualquer data.
 
@@ -503,7 +504,27 @@ O projeto `VoleiIn` tem o banco do v0, em português, e precisa ficar como novo 
 |------|-------|------------|
 | Domínio | `voleiin.com.br` | O registro vence em **26/10/2027**. Vencido, o e-mail para e o login por e-mail cai junto |
 | E-mail | Remetente `nao-responda@mail.voleiin.com.br`, pelo Resend | DMARC do domínio em `p=reject` |
-| Convites | `convite.voleiin.com.br`, no Cloudflare Pages (fatia 8) | `/.well-known/assetlinks.json` com o SHA-256 da chave de debug de cada máquina e da chave de assinatura da Google Play |
+| Convites | `convite.voleiin.com.br`, no Cloudflare Pages (fatia 8) | `/.well-known/assetlinks.json` com o SHA-256 da chave de debug de cada máquina e da chave de assinatura da Google Play (seção 10.1) |
+
+### 10.1 Página de convite (fatia 8)
+
+**Feito pelo responsável, depois do *merge* da sessão 3 (que cria a pasta `web/`) e antes da sessão 4** (decisão de 02/12/2026). O DNS de `voleiin.com.br` é o do Registro.br (os servidores `b.sec.dns.br` e `c.sec.dns.br`, conferidos em 02/12/2026), então a Cloudflare entra só pelo CNAME do subdomínio, sem mover o DNS do domínio (`stacks.md`, 8.1). Nenhum segredo: o Cloudflare Pages lê o repositório pela integração com o GitHub.
+
+1. Criar a conta na Cloudflare (`dash.cloudflare.com`), no plano grátis, se ainda não houver.
+2. Em **Workers & Pages** → **Create** → **Pages** → **Connect to Git**, autorizar o GitHub e escolher o repositório do VoleiIn. Projeto `voleiin-convite`, *branch* de produção `main`, *framework* **None**, *build command* vazio e *build output directory* `web`.
+3. No projeto, em **Custom domains**, adicionar `convite.voleiin.com.br`. A Cloudflare mostra o destino do CNAME, `voleiin-convite.pages.dev`.
+4. No Registro.br (`registro.br` → o domínio → **DNS** → **Editar zona**), criar o registro **CNAME** com o nome `convite` e o destino `voleiin-convite.pages.dev`. Os registros do Resend (`mail`) não mudam.
+5. Esperar a Cloudflare mostrar o domínio como ativo, com o certificado. Depois o agente confere: `curl -sI https://convite.voleiin.com.br/.well-known/assetlinks.json` responde 200, com `content-type: application/json` e sem redirecionamento, e `https://convite.voleiin.com.br/j/JogoAvulso01` responde 200 com a página.
+
+**Impressões digitais do `assetlinks.json`** (`web/.well-known/assetlinks.json`), uma por chave que assina o app. Não são segredo: identificam a chave pública.
+
+| Chave | Como obter | Quando |
+|-------|------------|--------|
+| Debug de cada máquina (o build da produção também é assinado com ela, `app/android/app/build.gradle.kts`) | `keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android \| grep SHA256` | Sessão 3: o agente põe a da máquina em que estiver. A da outra máquina vem do mesmo comando, rodado nela pelo responsável ou numa sessão do agente nela, antes do M13 no celular |
+| Assinatura da Google Play | Play Console → **Integridade do app** → **Assinatura do app** | Antes do lançamento (`plan-docs.md`, checklist pré-lançamento) |
+
+- O app ainda não está na Google Play: até o lançamento, o botão da página abre uma página da loja que não existe. O M13 confere só que o botão leva ao endereço certo.
+- Cada mudança no `assetlinks.json` vai para a `main` por PR, e o Cloudflare Pages publica no *merge*. O Android guarda a verificação: depois de trocar o arquivo, `adb shell pm verify-app-links --re-verify br.com.voleiin` refaz a conferência no aparelho.
 
 ## 11. Problemas comuns
 

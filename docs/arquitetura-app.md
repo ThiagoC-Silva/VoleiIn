@@ -75,7 +75,7 @@ app/integration_test/       # fluxos de ponta a ponta no emulador
 | `file_picker` | Escolher o PDF do comprovante (fatia 6). A imagem vem do `image_picker`, reduzida a 2.576 px no maior lado |
 | `firebase_core`, `firebase_messaging` | Token do FCM e o push tocado (fatia 7). O app usa o token de registro (`getToken`), o alvo da `send-push`, e não o FID do `register()` do `firebase_messaging` 17. Sem o Firebase iniciado (testes de integração), a camada `core/push/` não faz nada |
 | `flutter_local_notifications` | Mostra o push que chega com o app aberto e cria o canal `voleiin` (fatia 7). Pede o desugaring e o `compileSdk` 37 no Gradle |
-| `app_links` | Entra na fatia que o usa (`stacks.md`, 3.1) |
+| `app_links` | Entra na fatia 8 (`stacks.md`, 3.1) |
 | `http` | Já vem com `supabase_flutter`; declarada porque a conversão de erros cita `ClientException` (seção 7) |
 | `mocktail` (dev) | Dublês nos testes |
 | `flutter_lints` (dev) | Regras do `dart analyze` |
@@ -188,7 +188,7 @@ Tudo o que sai do Supabase passa por uma conversão única, em `core/errors/`, e
 - As raízes da navegação inferior usam `StatefulShellRoute.indexedStack`. Os destinos estão em `docs/ui/telas.md`.
 - **Redirecionamentos**, nesta ordem: sem sessão → login, salvo nas rotas de acesso (`/signup`, `/confirm-email`, `/forgot-password`); com sessão numa rota de acesso → `/games`; termos não aceitos na versão vigente (RF105) → `/terms`; caso contrário, segue. E-mail não confirmado não tem sessão, porque a confirmação é por código (ADR 0017): a `/confirm-email` é aberta pelo cadastro e pelo erro `email_not_confirmed` do login, e não por redirecionamento (`docs/ui/telas.md`, seção 3.1).
 - **Estado de acesso em memória:** o e-mail do código pendente (cadastro, recuperação e troca de e-mail) e o resultado da conferência dos termos ficam em providers, nunca no aparelho nem na rota. A conferência roda ao abrir o app com sessão e depois de cada login, e é refeita depois do aceite.
-- **Deep links** (fatia 8): `/g/:code` e `/j/:code`. Sem sessão, o convite fica num provider em memória (não no aparelho, RNF07) e é retomado depois do login.
+- **Deep links** (fatia 8): `/g/:code` e `/j/:code`, lidos pelo `app_links` (o *deep linking* próprio do Flutter fica desligado). Sem sessão, o convite fica num provider em memória (não no aparelho, RNF07; decisão mantida em 02/12/2026) e é retomado depois do login e dos termos. O detalhe está em `docs/ui/telas.md`, 11.1.
 - Parâmetro de rota é sempre um ID ou um código. Os dados são relidos do servidor ao abrir a tela, nunca passados como objeto entre telas.
 
 ## 10. Textos
