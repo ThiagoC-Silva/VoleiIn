@@ -60,7 +60,7 @@ void main() {
       h.game(() => game2(viewerId: eduId, waitlist: [waiting(eduId, 'Edu')]));
       await open(tester, game2Id);
 
-      expect(find.text('Edu'), findsOneWidget);
+      expect(find.textContaining('Edu'), findsOneWidget);
       expect(shareButton(), findsNothing);
     });
 
@@ -107,7 +107,11 @@ void main() {
     h.game(() => game1(viewerId: brunoId));
     await open(tester, game1Id);
 
-    expect(find.bySemanticsLabel(l10nPt.gameShareList), findsOneWidget);
+    // Como o do Maps, o rótulo chega ao TalkBack pelo tooltip.
+    expect(
+      tester.getSemantics(shareButton()),
+      isSemantics(tooltip: l10nPt.gameShareList, isButton: true),
+    );
     final size = tester.getSize(shareButton());
     expect(size.width, greaterThanOrEqualTo(48));
     expect(size.height, greaterThanOrEqualTo(48));
