@@ -781,7 +781,7 @@ pgTAP, em `supabase/tests/database/games_security.test.sql`.
 
 | ID | Dado | Quando | Então |
 |----|------|--------|-------|
-| W01 | Jogo base com Ana e Bruno na lista; Carla membro, fora da lista | Ana, Bruno, Carla e Diego leem `games` | Os três primeiros veem o jogo, com o `invite_code`. Diego, nenhuma linha |
+| W01 | Jogo base com Ana e Bruno na lista; Carla membro, fora da lista | Ana, Bruno, Carla e Diego leem `games` | Os três primeiros veem o jogo. Até a fatia 7, com o `invite_code`; desde a fatia 8, a coluna sai da leitura e o código vem de `get_game_invite` (decisão de 02/12/2026, CV04). Diego, nenhuma linha |
 | W02 | Jogo base com Bruno na lista e Edu na espera | Os mesmos leem `game_admins`, `game_participants` e `game_waitlist` | Ana, Bruno e Carla veem todas as linhas. Diego, nenhuma |
 | W03 | Jogo avulso do Bruno, com uma linha do Diego na espera, com `left_at` preenchido | Ana lê `games`; Diego lê | Ana não vê o avulso. Diego vê: passar pela espera conta (`can_view_game`) |
 | W04 | Edu saiu do Quinta com uma passagem `removed` no jogo base; outro jogo do Quinta sem passagem dele | Edu lê `games` | Vê só o jogo base |

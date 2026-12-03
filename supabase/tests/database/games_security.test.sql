@@ -254,17 +254,17 @@ select pg_temp.base_game();
 select pg_temp.add_participant('00000000-0000-0000-0000-000000000401', '00000000-0000-0000-0000-00000000000b');
 select is(
   pg_temp.count_as('00000000-0000-0000-0000-00000000000a',
-    $$ select 1 from public.games where id = '00000000-0000-0000-0000-000000000401' and invite_code is not null $$),
-  1::bigint, 'W01a: Ana vê o jogo, com o invite_code'
+    $$ select 1 from public.games where id = '00000000-0000-0000-0000-000000000401' $$),
+  1::bigint, 'W01a: Ana vê o jogo (o invite_code sai por get_game_invite desde a fatia 8, CV04)'
 );
 select is(
   pg_temp.count_as('00000000-0000-0000-0000-00000000000b',
-    $$ select 1 from public.games where id = '00000000-0000-0000-0000-000000000401' and invite_code is not null $$),
-  1::bigint, 'W01b: Bruno vê o jogo, com o invite_code'
+    $$ select 1 from public.games where id = '00000000-0000-0000-0000-000000000401' $$),
+  1::bigint, 'W01b: Bruno vê o jogo'
 );
 select is(
   pg_temp.count_as('00000000-0000-0000-0000-00000000000c',
-    $$ select 1 from public.games where id = '00000000-0000-0000-0000-000000000401' and invite_code is not null $$),
+    $$ select 1 from public.games where id = '00000000-0000-0000-0000-000000000401' $$),
   1::bigint, 'W01c: Carla, membro fora da lista, vê o jogo'
 );
 select is(

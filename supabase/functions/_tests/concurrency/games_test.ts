@@ -1,6 +1,6 @@
 // Concorrência na lista de presença (RN53), fatia 4, etapas A a C.
-// Cenários C01 a C07 de docs/testes-referencia.md, seção 8, e C16 da seção
-// 12.5 (etapa C).
+// Cenários C01 a C07 de docs/testes-referencia.md, seção 8, C16 da seção
+// 12.5 (etapa C) e C20 da seção 16.2 (fatia 8).
 //
 // Cada repetição cria um jogo novo da conc-00 no grupo de teste, enche as vagas
 // iniciais e dispara as chamadas juntas, por clientes separados: o PostgREST
@@ -11,7 +11,15 @@
 //   SUPABASE_URL=... SUPABASE_PUBLISHABLE_KEY=... SUPABASE_SECRET_KEY=... \
 //     SUPABASE_JWT_SECRET=... deno test --allow-net --allow-env
 import { assert, assertEquals } from '@std/assert';
-import { concurrencyFixture, gameState, newGame, outcomes, rejoinGroup, rpc } from './support.ts';
+import {
+  type Account,
+  concurrencyFixture,
+  gameState,
+  newGame,
+  outcomes,
+  rejoinGroup,
+  rpc,
+} from './support.ts';
 
 const REPETITIONS = 50;
 const options = { sanitizeOps: false, sanitizeResources: false };
@@ -247,3 +255,56 @@ Deno.test('C16: uma entrada no jogo e a saída do grupo ao mesmo tempo', options
     await rejoinGroup(fixture, bruno);
   }
 });
+
+// Avulso novo da conc-00, com limite 4: só ela na lista (fatia 8).
+async function newStandaloneGame(owner: Account): Promise<{ gameId: string; code: string }> {
+  const day = 24 * 60 * 60 * 1000;
+  const now = Date.now();
+  const created = await rpc(owner.client, 'create_game', {
+    p_group_id: null,
+    p_location_name: 'Praia de teste',
+    p_maps_url: null,
+    p_cancellation_deadline: new Date(now + day).toISOString(),
+    p_starts_at: new Date(now + day + 2 * 60 * 60 * 1000).toISOString(),
+    p_ends_at: new Date(now + day + 4 * 60 * 60 * 1000).toISOString(),
+    p_total_cents: 4000,
+    p_slot_limit: 4,
+  });
+  if (created.error) throw new Error(`Could not create the game: ${created.error.message}`);
+  const { game_id: gameId, invite_code: code } = created.data as {
+    game_id: string;
+    invite_code: string;
+  };
+  return { gameId, code };
+}
+
+Deno.test(
+  'C20: a regeneração do código e a entrada com o antigo ao mesmo tempo',
+  options,
+  async () => {
+    const { accounts } = await concurrencyFixture();
+    const owner = accounts[0];
+    const guest = accounts[1];
+    for (let i = 0; i < REPETITIONS; i++) {
+      const { gameId, code } = await newStandaloneGame(owner);
+      const [regenerate, join] = await Promise.all([
+        rpc(owner.client, 'regenerate_game_invite', { p_game_id: gameId }),
+        rpc(guest.client, 'join_game', { p_game_id: gameId, p_invite_code: code }),
+      ]);
+      assertEquals(regenerate.error, null, `repetition ${i}: the regeneration always works`);
+      const newCode = (regenerate.data as { invite_code: string }).invite_code;
+      assert(newCode !== code, `repetition ${i}: the new code differs from the old one`);
+      if (join.error !== null) {
+        // A troca veio antes: o código antigo não vale mais.
+        assertEquals(join.error.message, 'INVITE_INVALID', `repetition ${i}`);
+      }
+      const current = await rpc(owner.client, 'get_game_invite', { p_game_id: gameId });
+      assertEquals(current.error, null, `repetition ${i}`);
+      assertEquals(
+        (current.data as { invite_code: string }).invite_code,
+        newCode,
+        `repetition ${i}: the final code is the new one`,
+      );
+    }
+  },
+);
