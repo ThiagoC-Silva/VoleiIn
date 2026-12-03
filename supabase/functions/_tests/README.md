@@ -48,10 +48,10 @@ Os testes das Edge Functions ficam na pasta de cada uma (`preview-invite/index_t
 `preview-invite` é chamada pelo gateway e precisa do Edge Runtime de pé (o do `supabase start` ou um
 `supabase functions serve`). Depois de mudar o código dela, o Edge Runtime do `supabase start` pode
 continuar servindo a versão anterior até `docker restart supabase_edge_runtime_VoleiIn` (ou um
-`supabase db reset`), como aconteceu na fatia 8. A `process-receipt` roda no próprio processo do teste, com a Claude API
-simulada por um servidor local (research R7 de `specs/010-pagamentos-etapa-b`), e a
-`storage-cleanup` também, com uma chave interna só do teste (research R8 de
-`specs/011-pagamentos-etapa-c`).
+`supabase db reset`), como aconteceu na fatia 8. A `process-receipt` roda no próprio processo do
+teste, com a Claude API simulada por um servidor local (research R7 de
+`specs/010-pagamentos-etapa-b`), e a `storage-cleanup` também, com uma chave interna só do teste
+(research R8 de `specs/011-pagamentos-etapa-c`).
 
 `claude_stub.ts` não é teste: é o dublê da Claude API do `supabase functions serve` dos fluxos L24 e
 L25 no emulador, que `scripts/functions-serve-stub.sh` sobe (`docs/setup.md`, seção 3). Ele responde
