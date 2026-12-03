@@ -13,7 +13,11 @@ os grupos do seed (`docs/setup.md`, seção 8):
   na etapa B da fatia 6, com a `record_receipt` e a `review_receipt`; C17 na etapa C, com uma conta
   `c17-*` nova por repetição, que se exclui enquanto vira recebedora; C19 na etapa B da fatia 7, com
   duas rodadas de `send_game_reminders` por duas conexões de `postgres`, research R6 de
-  `specs/013-notificacoes-etapa-b`);
+  `specs/013-notificacoes-etapa-b`; C20 na fatia 8, com a regeneração do código de um avulso e a
+  entrada com o código antigo, research R7 de `specs/014-convites`);
+- `realtime_invite.test.ts`: o evento de `games` no Realtime chega sem `invite_code` (RT01, fatia
+  8). Espera a mensagem de sistema de que a assinatura ficou pronta no banco, que logo depois de um
+  `db reset` leva uns 10 s, e devolve ao Quinta Aberto o código do seed, `JogoAberto01`;
 - `receipts_test.ts`: o bucket `receipts` (RS06 a RS08);
 - `send_push.test.ts`: a `send-push` (SP01 a SP06, research R10 de
   `specs/012-notificacoes-etapa-a`). SP01 a SP05 rodam o handler no processo do teste, com o dublê
@@ -42,7 +46,9 @@ grupo "Concorrência" dessas contas ficam no banco até o próximo `supabase db 
 Os testes das Edge Functions ficam na pasta de cada uma (`preview-invite/index_test.ts`,
 `process-receipt/index_test.ts`, `storage-cleanup/index_test.ts`) e rodam com o mesmo comando. A
 `preview-invite` é chamada pelo gateway e precisa do Edge Runtime de pé (o do `supabase start` ou um
-`supabase functions serve`). A `process-receipt` roda no próprio processo do teste, com a Claude API
+`supabase functions serve`). Depois de mudar o código dela, o Edge Runtime do `supabase start` pode
+continuar servindo a versão anterior até `docker restart supabase_edge_runtime_VoleiIn` (ou um
+`supabase db reset`), como aconteceu na fatia 8. A `process-receipt` roda no próprio processo do teste, com a Claude API
 simulada por um servidor local (research R7 de `specs/010-pagamentos-etapa-b`), e a
 `storage-cleanup` também, com uma chave interna só do teste (research R8 de
 `specs/011-pagamentos-etapa-c`).

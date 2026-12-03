@@ -50,8 +50,11 @@ Deno.test('RT01: o evento de games chega sem invite_code', options, async () => 
 
   let resolveEvent: (record: Record<string, unknown>) => void;
   const event = new Promise<Record<string, unknown>>((resolve) => (resolveEvent = resolve));
-  let resolveSubscribed: () => void;
-  const subscribed = new Promise<void>((resolve) => (resolveSubscribed = resolve));
+  // O Realtime avisa, por uma mensagem de sistema, quando a assinatura de
+  // postgres_changes fica pronta no banco. O SUBSCRIBED do canal vem antes
+  // disso, e logo depois de um reset a diferença passa de segundos.
+  let resolveReady: () => void;
+  const ready = new Promise<void>((resolve) => (resolveReady = resolve));
 
   const channel = carla
     .channel(`rt01-${crypto.randomUUID()}`)
@@ -60,14 +63,13 @@ Deno.test('RT01: o evento de games chega sem invite_code', options, async () => 
       { event: 'UPDATE', schema: 'public', table: 'games', filter: `id=eq.${QUINTA_ABERTO}` },
       (payload) => resolveEvent(payload.new as Record<string, unknown>),
     )
-    .subscribe((status) => {
-      if (status === 'SUBSCRIBED') resolveSubscribed();
-    });
+    .on('system', {}, (payload: { extension?: string; status?: string }) => {
+      if (payload.extension === 'postgres_changes' && payload.status === 'ok') resolveReady();
+    })
+    .subscribe();
 
   try {
-    await withTimeout(subscribed, 10_000, 'subscription');
-    // O Realtime registra a assinatura no banco logo depois do SUBSCRIBED.
-    await new Promise((resolve) => setTimeout(resolve, 1000));
+    await withTimeout(ready, 30_000, 'postgres_changes subscription');
 
     const { error } = await ana.rpc('regenerate_game_invite', { p_game_id: QUINTA_ABERTO });
     assertEquals(error, null);

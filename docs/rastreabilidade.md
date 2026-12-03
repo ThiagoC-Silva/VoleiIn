@@ -45,6 +45,8 @@ A fatia 1 (Fundação) não tem RF: ela entrega o schema, o RLS e o CI, cobertos
 
 **Fatia 7, em 02/12/2026:** etapa B (lembretes, cobrança diária e lista em texto) com testes automáticos verdes e L29 nas APIs 29 e 36, e as migrações das duas etapas e a `send-push` na produção (`setup.md`, 9.15 e 9.16), com as três tarefas novas do `pg_cron` rodando lá. M12 conferido no celular do responsável em 02/12/2026, com o build da produção: a lista no WhatsApp, os dois lembretes, as duas conclusões e a cobrança das 20:00, com o push (`specs/013-notificacoes-etapa-b/tasks.md`, T012). Os 14 RFs da fatia estão concluídos.
 
+**Fatia 8, sessão 2 (servidor), em 02/12/2026:** `games.invite_code` fora do `select` de `authenticated`, `get_game_invite`, `regenerate_game_invite`, a ordem de acesso de `join_game` e `join_waitlist` com o código e `kind: game` na `preview-invite`, com CV01 a CV16, C20, Q05, Q08 a Q13, RT01, B04 e B06 verdes (`specs/014-convites/tasks.md`). RF43 e RF48 ficam *Em andamento* até a sessão 4 (produção e M13); o app e a página de convite são da sessão 3.
+
 | RF | Fatia | RN | Banco e serviços | Telas | Testes | Status |
 |----|-------|----|------------------|-------|--------|--------|
 | RF01 | 2 | — | Auth; `profiles`, `profile_private` (`on_auth_user_confirmed`) | `/signup` | S01, S02, L08 | Concluído |
@@ -89,12 +91,12 @@ A fatia 1 (Fundação) não tem RF: ela entrega o schema, o RLS e o CI, cobertos
 | RF40 | 5 | RN34, RN36, RN44, RN46, RN47, RN70 | `preview_complete_game`, `complete_game` | `/games/:gameId`, `/games/:gameId/complete` | T11, T12, Z01 a Z04, Z06, S62, S63, S66, L20 | Concluído |
 | RF41 | 5 | RN34, RN48, RN74 | `preview_complete_game` (`owe`, valor por conta do recebedor) | `/games/:gameId/complete` | R04, R06, U13, S63 a S65, L20 | Concluído |
 | RF42 | 5 | RN45, RN46, RN49 | `auto_complete_due_games` no `pg_cron`, a cada 5 min | — | T13 a T15, F03, F04, Z05, Z07, C08, M08 | Concluído |
-| RF43 | 8 | RN55 | — | — | — | Pendente |
+| RF43 | 8 | RN55 | `get_game_invite`, `regenerate_game_invite`; `games.invite_code` fora da leitura de `authenticated` | — | CV01 a CV04, CV09, CV10, CV13, CV16, C20, RT01 | Em andamento |
 | RF44 | 4 | — | `can_view_game`; RLS de `games` | `/games`, `/games/:gameId` | W01 a W04, W13, W14, S36, S37, S50 | Concluído |
 | RF45 | 4 | RN102 | `get_profile_contact` (chave Pix) | `/games/:gameId` | W08 a W11, S42, S44 | Concluído |
 | RF46 | 4 | RN52, RN107 | RLS de `game_participants`, `game_waitlist`; Realtime | `/games/:gameId` | W01 a W04, W13, W14, S36, S37, S50 | Concluído |
 | RF47 | 4 | RN50 | `join_game`; `game_participants` | `/games/:gameId` | O01 a O07, T03 a T05, S42 | Concluído |
-| RF48 | 8 | RN50, RN107 | — | — | — | Pendente |
+| RF48 | 8 | RN50, RN107 | `join_game`, `join_waitlist` com o código; `preview-invite` (`kind: game`) | — | CV05 a CV08, CV11 a CV15, Q05, Q08 a Q13 | Em andamento |
 | RF49 | 4 | RN51, RN54 | `join_waitlist`, `leave_waitlist`; `game_waitlist` | `/games/:gameId` | O03, O04, O15, O16, T05, C03, S45, L16 | Concluído |
 | RF50 | 4 | RN02, RN29, RN56, RN57 | `leave_game`; `game_participants` | `/games/:gameId` | O08 a O14, T01, T02, T06 a T10, C06, S43, S44, S47, L16, L17 | Concluído |
 | RF51 | 4 | RN53 | `join_game` com trava por jogo (RN53) | `/games/:gameId` | C01, C02, C04, C05 | Concluído |

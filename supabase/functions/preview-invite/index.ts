@@ -1,11 +1,11 @@
 // Prévia do convite (docs/contratos-api.md, seção 8).
-// Fatia 3: grupos. Jogos entram na fatia 8 e, até lá, `kind: game` responde
-// INVALID_INPUT.
+// Fatia 3: grupos. Fatia 8: jogos (research R5 de specs/014-convites).
 //
-// Quem chama ainda não é membro, então a leitura do grupo e a URL assinada da
-// foto usam a chave de serviço (docs/rls-matriz.md, fatia 3). O JWT é conferido
-// aqui dentro, com `verify_jwt = false` no config.toml (research R5 de
-// specs/002-grupos). A função não grava nada.
+// Quem chama ainda não é membro nem está no jogo, então a leitura e as URLs
+// assinadas das fotos usam a chave de serviço (docs/rls-matriz.md, fatias 3 e
+// 8). O JWT é conferido aqui dentro, com `verify_jwt = false` no config.toml
+// (research R5 de specs/002-grupos). O código é procurado só no tipo pedido e
+// nunca volta na resposta. A função não grava nada.
 import { createClient } from '@supabase/supabase-js';
 import { bearerToken, errorResponse, jsonResponse, log } from '../_shared/http.ts';
 
@@ -19,6 +19,25 @@ const service = createClient(supabaseUrl, serviceKey, {
 });
 
 type GroupRow = { id: string; name: string; photo_path: string | null };
+
+type GameRow = {
+  id: string;
+  group_id: string | null;
+  location_name: string;
+  maps_url: string | null;
+  cancellation_deadline: string;
+  starts_at: string;
+  ends_at: string;
+  total_cents: number;
+  slot_limit: number;
+  status: string;
+};
+
+type PassageRow = {
+  user_id: string;
+  status: string;
+  profile: { display_name: string; photo_path: string | null } | null;
+};
 
 // No Supabase local, o Edge Runtime vê a API como http://kong:8000, endereço
 // que o app não alcança. A URL assinada passa a usar o endereço que o cliente
@@ -59,9 +78,11 @@ export async function handler(request: Request): Promise<Response> {
     return errorResponse('INVALID_INPUT', 422);
   }
   const { code, kind } = body ?? {};
-  if (typeof code !== 'string' || code.length === 0 || kind !== 'group') {
+  if (typeof code !== 'string' || code.length === 0 || (kind !== 'group' && kind !== 'game')) {
     return errorResponse('INVALID_INPUT', 422);
   }
+
+  if (kind === 'game') return await previewGame(code, userId, request);
 
   try {
     // O código é comparado exatamente, com maiúsculas e minúsculas. Grupo
@@ -106,6 +127,102 @@ export async function handler(request: Request): Promise<Response> {
       photo_url: photo.data?.signedUrl ? reachableUrl(photo.data.signedUrl, request) : null,
       is_member: (member.count ?? 0) > 0,
       has_pending_request: (pending.count ?? 0) > 0,
+    });
+  } catch (error) {
+    log('preview_invite', { kind, result: 'internal_error', message: String(error) });
+    return errorResponse('INTERNAL_ERROR', 500);
+  }
+}
+
+// Prévia do convite de jogo (fatia 8): dados, vagas, status e a lista com
+// nome e foto, sem telefone, chave Pix, espera nem o código (RN107).
+async function previewGame(code: string, userId: string, request: Request): Promise<Response> {
+  const kind = 'game';
+  try {
+    const { data: game, error } = await service
+      .from('games')
+      .select(
+        'id, group_id, location_name, maps_url, cancellation_deadline, starts_at, ends_at, ' +
+          'total_cents, slot_limit, status',
+      )
+      .eq('invite_code', code)
+      .maybeSingle<GameRow>();
+    if (error) throw error;
+    if (!game) {
+      log('preview_invite', { kind, result: 'invite_invalid' });
+      return errorResponse('INVITE_INVALID', 404);
+    }
+
+    const [group, passages, waitlist] = await Promise.all([
+      game.group_id
+        ? service.from('groups').select('name').eq('id', game.group_id).single<
+          { name: string }
+        >()
+        : Promise.resolve({ data: null, error: null }),
+      service
+        .from('game_participants')
+        .select(
+          'user_id, status, profile:profiles!game_participants_user_id_fkey(display_name, photo_path)',
+        )
+        .eq('game_id', game.id)
+        .in('status', ['active', 'left_after_start'])
+        .order('joined_at', { ascending: true })
+        .order('id', { ascending: true })
+        .returns<PassageRow[]>(),
+      service
+        .from('game_waitlist')
+        .select('user_id', { count: 'exact', head: true })
+        .eq('game_id', game.id)
+        .eq('user_id', userId)
+        .is('left_at', null),
+    ]);
+    if (group.error) throw group.error;
+    if (passages.error) throw passages.error;
+    if (waitlist.error) throw waitlist.error;
+
+    const rows = passages.data ?? [];
+    const active = rows.filter((row) => row.status === 'active');
+    const listed = ['cancelled', 'completed'].includes(game.status) ? [] : active;
+
+    const photoPaths = listed
+      .map((row) => row.profile?.photo_path)
+      .filter((path): path is string => Boolean(path));
+    const signed = new Map<string, string>();
+    if (photoPaths.length > 0) {
+      const { data, error: photoError } = await service.storage
+        .from('avatars')
+        .createSignedUrls(photoPaths, PHOTO_URL_SECONDS);
+      if (photoError) throw photoError;
+      for (const item of data ?? []) {
+        if (item.path && item.signedUrl) {
+          signed.set(item.path, reachableUrl(item.signedUrl, request));
+        }
+      }
+    }
+
+    log('preview_invite', { kind, game_id: game.id, result: 'ok' });
+    return jsonResponse({
+      kind: 'game',
+      game_id: game.id,
+      group_name: group.data?.name ?? null,
+      location_name: game.location_name,
+      maps_url: game.maps_url,
+      cancellation_deadline: game.cancellation_deadline,
+      starts_at: game.starts_at,
+      ends_at: game.ends_at,
+      total_cents: game.total_cents,
+      slot_limit: game.slot_limit,
+      occupied_slots: rows.length,
+      status: game.status,
+      is_participant: active.some((row) => row.user_id === userId),
+      on_waitlist: (waitlist.count ?? 0) > 0,
+      participants: listed.map((row) => {
+        const path = row.profile?.photo_path;
+        return {
+          display_name: row.profile?.display_name ?? '',
+          photo_url: path ? signed.get(path) ?? null : null,
+        };
+      }),
     });
   } catch (error) {
     log('preview_invite', { kind, result: 'internal_error', message: String(error) });

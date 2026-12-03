@@ -31,7 +31,7 @@ Escolhas de implementação que só interpretam os documentos. Nenhuma muda regr
 
 ## R4. `get_game_invite`
 
-- **Decisão:** `stable`, `security definer`, sem bloqueio. Jogo que não existe ou que quem chama não vê: `NOT_FOUND`. Sem passagem `active` e sem ser admin do jogo: `NOT_PARTICIPANT`. Devolve `{ invite_code }` em qualquer status. `execute` só para `authenticated` (B06).
+- **Decisão:** `security definer`, sem bloqueio e sem `stable`, porque chama `require_uid` e `raise_error`, que são voláteis (o `supabase db lint` aponta). Jogo que não existe ou que quem chama não vê: `NOT_FOUND`. Sem passagem `active` e sem ser admin do jogo: `NOT_PARTICIPANT`. Devolve `{ invite_code }` em qualquer status. `execute` só para `authenticated` (B06).
 
 ## R5. `preview-invite` para jogos
 
@@ -52,4 +52,4 @@ Escolhas de implementação que só interpretam os documentos. Nenhuma muda regr
 
 - **C20**, em `_tests/concurrency/games_test.ts`: cada repetição cria um avulso da `conc-00` (limite 4) e dispara juntos `regenerate_game_invite` pela `conc-00` e `join_game` com o código antigo pela `conc-01`. Aceita só `ok` ou `INVITE_INVALID` na entrada, a regeneração sempre `ok`, e o código lido por `get_game_invite` ao fim é o da regeneração e diferente do antigo.
 - **Q05, Q08 a Q13**, em `preview-invite/index_test.ts`, com o seed. O Q12 conta as linhas com a chave secreta, como o Q07.
-- **RT01**, em `_tests/realtime_invite.test.ts`: a Carla assina `postgres_changes` de `games` com `id=eq.<Quinta Aberto>`, a Ana regenera, e o evento de `UPDATE` chega em até 10 s, com `status` e sem `invite_code`. No fim, o teste devolve `JogoAberto01` ao jogo com a chave secreta, porque o Q13 e o L32 contam com o código do seed.
+- **RT01**, em `_tests/realtime_invite.test.ts`: a Carla assina `postgres_changes` de `games` com `id=eq.<Quinta Aberto>`, espera a mensagem de sistema de que a assinatura ficou pronta no banco (o `SUBSCRIBED` do canal vem antes, e logo depois de um `db reset` a diferença chega a 10 s), a Ana regenera, e o evento de `UPDATE` chega em até 10 s, com `status` e sem `invite_code`. No fim, o teste devolve `JogoAberto01` ao jogo com a chave secreta, porque o Q13 e o L32 contam com o código do seed.
