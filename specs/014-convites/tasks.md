@@ -42,7 +42,14 @@
 
 ## Sessão 4 — Validação
 
-- [ ] T015 L30 a L32 nas APIs 29 e 36
-- [ ] T016 Cloudflare Pages e domínio (pelo responsável, `docs/setup.md`, 10.1)
-- [ ] T017 Ensaio, `supabase db push`, deploy da `preview-invite` e advisors
+- [x] T015 L30 a L32 nas APIs 29 e 36
+- [x] T016 Cloudflare Pages e domínio (pelo responsável, `docs/setup.md`, 10.1)
+- [x] T017 Ensaio, `supabase db push`, deploy da `preview-invite` e advisors
 - [ ] T018 M13
+
+**Sessão 4 em 03/12/2026**, no *branch* `fatia-8/validacao`:
+
+- **T016:** o projeto Pages `voleiin-convite` foi criado pelo agente, pelo MCP da Cloudflare, e o CNAME, pelo responsável, no Registro.br. O primeiro deploy recusou o `_redirects` com destino `/index.html` (laço, erro 100324): o WP05 passou a esperar o destino `/`, por decisão do responsável (PR #56). `convite.voleiin.com.br` ativo, com o certificado (`docs/setup.md`, 10.1).
+- **T015:** L30 a L32 verdes nas APIs 29 e 36, depois de duas correções no teste: a limpeza do L31 lia `join_requests` (a tabela é `group_join_requests`), e o `ProviderScope` do teste não desligava a repetição automática do Riverpod, como o `main.dart` faz, e o L32 nunca via o Convite inválido. Os outros testes de integração também montam o `ProviderScope` sem isso, e passam porque não esperam tela de erro.
+- **T017:** ensaio, as 2 migrações na produção, o deploy da `preview-invite` e os advisors (`docs/setup.md`, 9.17). O ensaio achou a base dos testes pgTAP sem a limpeza do log dos lembretes, corrigida nos quinze arquivos, o que resolve também a falha do `pg_cron` local da sessão 3.
+- **Falta o T018 (M13):** a impressão digital da chave de debug da outra máquina no `assetlinks.json`, se o build do M13 sair dela, e o M13 no celular, com o build da produção.
