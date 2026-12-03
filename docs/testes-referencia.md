@@ -1455,7 +1455,7 @@ Deno test, em `web/invite_test.js`, sobre as funções puras de `web/invite.js` 
 | WP02 | O *user agent* do Chrome no Android 14; do Safari no iPhone; do Chrome no Windows; do Safari no Mac | `isAndroid` | Verdadeiro; falso nos outros três |
 | WP03 | `/g/VoleiQuinta1` no Android; `/j/JogoAvulso01` no Android; `/j/JogoAvulso01` no iPhone; `/x` no Android | `invitePageModel` | Título de grupo, com o código e sem o aviso; título de jogo, sem o código; título de jogo, sem o código e com o aviso `webInviteAndroidOnly`; página genérica, sem título de convite e sem código |
 | WP04 | `web/.well-known/assetlinks.json` | Leitura do arquivo | JSON válido, uma declaração com `delegate_permission/common.handle_all_urls`, `namespace = android_app`, `package_name = br.com.voleiin` e ao menos uma impressão digital, cada uma no formato `AA:BB:...` com 32 pares hexadecimais em maiúsculas |
-| WP05 | `web/_redirects` | Leitura do arquivo | Reescreve `/g/*` e `/j/*` para `/index.html` com o código 200, e nenhuma regra alcança `/.well-known/` |
+| WP05 | `web/_redirects` | Leitura do arquivo | Reescreve `/g/*` e `/j/*` para `/` com o código 200, e nenhuma regra alcança `/.well-known/` nem aponta para `/index.html` (a Cloudflare recusa esse destino como laço, decisão de 03/12/2026) |
 
 ### 16.5 App
 
