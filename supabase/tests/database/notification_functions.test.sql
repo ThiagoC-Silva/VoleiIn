@@ -48,6 +48,7 @@ delete from public.game_waitlist;
 delete from public.game_participants;
 delete from public.game_admins;
 delete from public.game_limit_history;
+delete from public.scheduled_notifications_log;
 delete from public.games;
 delete from public.group_join_requests;
 delete from public.group_members;

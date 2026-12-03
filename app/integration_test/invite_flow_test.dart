@@ -87,6 +87,9 @@ void main() {
     await tester.pumpWidget(Container());
     await tester.pumpWidget(
       ProviderScope(
+        // Como no main.dart: sem a repetição automática do Riverpod, o erro
+        // INVITE_INVALID chega à tela em vez de refazer a prévia (L32).
+        retry: (_, _) => null,
         overrides: [incomingLinksProvider.overrideWithValue(links)],
         child: const VoleiInApp(),
       ),
@@ -142,7 +145,7 @@ void main() {
     } finally {
       // A Ana recusa o pedido, e o Diego volta a não ter contexto (RN107).
       final requests = await ana
-          .from('join_requests')
+          .from('group_join_requests')
           .select('id')
           .eq('group_id', quintaId)
           .eq('status', 'pending');
