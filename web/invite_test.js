@@ -95,11 +95,14 @@ Deno.test("WP05: _redirects", async () => {
     .filter((line) => line !== "" && !line.startsWith("#"))
     .map((line) => line.split(/\s+/));
   assertEquals(rules, [
-    ["/g/*", "/index.html", "200"],
-    ["/j/*", "/index.html", "200"],
+    ["/g/*", "/", "200"],
+    ["/j/*", "/", "200"],
   ]);
-  for (const [from] of rules) {
+  for (const [from, to] of rules) {
     assert(!from.startsWith("/.well-known"), from);
     assert(from !== "/*", from);
+    // A Cloudflare tira o .html e o /index do destino e recusa a regra como
+    // laço infinito (erro 100324, visto no primeiro deploy em 03/12/2026).
+    assert(!/(\.html|\/index)$/.test(to), to);
   }
 });

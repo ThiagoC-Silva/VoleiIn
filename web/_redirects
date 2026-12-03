@@ -1,4 +1,6 @@
-# Cloudflare Pages (docs/ui/telas.md, 11.6): os convites abrem o index.html por
-# reescrita (200, sem redirecionamento). /.well-known/ fica fora das regras.
-/g/* /index.html 200
-/j/* /index.html 200
+# Cloudflare Pages (docs/ui/telas.md, 11.6): os convites abrem a página da
+# raiz por reescrita (200, sem redirecionamento), e a URL continua /g/... ou
+# /j/... para o invite.js ler o código. O destino é /, não /index.html: a
+# Cloudflare recusa esse como laço (erro 100324). /.well-known/ fica fora.
+/g/* / 200
+/j/* / 200

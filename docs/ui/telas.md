@@ -1356,7 +1356,7 @@ Decisões de 02/12/2026. A fatia 8 faz o link do WhatsApp abrir o app no grupo o
 **Objetivo:** levar quem não tem o app à Google Play (ADR 0008, `stacks.md`, 8.1). É uma página estática, no Cloudflare Pages, sem chamada a servidor e sem dado do grupo ou do jogo: ela só lê o tipo e o código do endereço. Os arquivos ficam em `web/` (`setup.md`, seção 2).
 
 - **Aparência:** as cores, as fontes e os botões do app (`design-system.md`), só no modo escuro, numa coluna de até 420 px centralizada, que também funciona no computador.
-- **Arquivos:** `index.html`, que atende `/g/*` e `/j/*` por reescrita (`_redirects`, com código 200, sem redirecionamento); `invite.js`, com as funções puras `parseInvitePath` e `isAndroid`, testadas em Deno (`testes-referencia.md`, seção 16); e `/.well-known/assetlinks.json`, servido por HTTPS e sem redirecionamento, com o pacote `br.com.voleiin` e o SHA-256 de cada chave que assina o app (`setup.md`, 10.1).
+- **Arquivos:** `index.html`, que atende `/g/*` e `/j/*` por reescrita para `/` (`_redirects`, com código 200, sem redirecionamento; o destino `/index.html` a Cloudflare recusa como laço); `invite.js`, com as funções puras `parseInvitePath` e `isAndroid`, testadas em Deno (`testes-referencia.md`, seção 16); e `/.well-known/assetlinks.json`, servido por HTTPS e sem redirecionamento, com o pacote `br.com.voleiin` e o SHA-256 de cada chave que assina o app (`setup.md`, 10.1).
 
 **Conteúdo, de cima para baixo:**
 
