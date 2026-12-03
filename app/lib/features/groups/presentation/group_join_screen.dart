@@ -5,6 +5,7 @@ import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../core/errors/error_code.dart';
 import '../../../core/errors/error_text.dart';
+import '../../../core/links/invite_links.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/submit_controller.dart';
 import '../../../core/theme/app_theme.dart';
@@ -15,6 +16,7 @@ import '../../../shared/widgets/form_scroll_view.dart';
 import '../../../shared/widgets/inline_notice.dart';
 import '../../../shared/widgets/inner_app_bar.dart';
 import '../../../shared/widgets/snack.dart';
+import '../../../shared/widgets/state_views.dart';
 import '../domain/group_models.dart';
 import '../domain/invite_code.dart';
 import 'group_avatar_view.dart';
@@ -24,9 +26,13 @@ import 'group_controllers.dart';
 enum _PreviewState { canRequest, pending, member }
 
 /// Entrar com código (RF16, RN12; telas.md, 6.3; groupsJoin-*.png). Duas
-/// etapas na mesma rota. O código fica só nesta tela, em memória.
+/// etapas na mesma rota. O código fica só nesta tela, em memória. Pelo link
+/// (`/g/:code`, telas.md, 11.2), abre direto na etapa 2 com [initialCode].
 class GroupJoinScreen extends ConsumerStatefulWidget {
-  const GroupJoinScreen({super.key});
+  const GroupJoinScreen({this.initialCode, super.key});
+
+  /// O código do link, como veio.
+  final String? initialCode;
 
   @override
   ConsumerState<GroupJoinScreen> createState() => _GroupJoinScreenState();
@@ -44,6 +50,68 @@ class _GroupJoinScreenState extends ConsumerState<GroupJoinScreen> {
   InvitePreview? _preview;
   _PreviewState _state = _PreviewState.canRequest;
 
+  /// A etapa 2 veio do link: o voltar fecha a tela (telas.md, 11.2).
+  bool _linkPreview = false;
+
+  /// A prévia do link carregando, no lugar das etapas.
+  bool _loadingLink = false;
+
+  /// Erro ou sem conexão na prévia do link.
+  Object? _linkError;
+
+  @override
+  void initState() {
+    super.initState();
+    final code = widget.initialCode;
+    if (code != null) {
+      _code.text = code;
+      _loadingLink = isInviteCodeFormat(code);
+      WidgetsBinding.instance.addPostFrameCallback((_) => _previewFromLink());
+    }
+  }
+
+  /// A prévia logo ao abrir pelo link. Código fora do formato ou
+  /// `INVITE_INVALID`: a etapa 1, com o código no campo e o erro nele.
+  Future<void> _previewFromLink() async {
+    if (!mounted) return;
+    final code = widget.initialCode!;
+    final invalid = errorText(
+      AppLocalizations.of(context),
+      ErrorCode.inviteInvalid,
+    );
+    if (!isInviteCodeFormat(code)) {
+      setState(() => _serverError = invalid);
+      return;
+    }
+    setState(() {
+      _loadingLink = true;
+      _linkError = null;
+    });
+    final (preview, error) = await _controller.preview(code);
+    if (!mounted) return;
+    setState(() {
+      _loadingLink = false;
+      if (error.hasCode(ErrorCode.inviteInvalid)) {
+        _serverError = invalid;
+      } else if (error != null) {
+        _linkError = error;
+      } else {
+        _show(code, preview!);
+        _linkPreview = true;
+      }
+    });
+  }
+
+  void _show(String code, InvitePreview preview) {
+    _sentCode = code;
+    _preview = preview;
+    _state = preview.isMember
+        ? _PreviewState.member
+        : preview.hasPendingRequest
+        ? _PreviewState.pending
+        : _PreviewState.canRequest;
+  }
+
   @override
   void dispose() {
     _code.dispose();
@@ -56,6 +124,7 @@ class _GroupJoinScreenState extends ConsumerState<GroupJoinScreen> {
   void _backToStep1({bool clear = false, String? error}) {
     setState(() {
       _preview = null;
+      _linkPreview = false;
       _serverError = error;
       if (clear) _code.clear();
     });
@@ -76,15 +145,7 @@ class _GroupJoinScreenState extends ConsumerState<GroupJoinScreen> {
       }
       return;
     }
-    setState(() {
-      _sentCode = code;
-      _preview = preview;
-      _state = preview!.isMember
-          ? _PreviewState.member
-          : preview.hasPendingRequest
-          ? _PreviewState.pending
-          : _PreviewState.canRequest;
-    });
+    setState(() => _show(code, preview!));
   }
 
   Future<void> _request() async {
@@ -114,18 +175,24 @@ class _GroupJoinScreenState extends ConsumerState<GroupJoinScreen> {
     final preview = _preview;
     final busy = ref.watch(groupJoinControllerProvider).isLoading;
 
+    final linkError = _linkError;
+    // Na etapa 2, o voltar leva à etapa 1; aberta pelo link, fecha a tela.
+    final closes = preview == null || _linkPreview;
     return PopScope(
-      // Na etapa 2, o voltar leva à etapa 1.
-      canPop: preview == null,
+      canPop: closes,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _backToStep1();
       },
       child: Scaffold(
         appBar: InnerAppBar(
           title: l10n.groupsJoin,
-          onBack: preview == null ? null : _backToStep1,
+          onBack: closes ? null : _backToStep1,
         ),
-        body: preview == null
+        body: _loadingLink
+            ? const LoadingState()
+            : linkError != null
+            ? ErrorStateView(error: linkError, onRetry: _previewFromLink)
+            : preview == null
             ? _step1(l10n, busy)
             : _step2(l10n, preview, busy),
       ),

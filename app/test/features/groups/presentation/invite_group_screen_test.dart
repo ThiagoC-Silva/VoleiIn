@@ -18,9 +18,8 @@ void main() {
     h = TestHarness();
     h.signedIn(userId: diegoId);
     h.group(() => quinta(myRole: GroupRole.member));
-    when(
-      () => h.groups.previewInvite(any()),
-    ).thenAnswer((_) async => preview());
+    when(() => h.groups.previewInvite(any()))
+        .thenAnswer((_) async => preview());
     when(() => h.groups.requestJoin(any())).thenAnswer((_) async {});
   });
 

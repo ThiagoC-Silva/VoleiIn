@@ -166,9 +166,9 @@ void main() {
     );
     final links = await pumpApp(tester);
     await pumpUntil(tester, find.text(l10nPt.navGames));
-    ProviderScope.containerOf(
-      tester.element(find.byType(VoleiInApp)),
-    ).read(routerProvider).push('/games/$quintaAbertoId');
+    ProviderScope.containerOf(tester.element(find.byType(VoleiInApp)))
+        .read(routerProvider)
+        .push('/games/$quintaAbertoId');
 
     await tapReady(tester, find.byTooltip(l10nPt.gameInvite));
     await pumpUntil(tester, find.text('convite.voleiin.com.br/j/JogoAberto01'));

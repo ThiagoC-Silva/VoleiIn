@@ -18,12 +18,10 @@ void main() {
 
   setUp(() {
     h = TestHarness();
-    when(
-      () => h.games.previewGameInvite(praiaCode),
-    ).thenAnswer((_) async => praiaPreview());
-    when(
-      () => h.groups.previewInvite(any()),
-    ).thenAnswer((_) async => preview());
+    when(() => h.games.previewGameInvite(praiaCode))
+        .thenAnswer((_) async => praiaPreview());
+    when(() => h.groups.previewInvite(any()))
+        .thenAnswer((_) async => preview());
   });
 
   /// Volta uma tela, como o voltar do Android.

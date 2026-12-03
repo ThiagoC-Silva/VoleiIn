@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -30,6 +28,8 @@ import '../domain/charge_models.dart';
 import '../domain/game_models.dart';
 import 'game_badges.dart';
 import 'game_controllers.dart';
+import 'game_hero.dart';
+import 'game_invite_sheet.dart';
 import 'game_trio.dart';
 import 'receiver_change_sheet.dart';
 import 'share_list_text.dart';
@@ -374,9 +374,8 @@ Future<void> _leave(
   });
 }
 
-/// Topo colorido (design-system.md, 7.8): `game` com o jogo Aberto, `wait`
-/// com o Confirmado, `split` com o Concluído (telas.md, 8.1) e `surfaceHigh`
-/// com o Cancelado.
+/// O topo do detalhe ([GameHero]), com os botões de quem lê: o Maps, o
+/// convite, o compartilhamento da lista e o menu do admin.
 class _Hero extends ConsumerWidget {
   const _Hero({required this.game, required this.now});
 
@@ -386,176 +385,84 @@ class _Hero extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final colors = VoleiColors.of(context);
-    final cancelled = game.status == GameStatus.cancelled;
-    final background = switch (game.status) {
-      GameStatus.open => colors.game,
-      GameStatus.confirmed => colors.wait,
-      GameStatus.completed => colors.split,
-      GameStatus.cancelled => theme.colorScheme.surfaceContainerHigh,
-    };
-    final foreground = cancelled ? theme.colorScheme.onSurface : colors.onBlock;
-    final buttonBackground = cancelled
-        ? theme.colorScheme.surface
-        : colors.onBlock;
-    final buttonForeground = cancelled
-        ? theme.colorScheme.onSurface
-        : background;
-    final timeBadge = gameTimeBadge(
-      context,
-      status: game.status,
-      startsAt: game.startsAt,
-      endsAt: game.endsAt,
-      now: now,
-    );
     // O menu do admin, só com o que vale no momento (telas.md, 7.3).
     final canEdit =
         game.isAdmin && game.status.isActive && now.isBefore(game.startsAt);
     final mapsUrl = game.mapsUrl;
+    final active = game.myParticipant?.status == ParticipantStatus.active;
     // Compartilhar a lista: quem tem passagem `active`, com o jogo Aberto ou
     // Confirmado (RF100; telas.md, 10.7).
-    final canShare =
+    final canShare = game.status.isActive && active;
+    // Convidar: quem tem passagem `active` e os admins, com o jogo Aberto ou
+    // Confirmado e antes do início (RF43; telas.md, 11.4).
+    final canInvite =
         game.status.isActive &&
-        game.myParticipant?.status == ParticipantStatus.active;
+        now.isBefore(game.startsAt) &&
+        (active || game.isAdmin);
 
-    return Container(
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(32)),
-      ),
-      padding: EdgeInsets.fromLTRB(
-        24,
-        MediaQuery.paddingOf(context).top + 12,
-        24,
-        24,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              HeroCircleButton(
-                icon: Symbols.arrow_back,
-                tooltip: l10n.commonBack,
-                background: buttonBackground,
-                foreground: buttonForeground,
-                onPressed: () => _back(context),
-              ),
-              const Spacer(),
-              if (mapsUrl != null)
-                HeroCircleButton(
-                  icon: Symbols.map,
-                  tooltip: l10n.gameOpenMaps,
-                  background: buttonBackground,
-                  foreground: buttonForeground,
-                  onPressed: () async {
-                    final opened = await ref
-                        .read(linkOpenerProvider)
-                        .open(Uri.parse(mapsUrl));
-                    if (!opened && context.mounted) {
-                      showSnack(context, l10n.commonCannotOpenLink);
-                    }
-                  },
-                ),
-              if (canShare) ...[
-                if (mapsUrl != null) const SizedBox(width: 12),
-                HeroCircleButton(
-                  icon: Symbols.share,
-                  tooltip: l10n.gameShareList,
-                  background: buttonBackground,
-                  foreground: buttonForeground,
-                  onPressed: () => ref
-                      .read(sharerProvider)
-                      .shareText(buildShareListText(l10n, game)),
-                ),
-              ],
-              if (game.isAdmin) ...[
-                const SizedBox(width: 12),
-                _AdminMenu(
-                  game: game,
-                  canEdit: canEdit,
-                  canComplete: canComplete(game, now),
-                  background: buttonBackground,
-                  foreground: buttonForeground,
-                ),
-              ],
-            ],
-          ),
-          const SizedBox(height: 16),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              GroupPill(
-                label: game.groupName ?? l10n.gameStandalone,
-                standalone: game.groupName == null,
-                background: buttonBackground,
-                foreground: theme.colorScheme.onSurface,
-              ),
-              GameStatusPill(status: game.status, outlined: true),
-              ?timeBadge,
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      formatShortDate(game.startsAt),
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: foreground,
-                      ),
-                    ),
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        l10n.gameTimeRange(
-                          formatTime(game.startsAt),
-                          formatTime(game.endsAt),
-                        ),
-                        style: theme.textTheme.displayMedium?.copyWith(
-                          color: foreground,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Icon(Symbols.location_on, color: foreground, size: 22),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: Text(
-                            game.locationName,
-                            style: theme.textTheme.bodyLarge?.copyWith(
-                              color: foreground,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 12),
-              _SlotRing(
-                occupied: game.occupiedSlots,
-                limit: game.slotLimit,
-                color: foreground,
-              ),
-            ],
-          ),
-        ],
-      ),
+    return GameHero(
+      status: game.status,
+      groupName: game.groupName,
+      startsAt: game.startsAt,
+      endsAt: game.endsAt,
+      locationName: game.locationName,
+      occupiedSlots: game.occupiedSlots,
+      slotLimit: game.slotLimit,
+      now: now,
+      onBack: () => _back(context),
+      trailing: (background, foreground) {
+        final buttons = <Widget>[
+          if (mapsUrl != null)
+            HeroCircleButton(
+              icon: Symbols.map,
+              tooltip: l10n.gameOpenMaps,
+              background: background,
+              foreground: foreground,
+              onPressed: () async {
+                final opened = await ref
+                    .read(linkOpenerProvider)
+                    .open(Uri.parse(mapsUrl));
+                if (!opened && context.mounted) {
+                  showSnack(context, l10n.commonCannotOpenLink);
+                }
+              },
+            ),
+          if (canInvite)
+            HeroCircleButton(
+              icon: Symbols.person_add,
+              tooltip: l10n.gameInvite,
+              background: background,
+              foreground: foreground,
+              onPressed: () => showGameInviteSheet(context, game),
+            ),
+          if (canShare)
+            HeroCircleButton(
+              icon: Symbols.share,
+              tooltip: l10n.gameShareList,
+              background: background,
+              foreground: foreground,
+              onPressed: () => ref
+                  .read(sharerProvider)
+                  .shareText(buildShareListText(l10n, game)),
+            ),
+          if (game.isAdmin)
+            _AdminMenu(
+              game: game,
+              canEdit: canEdit,
+              canComplete: canComplete(game, now),
+              background: background,
+              foreground: foreground,
+            ),
+        ];
+        // Com os cinco botões (o admin na lista), o vão de 8 cabe em 360 dp
+        // (gameInvite.png).
+        return [
+          for (var i = 0; i < buttons.length; i++) ...[
+            if (i > 0) const SizedBox(width: 8),
+            buttons[i],
+          ],
+        ];
+      },
     );
   }
 }
@@ -678,111 +585,6 @@ class _AdminMenu extends ConsumerWidget {
   }
 }
 
-/// Anel segmentado das vagas (design-system.md, 7.11): um gomo por vaga, cheio
-/// nas ocupadas.
-class _SlotRing extends StatelessWidget {
-  const _SlotRing({
-    required this.occupied,
-    required this.limit,
-    required this.color,
-  });
-
-  final int occupied;
-  final int limit;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    return SizedBox(
-      width: 112,
-      height: 112,
-      child: CustomPaint(
-        painter: _RingPainter(
-          occupied: occupied,
-          limit: limit,
-          filled: color,
-          empty: color.withValues(alpha: .18),
-        ),
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(22),
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    l10n.gameSlotsCount('$occupied', '$limit'),
-                    style: theme.textTheme.displaySmall?.copyWith(
-                      fontSize: 30,
-                      color: color,
-                    ),
-                  ),
-                  Text(
-                    l10n.gameSlotsUnit,
-                    style: theme.textTheme.bodySmall?.copyWith(color: color),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _RingPainter extends CustomPainter {
-  _RingPainter({
-    required this.occupied,
-    required this.limit,
-    required this.filled,
-    required this.empty,
-  });
-
-  final int occupied;
-  final int limit;
-  final Color filled;
-  final Color empty;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    const stroke = 16.0;
-    final rect = Rect.fromLTWH(
-      stroke / 2,
-      stroke / 2,
-      size.width - stroke,
-      size.height - stroke,
-    );
-    final segments = limit < 1 ? 1 : limit;
-    final sweep = 2 * math.pi / segments;
-    // Com muitas vagas, o vão some para os gomos não virarem pontos.
-    final gap = segments > 40 ? 0.0 : 0.06;
-    for (var i = 0; i < segments; i++) {
-      final paint = Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = stroke
-        ..color = i < occupied ? filled : empty;
-      canvas.drawArc(
-        rect,
-        -math.pi / 2 + i * sweep + gap / 2,
-        sweep - gap,
-        false,
-        paint,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_RingPainter old) =>
-      old.occupied != occupied ||
-      old.limit != limit ||
-      old.filled != filled ||
-      old.empty != empty;
-}
-
 /// Trio de números (design-system.md, 7.10): vagas, estimativa por pessoa em
 /// `split` e prazo.
 class _Trio extends StatelessWidget {
@@ -794,7 +596,6 @@ class _Trio extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = VoleiColors.of(context);
-    final free = game.slotLimit - game.occupiedSlots;
     final share = game.shareCents;
     // Concluído: vagas, parte por vaga final e total; o prazo sai (8.1).
     if (game.status == GameStatus.completed && share != null) {
@@ -833,43 +634,11 @@ class _Trio extends StatelessWidget {
         ),
       );
     }
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            child: GameTrioCard(
-              label: l10n.gameTrioSlots,
-              value: l10n.gameSlotsCount(
-                '${game.occupiedSlots}',
-                '${game.slotLimit}',
-              ),
-              caption: free > 0
-                  ? l10n.gameTrioFreeSlots(free)
-                  : l10n.gameTrioFull,
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: GameTrioCard(
-              label: l10n.gameTrioPerPerson,
-              value: formatCents(
-                estimatedShareCents(game.totalCents, game.slotLimit),
-              ),
-              caption: l10n.gameTrioEstimate,
-              color: colors.split,
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: GameTrioCard(
-              label: l10n.gameTrioDeadline,
-              value: formatTime(game.cancellationDeadline),
-              caption: formatShortDate(game.cancellationDeadline),
-            ),
-          ),
-        ],
-      ),
+    return GameUpcomingTrio(
+      occupiedSlots: game.occupiedSlots,
+      slotLimit: game.slotLimit,
+      totalCents: game.totalCents,
+      cancellationDeadline: game.cancellationDeadline,
     );
   }
 }

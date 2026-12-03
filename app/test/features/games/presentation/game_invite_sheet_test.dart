@@ -158,18 +158,15 @@ void main() {
     ) async {
       h.signedIn(userId: anaId);
       h.game(() => game1(viewerId: anaId));
-      when(
-        () => h.games.regenerateGameInvite(game1Id),
-      ).thenAnswer((_) async => newCode);
+      when(() => h.games.regenerateGameInvite(game1Id))
+          .thenAnswer((_) async => newCode);
       await openSheet(tester);
 
       expect(
         buttonWithText<TextButton>(l10nPt.gameInviteRegenerate),
         findsOneWidget,
       );
-      await tester.tap(
-        buttonWithText<TextButton>(l10nPt.gameInviteRegenerate),
-      );
+      await tester.tap(buttonWithText<TextButton>(l10nPt.gameInviteRegenerate));
       await tester.pumpAndSettle();
       expect(find.text(l10nPt.gameInviteRegenerateTitle), findsOneWidget);
       expect(find.text(l10nPt.gameInviteRegenerateBody), findsOneWidget);
@@ -245,9 +242,7 @@ void main() {
       await openSheet(tester);
       clearInteractions(h.games);
 
-      await tester.tap(
-        buttonWithText<TextButton>(l10nPt.gameInviteRegenerate),
-      );
+      await tester.tap(buttonWithText<TextButton>(l10nPt.gameInviteRegenerate));
       await tester.pumpAndSettle();
       await tester.tap(
         buttonWithText<FilledButton>(l10nPt.gameInviteRegenerate),

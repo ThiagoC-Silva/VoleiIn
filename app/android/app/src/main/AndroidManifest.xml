@@ -25,6 +25,22 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- Os links de convite (docs/ui/telas.md, 11.1), verificados pelo
+                 /.well-known/assetlinks.json da página de convite (web/). -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https"/>
+                <data android:host="convite.voleiin.com.br"/>
+                <data android:pathPrefix="/g/"/>
+                <data android:pathPrefix="/j/"/>
+            </intent-filter>
+            <!-- O app_links entrega o link: sem o deep linking do Flutter, ele
+                 não chega duas vezes ao go_router. -->
+            <meta-data
+                android:name="flutter_deeplinking_enabled"
+                android:value="false"/>
         </activity>
         <!-- O push que chega com o app fechado usa o canal voleiin, criado na
              abertura com o nome do copy.md, 11.4 (docs/ui/telas.md, 10.6). -->

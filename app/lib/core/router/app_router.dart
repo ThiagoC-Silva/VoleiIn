@@ -27,6 +27,7 @@ import '../../features/games/presentation/game_edit_screen.dart';
 import '../../features/games/presentation/game_new_screen.dart';
 import '../../features/games/presentation/game_screen.dart';
 import '../../features/games/presentation/games_screen.dart';
+import '../../features/games/presentation/invite_game_screen.dart';
 import '../../features/games/presentation/group_games_section.dart';
 import '../../features/groups/presentation/group_edit_screen.dart';
 import '../../features/groups/presentation/group_join_screen.dart';
@@ -140,6 +141,20 @@ final routerProvider = Provider<GoRouter>((ref) {
         name: Routes.gamesNew,
         builder: (context, state) =>
             GameNewScreen(groupId: state.uri.queryParameters['groupId']),
+      ),
+      // Os convites por link cobrem a barra e se empilham sobre a tela
+      // atual ou sobre a aba Jogos (telas.md, 11.1).
+      GoRoute(
+        path: Routes.inviteGroupPath,
+        name: Routes.inviteGroup,
+        builder: (context, state) =>
+            GroupJoinScreen(initialCode: state.pathParameters['code']),
+      ),
+      GoRoute(
+        path: Routes.inviteGamePath,
+        name: Routes.inviteGame,
+        builder: (context, state) =>
+            InviteGameScreen(code: state.pathParameters['code']!),
       ),
       // O sino abre de qualquer aba e cobre a barra (telas.md, 10.2).
       GoRoute(

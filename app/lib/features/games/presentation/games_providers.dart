@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/games_repository.dart';
 import '../domain/charge_models.dart';
+import '../domain/game_invite.dart';
 import '../domain/game_models.dart';
 
 // Leituras das telas de jogo (docs/ui/telas.md, seção 7). Meus jogos e os
@@ -94,4 +95,18 @@ final gameSummariesProvider = FutureProvider.autoDispose
     .family<List<GameSummary>, String>(
       (ref, ids) =>
           ref.watch(gamesRepositoryProvider).fetchGameSummaries(ids.split(',')),
+    );
+
+/// O código do jogo para a sheet do convite, pedido a cada abertura e
+/// guardado só nela (docs/ui/telas.md, 11.4).
+final gameInviteCodeProvider = FutureProvider.autoDispose
+    .family<String, String>(
+      (ref, gameId) =>
+          ref.watch(gamesRepositoryProvider).fetchGameInvite(gameId),
+    );
+
+/// A prévia do convite de jogo pelo código do link (telas.md, 11.3).
+final gameInvitePreviewProvider = FutureProvider.autoDispose
+    .family<GameInvitePreview, String>(
+      (ref, code) => ref.watch(gamesRepositoryProvider).previewGameInvite(code),
     );

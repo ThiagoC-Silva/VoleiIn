@@ -18,12 +18,10 @@ void main() {
   setUp(() {
     h = TestHarness();
     h.signedIn(userId: diegoId);
-    when(
-      () => h.games.previewGameInvite(praiaCode),
-    ).thenAnswer((_) async => praiaPreview());
-    when(
-      () => h.games.joinGame(any(), inviteCode: any(named: 'inviteCode')),
-    ).thenAnswer((_) async {});
+    when(() => h.games.previewGameInvite(praiaCode))
+        .thenAnswer((_) async => praiaPreview());
+    when(() => h.games.joinGame(any(), inviteCode: any(named: 'inviteCode')))
+        .thenAnswer((_) async {});
     when(
       () => h.games.joinWaitlist(any(), inviteCode: any(named: 'inviteCode')),
     ).thenAnswer((_) async {});
@@ -85,17 +83,15 @@ void main() {
       expect(find.text(l10nPt.gameFullHint), findsOneWidget);
       await tapPrimary(tester, l10nPt.gameJoinWaitlist);
 
-      verify(
-        () => h.games.joinWaitlist(praiaId, inviteCode: praiaCode),
-      ).called(1);
+      verify(() => h.games.joinWaitlist(praiaId, inviteCode: praiaCode))
+          .called(1);
       expect(h.location, '/games/$praiaId');
       expect(find.text(l10nPt.gameJoinedWaitlist), findsOneWidget);
     });
 
     testWidgets('is_participant: a frase e Abrir o jogo', (tester) async {
-      when(
-        () => h.games.previewGameInvite(praiaCode),
-      ).thenAnswer((_) async => praiaPreview(isParticipant: true));
+      when(() => h.games.previewGameInvite(praiaCode))
+          .thenAnswer((_) async => praiaPreview(isParticipant: true));
       await open(tester);
 
       expect(find.text(l10nPt.inviteGameAlreadyIn), findsOneWidget);
@@ -108,9 +104,8 @@ void main() {
     });
 
     testWidgets('on_waitlist: a frase da espera', (tester) async {
-      when(
-        () => h.games.previewGameInvite(praiaCode),
-      ).thenAnswer((_) async => praiaPreview(onWaitlist: true));
+      when(() => h.games.previewGameInvite(praiaCode))
+          .thenAnswer((_) async => praiaPreview(onWaitlist: true));
       await open(tester);
 
       expect(find.text(l10nPt.inviteGameAlreadyWaiting), findsOneWidget);
@@ -129,9 +124,8 @@ void main() {
     });
 
     testWidgets('Cancelado: a frase, sem lista e sem botão', (tester) async {
-      when(
-        () => h.games.previewGameInvite(praiaCode),
-      ).thenAnswer((_) async => praiaPreview(status: GameStatus.cancelled));
+      when(() => h.games.previewGameInvite(praiaCode))
+          .thenAnswer((_) async => praiaPreview(status: GameStatus.cancelled));
       await open(tester);
 
       expect(find.text(l10nPt.inviteGameCancelled), findsOneWidget);
@@ -140,9 +134,8 @@ void main() {
     });
 
     testWidgets('Concluído: a frase, sem botão', (tester) async {
-      when(
-        () => h.games.previewGameInvite(praiaCode),
-      ).thenAnswer((_) async => praiaPreview(status: GameStatus.completed));
+      when(() => h.games.previewGameInvite(praiaCode))
+          .thenAnswer((_) async => praiaPreview(status: GameStatus.completed));
       await open(tester);
 
       expect(find.text(l10nPt.inviteGameCompleted), findsOneWidget);
@@ -159,9 +152,7 @@ void main() {
 
       expect(find.text(l10nPt.inviteInvalidTitle), findsOneWidget);
       expect(find.text(l10nPt.inviteGameInvalidBody), findsOneWidget);
-      await tester.tap(
-        buttonWithText<OutlinedButton>(l10nPt.inviteGoToGames),
-      );
+      await tester.tap(buttonWithText<OutlinedButton>(l10nPt.inviteGoToGames));
       await tester.pumpAndSettle();
       expect(h.location, '/games');
     });
@@ -178,15 +169,13 @@ void main() {
     testWidgets('GAME_FULL ao entrar: SnackBar e a prévia relida, com o pé '
         'da espera', (tester) async {
       var preview = praiaPreview();
-      when(
-        () => h.games.previewGameInvite(praiaCode),
-      ).thenAnswer((_) async => preview);
-      when(
-        () => h.games.joinGame(praiaId, inviteCode: praiaCode),
-      ).thenAnswer((_) async {
-        preview = praiaPreview(status: GameStatus.confirmed, slotLimit: 2);
-        throw const AppException(ErrorCode.gameFull);
-      });
+      when(() => h.games.previewGameInvite(praiaCode))
+          .thenAnswer((_) async => preview);
+      when(() => h.games.joinGame(praiaId, inviteCode: praiaCode))
+          .thenAnswer((_) async {
+            preview = praiaPreview(status: GameStatus.confirmed, slotLimit: 2);
+            throw const AppException(ErrorCode.gameFull);
+          });
       await open(tester);
 
       await tapPrimary(tester, l10nPt.gameJoin);

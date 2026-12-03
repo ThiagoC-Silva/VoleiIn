@@ -61,10 +61,7 @@ void main() {
   });
 
   test('depois do início, Aberto ou Confirmado, fora das listas', () {
-    expect(
-      inviteGameFooterState(preview(), after),
-      InviteGameFooter.started,
-    );
+    expect(inviteGameFooterState(preview(), after), InviteGameFooter.started);
     expect(
       inviteGameFooterState(preview(status: GameStatus.confirmed), after),
       InviteGameFooter.started,

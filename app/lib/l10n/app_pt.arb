@@ -277,10 +277,13 @@
   "groupInviteTitle": "Convite do grupo",
   "groupInviteIntro": "Quem tiver o código pode pedir para entrar. Um admin aprova cada solicitação.",
   "groupInviteShare": "Compartilhar",
-  "groupInviteShareText": "Entre no grupo {name} no VoleiIn. No app, toque em Grupos, depois em Entrar com código, e use o código: {code}",
+  "groupInviteShareText": "Entre no grupo {name} no VoleiIn: {link}\nSe o link não abrir, no app toque em Grupos, depois em Entrar com código, e use o código: {code}",
   "@groupInviteShareText": {
     "placeholders": {
       "name": {
+        "type": "String"
+      },
+      "link": {
         "type": "String"
       },
       "code": {
@@ -640,7 +643,7 @@
   "gameJoin": "Entrar na lista",
   "gameJoinWaitlist": "Entrar na lista de espera",
   "gameFullHint": "A lista está cheia. Na espera, você é avisado quando abrir uma vaga.",
-  "gameNeedsInvite": "Para entrar neste jogo, você precisa do convite dele.",
+  "gameNeedsInvite": "Para entrar neste jogo, peça o link do convite a quem está na lista.",
   "gameWaitlistNotice": "Você é o {position}º na espera. Quando abrir uma vaga, ela fica com quem entrar primeiro.",
   "@gameWaitlistNotice": {
     "placeholders": {
@@ -1403,5 +1406,38 @@
   "notificationPrefsAllow": "Permitir notificações",
   "notificationPrefsSystemBlocked": "Para receber os avisos, ative as notificações do VoleiIn nas configurações do Android.",
   "notificationChannelName": "Avisos",
-  "notificationChannelDescription": "Jogos, valores e pagamentos"
+  "notificationChannelDescription": "Jogos, valores e pagamentos",
+  "inviteLoginNotice": "Entre ou crie uma conta para abrir o convite.",
+  "inviteGameTitle": "Convite para jogo",
+  "inviteGameAlreadyIn": "Você já está na lista deste jogo.",
+  "inviteGameAlreadyWaiting": "Você já está na lista de espera deste jogo.",
+  "inviteGameOpen": "Abrir o jogo",
+  "inviteGameStarted": "O jogo já começou, e as listas fecharam.",
+  "inviteGameCancelled": "Este jogo foi cancelado.",
+  "inviteGameCompleted": "Este jogo já foi concluído.",
+  "inviteInvalidTitle": "Convite inválido",
+  "inviteGameInvalidBody": "Este link não vale mais. Peça um novo a quem está na lista do jogo.",
+  "inviteGoToGames": "Ir para os jogos",
+  "gameInvite": "Convidar",
+  "gameInviteTitle": "Convite do jogo",
+  "gameInviteIntro": "Quem tiver o link pode entrar na lista enquanto houver vaga, mesmo sem ser do grupo.",
+  "gameInviteIntroStandalone": "Quem tiver o link pode entrar na lista enquanto houver vaga.",
+  "gameInviteShare": "Compartilhar",
+  "gameInviteShareText": "Vôlei em {location}, {date}, das {start} às {end}. Entre na lista pelo VoleiIn: {link}",
+  "@gameInviteShareText": {
+    "placeholders": {
+      "location": {"type": "String"},
+      "date": {"type": "String"},
+      "start": {"type": "String"},
+      "end": {"type": "String"},
+      "link": {"type": "String"}
+    }
+  },
+  "gameInviteCopyLink": "Copiar link",
+  "gameInviteLinkCopied": "Link copiado.",
+  "gameInviteRegenerate": "Gerar novo link",
+  "gameInviteRegenerateTitle": "Gerar um novo link?",
+  "gameInviteRegenerateBody": "O link atual deixa de funcionar. Quem já entrou continua na lista e na espera.",
+  "gameInviteRegenerated": "Novo link gerado.",
+  "gameInviteNoAccess": "Só quem está na lista pode compartilhar o convite."
 }

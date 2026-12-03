@@ -7,6 +7,7 @@ import '../../../core/supabase.dart';
 import '../../auth/domain/pix_key.dart';
 import '../../payments/domain/receipt_models.dart';
 import '../domain/charge_models.dart';
+import '../domain/game_invite.dart';
 import '../domain/game_models.dart';
 
 /// Jogo, lista e espera da etapa A da fatia 4 (RF26 a RF32, RF36 a RF38,
@@ -262,13 +263,71 @@ class GamesRepository {
         );
       });
 
-  /// Sem o código de convite: ele passa a valer na fatia 8 (research R3).
-  Future<void> joinGame(String gameId) => guard(() async {
-    await _db.rpc('join_game', params: {'p_game_id': gameId});
+  /// Com [inviteCode], a entrada pelo convite (fatia 8; RN50). Para o membro
+  /// do grupo, o servidor ignora o código (docs/contratos-api.md, seção 4).
+  Future<void> joinGame(String gameId, {String? inviteCode}) => guard(() async {
+    await _db.rpc(
+      'join_game',
+      params: {'p_game_id': gameId, 'p_invite_code': ?inviteCode},
+    );
   });
 
-  Future<void> joinWaitlist(String gameId) => guard(() async {
-    await _db.rpc('join_waitlist', params: {'p_game_id': gameId});
+  Future<void> joinWaitlist(String gameId, {String? inviteCode}) =>
+      guard(() async {
+        await _db.rpc(
+          'join_waitlist',
+          params: {'p_game_id': gameId, 'p_invite_code': ?inviteCode},
+        );
+      });
+
+  /// O código do jogo, só para quem está na lista e os admins (RN55;
+  /// docs/ui/telas.md, 11.4).
+  Future<String> fetchGameInvite(String gameId) => guard(() async {
+    final result = await _db.rpc(
+      'get_game_invite',
+      params: {'p_game_id': gameId},
+    );
+    return (result as Map)['invite_code'] as String;
+  });
+
+  /// Troca o código. Devolve o novo.
+  Future<String> regenerateGameInvite(String gameId) => guard(() async {
+    final result = await _db.rpc(
+      'regenerate_game_invite',
+      params: {'p_game_id': gameId},
+    );
+    return (result as Map)['invite_code'] as String;
+  });
+
+  /// A prévia do convite de jogo (`preview-invite`, `kind: game`).
+  Future<GameInvitePreview> previewGameInvite(String code) => guard(() async {
+    final response = await _db.functions.invoke(
+      'preview-invite',
+      body: {'code': code, 'kind': 'game'},
+    );
+    final data = Map<String, dynamic>.from(response.data as Map);
+    return GameInvitePreview(
+      gameId: data['game_id'] as String,
+      groupName: data['group_name'] as String?,
+      locationName: data['location_name'] as String,
+      mapsUrl: data['maps_url'] as String?,
+      cancellationDeadline: _instant(data['cancellation_deadline']),
+      startsAt: _instant(data['starts_at']),
+      endsAt: _instant(data['ends_at']),
+      totalCents: data['total_cents'] as int,
+      slotLimit: data['slot_limit'] as int,
+      occupiedSlots: data['occupied_slots'] as int,
+      status: GameStatus.parse(data['status'] as String),
+      isParticipant: data['is_participant'] as bool,
+      onWaitlist: data['on_waitlist'] as bool,
+      participants: [
+        for (final person in data['participants'] as List)
+          InvitePreviewPerson(
+            displayName: (person as Map)['display_name'] as String,
+            photoUrl: person['photo_url'] as String?,
+          ),
+      ],
+    );
   });
 
   /// Os cards dos jogos de `detail.game_ids` (sheet de bloqueio, telas.md,

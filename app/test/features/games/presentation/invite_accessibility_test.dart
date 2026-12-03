@@ -23,27 +23,28 @@ void main() {
   GameInvitePreview longPreview({
     GameStatus status = GameStatus.open,
     bool isParticipant = false,
-  }) => praiaPreview(
-    status: status,
-    isParticipant: isParticipant,
-    participants: const [
-      InvitePreviewPerson(displayName: 'Ana Souza de Oliveira Albuquerque'),
-      InvitePreviewPerson(displayName: 'Bruno Henrique Carvalho dos Santos'),
-    ],
-  ).copyWith(
-    locationName: 'Quadra Poliesportiva do Sesc Parnaíba, ao lado da praça',
-  );
+  }) =>
+      praiaPreview(
+        status: status,
+        isParticipant: isParticipant,
+        participants: const [
+          InvitePreviewPerson(displayName: 'Ana Souza de Oliveira Albuquerque'),
+          InvitePreviewPerson(
+            displayName: 'Bruno Henrique Carvalho dos Santos',
+          ),
+        ],
+      ).copyWith(
+        locationName: 'Quadra Poliesportiva do Sesc Parnaíba, ao lado da praça',
+      );
 
   setUp(() {
     h = TestHarness();
     h.signedIn(userId: brunoId);
     when(() => h.games.fetchGameInvite(any())).thenAnswer((_) async => code);
-    when(
-      () => h.games.previewGameInvite(praiaCode),
-    ).thenAnswer((_) async => longPreview());
-    when(
-      () => h.groups.previewInvite(any()),
-    ).thenAnswer((_) async => preview());
+    when(() => h.games.previewGameInvite(praiaCode))
+        .thenAnswer((_) async => longPreview());
+    when(() => h.groups.previewInvite(any()))
+        .thenAnswer((_) async => preview());
     h.game(() => game1(viewerId: brunoId));
   });
 
@@ -60,9 +61,8 @@ void main() {
       ('cancelado', () => longPreview(status: GameStatus.cancelled)),
     ]) {
       testWidgets('convite de jogo, $label', (tester) async {
-        when(
-          () => h.games.previewGameInvite(praiaCode),
-        ).thenAnswer((_) async => build());
+        when(() => h.games.previewGameInvite(praiaCode))
+            .thenAnswer((_) async => build());
         await pumpSmall(tester, '/j/$praiaCode');
 
         expect(tester.takeException(), isNull);
@@ -144,9 +144,8 @@ void main() {
 
     testWidgets('o pé da prévia, com a frase e o botão', (tester) async {
       final semantics = tester.ensureSemantics();
-      when(() => h.games.previewGameInvite(praiaCode)).thenAnswer(
-        (_) async => longPreview(status: GameStatus.confirmed),
-      );
+      when(() => h.games.previewGameInvite(praiaCode))
+          .thenAnswer((_) async => longPreview(status: GameStatus.confirmed));
       await h.pumpApp(tester, location: '/games');
       await h.push(tester, '/j/$praiaCode');
 
