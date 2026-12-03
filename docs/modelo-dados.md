@@ -261,7 +261,7 @@ Constraint: `(status = 'pending') = (decided_at is null)`.
 | `slot_limit` | integer | not null, `>= 1` (RN06); congelado a partir do início (RN34) |
 | `status` | game_status | not null, padrão `open` |
 | `receiver_id` | uuid | not null, FK `profiles(id)` (RN28) |
-| `invite_code` | text | not null, único (RN55) |
+| `invite_code` | text | not null, único; 12 caracteres base62 aleatórios (RN55). Fora da leitura de `authenticated` desde a fatia 8: sai por `get_game_invite` (`rls-matriz.md`, fatia 8) |
 | `share_cents` | integer | null; parte por vaga, gravada na conclusão (RN71) |
 | `completed_at` | timestamptz | null |
 | `completion_mode` | game_completion_mode | null |

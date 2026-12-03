@@ -101,6 +101,7 @@ flowchart TD
 - **E-mail não confirmado não tem sessão.** Com o código (ADR 0017), o Supabase Auth só cria a sessão depois do `verifyOTP`. Por isso a `/confirm-email` não é um redirecionamento: o app chega a ela pelo cadastro ou pelo erro `email_not_confirmed` do login (seção 5.1), com o e-mail guardado em memória. Sem esse e-mail, a rota volta ao login.
 - **Termos** (fatia 2): com sessão, se falta o aceite da versão vigente de algum documento (`current_terms_versions()`, `contratos-api.md`, seção 9) → `/terms`, salvo em `/terms/:document`. A conferência roda ao abrir o app com sessão e logo depois de cada login, e o resultado fica em memória até a sessão acabar ou o aceite ser gravado. Enquanto ela carrega, aparece o estado carregando. Se falhar, aparecem os estados de erro ou sem conexão, com "Tentar de novo".
 - **Sessão invalidada** (o *refresh* do token falha, ou a conta foi bloqueada): o `authStateProvider` recebe a saída e o roteador volta ao login. Falta de conexão não invalida a sessão (RNF07).
+- **Link de convite** (fatia 8): com o app fechado ou aberto, com ou sem sessão, a seção 11.1. Sem sessão, o convite espera em memória pelo login e pelos termos.
 - **Tela de abertura nativa** do Android com a cor `background` (`#0F1833`), sem logo, enquanto o `main` inicia o Supabase. Assim não aparece tela branca, e a abertura cabe nos 3 s da RNF04.
 
 ### 3.2 Pilha e voltar
@@ -404,7 +405,7 @@ Decisões de 15/11/2026. A fatia 3 troca a aba Grupos vazia pela tela real e ent
 
 ### 6.3 Entrar com código (`/groups/join`)
 
-**Objetivo:** pedir para entrar num grupo com o código de convite (RF16, RN12). Barra superior interna com voltar. Duas etapas, sem trocar de rota. Na fatia 8, o link `/g/:code` abre direto a etapa 2.
+**Objetivo:** pedir para entrar num grupo com o código de convite (RF16, RN12). Barra superior interna com voltar. Duas etapas, sem trocar de rota. Na fatia 8, o link `/g/:code` abre direto a etapa 2 (seção 11.2).
 
 **Etapa 1:** a frase de apoio, o campo **Código do convite** e o botão principal **Continuar**. O campo é de texto, sem correção automática e sem maiúscula automática, porque o código diferencia maiúsculas de minúsculas (12 caracteres base62, `modelo-dados.md`, 4.2; formato mantido em 15/11/2026). Ao continuar, o app tira todos os espaços, inclusive os do meio, e confere se sobram 12 letras ou números. Quem recebe a frase de convite (6.5) copia só o código: o app não procura o código dentro de uma frase. Depois chama a Edge Function `preview-invite` com `kind: group`.
 
@@ -476,6 +477,7 @@ Em todos os estados, o botão de texto **Usar outro código** volta à etapa 1 c
 | `NOT_GROUP_ADMIN` (a pessoa foi rebaixada nesse meio tempo) | `SnackBar`. O detalhe relê o grupo, e a sheet passa a mostrar a versão de membro |
 
 - A sheet usa o código já lido pelo detalhe e o relê depois de cada ação. Fechar a sheet volta ao detalhe.
+- **Completado na fatia 8** com o link no texto do convite (seção 11.5).
 
 ### 6.6 Integrantes (`/groups/:groupId/members`)
 
@@ -661,7 +663,7 @@ Todos os campos começam vazios, sem sugestão de horário (decisão de 16/11/20
 |---------|----------|------------|
 | Antes do início | Fora das listas, jogo Aberto, membro do grupo | Botão principal **Entrar na lista** |
 | Antes do início | Fora das listas, jogo Confirmado, membro do grupo | Botão principal **Entrar na lista de espera**, com a frase `gameFullHint` acima |
-| Antes do início | Fora das listas, sem ser membro do grupo, ou em jogo avulso | A frase `gameNeedsInvite`, sem botão. Entrar pelo convite chega na fatia 8 |
+| Antes do início | Fora das listas, sem ser membro do grupo, ou em jogo avulso | A frase `gameNeedsInvite`, sem botão. Desde a fatia 8, a pessoa entra pelo link do convite (11.3) |
 | Antes do início | Na espera, jogo Aberto | Botão principal **Entrar na lista** e botão de texto **Sair da lista de espera** |
 | Antes do início | Na espera, jogo Confirmado | Aviso em linha com `hourglass_top` em `wait` e a frase `gameWaitlistNotice` ("Você é o 2º na espera...") e o botão de contorno **Sair da lista de espera** |
 | Antes do início ou em andamento | Na lista, sem ser o recebedor | Botão destrutivo de contorno **Sair da lista** |
@@ -1246,3 +1248,132 @@ Uma função pura do app, `notificationRoute(type, data)`, devolve a rota de cad
 ### 10.8 Testes da fatia 7
 
 Os cenários estão em `testes-referencia.md`, seção 15, além dos cenários da fatia 5 que passam a esperar um aviso por pessoa (Z01, Z05 e Z15).
+
+## 11. Fatia 8
+
+Decisões de 02/12/2026. A fatia 8 faz o link do WhatsApp abrir o app no grupo ou no jogo certo (ADR 0008, `stacks.md`, seção 8): a abertura por link, com a retomada depois do login, a prévia e a entrada no jogo pelo convite (RF48), a sheet do convite do jogo (RF43) e a página de convite para quem não tem o app. Os textos estão no `docs/copy.md`, seção 12; quem lê o quê, na `rls-matriz.md` (fatia 8); e as funções, no `contratos-api.md` (`get_game_invite`, `regenerate_game_invite`, `join_game`, `join_waitlist` e `preview-invite`).
+
+**Nomes das rotas** (seção 1): `inviteGroup` (`/g/:code`) e `inviteGame` (`/j/:code`). São também os nomes dos PNGs, com os sufixos do briefing (`docs/ui/referencias/fatia-8/telas-fatia-8.md`). A sheet do convite do jogo é `gameInvite`, e a página de convite, `web-convite-*`.
+
+**Regras comuns:**
+
+- **Endereços:** `https://convite.voleiin.com.br/g/<codigo>` e `https://convite.voleiin.com.br/j/<codigo>`, iguais em todos os ambientes (`stacks.md`, 8.1). O app monta o link com a base fixa no código (`inviteBaseUrl`), que não é texto de interface nem segredo.
+- **O código do jogo só chega a quem está na lista e aos admins** (decisão de 02/12/2026, RN55): o app não lê mais `games.invite_code`, e a sheet pede o código a `get_game_invite` ao abrir (`rls-matriz.md`, fatia 8). Quem está na espera, o membro do grupo fora da lista e quem saiu ou foi removido não recebem o código.
+- **Quem tem o link entra pelo código:** a prévia e as entradas pelo link mandam o código a `join_game` e `join_waitlist`. Para o membro do grupo, o servidor ignora o código (RN50), então um link antigo não o impede de entrar.
+- **Relógio do aparelho só para mostrar**, como na seção 7: ele decide o estado da prévia e se o botão do convite aparece, mas a recusa do servidor (`GAME_STARTED`, `GAME_NOT_OPEN`) é que vale.
+
+### 11.1 Abertura por link e retomada (completa a seção 3.1)
+
+- **Android:** *intent filter* com `android:autoVerify="true"`, `https`, o host `convite.voleiin.com.br` e os prefixos `/g/` e `/j/`, verificado pelo `/.well-known/assetlinks.json` da página de convite (11.6). O `app_links` entrega ao app o link da abertura (app fechado) e os que chegam com o app aberto. O *deep linking* próprio do Flutter fica desligado (`flutter_deeplinking_enabled` falso no manifesto), para o link não chegar duas vezes ao `go_router`.
+- **Leitura do link:** `parseInviteUri` aceita só `https`, o host acima e o caminho `/g/<segmento>` ou `/j/<segmento>`, com ou sem a barra no fim. O segmento vai para a rota como está: a tela confere o formato (12 letras ou números, como em 6.3). Qualquer outro link é ignorado, e o app abre normalmente.
+
+| Situação | O que acontece |
+|----------|----------------|
+| Link com sessão e os termos aceitos, app fechado | Abre `/games` e empilha a rota do convite por cima: voltar leva à aba Jogos |
+| Link com sessão, app aberto | Empilha a rota do convite sobre a tela atual. Voltar devolve à tela em que a pessoa estava |
+| Link sem sessão | O convite (tipo e código) fica num provider **em memória** (`arquitetura-app.md`, seção 9; decisão mantida em 02/12/2026), e o app vai ao login, que mostra no topo o aviso em linha `inviteLoginNotice` com o ícone `link` em `info` |
+| Login, cadastro, confirmação do e-mail e aceite dos termos com convite guardado | O convite continua guardado. Ao chegar às abas com sessão e termos aceitos, o app abre `/games` e empilha a rota do convite, e o provider é limpo |
+| Link com sessão, mas os termos da versão vigente faltando | O convite fica guardado, e a pessoa passa primeiro por `/terms` (seção 3.1) |
+| Chega outro link antes da retomada | O novo substitui o anterior |
+| **Sair** | Limpa o convite guardado, junto com o resto do estado de acesso |
+| O Android fecha o app no meio do cadastro | O convite se perde com a memória. A pessoa toca o link de novo depois do login (decisão de 02/12/2026) |
+
+### 11.2 Convite de grupo por link (`/g/:code`)
+
+**Objetivo:** pedir para entrar no grupo pelo link (RF16), com a mesma tela da seção 6.3, que abre direto na etapa 2.
+
+- A tela recebe o código pela rota e chama a `preview-invite` com `kind: group` logo ao abrir, com o estado carregando no lugar da prévia. Os três estados da etapa 2 e as ações são os da seção 6.3.
+- **Código fora do formato, ou `INVITE_INVALID`:** a tela abre na etapa 1, com o código do link no campo e o erro `errorInviteInvalid` nele, para a pessoa conferir ou colar outro.
+- **Voltar na etapa 2, aberta pelo link:** fecha a tela, como a seção 11.1 descreve, em vez de voltar à etapa 1. **Usar outro código** continua levando à etapa 1, com o campo limpo.
+- Erro ou sem conexão na prévia: os estados de erro e de sem conexão, com "Tentar de novo".
+
+### 11.3 Convite de jogo por link (`/j/:code`)
+
+**Objetivo:** ver o jogo antes de entrar e entrar na lista ou na espera pelo convite (RF48, RN50), mesmo sem ser do grupo. Fora das abas, barra superior interna com voltar e o título `inviteGameTitle`.
+
+**Conteúdo, de cima para baixo**, com a resposta da `preview-invite` (`kind: game`):
+
+1. **Topo colorido** (`design-system.md`, 7.8), com as cores do detalhe do jogo (seção 7.3): a pílula do grupo (`group_name`) ou "Avulso", a data, o horário de início e fim em `number.xl`, o local, a pílula do status e o selo de tempo. Com `maps_url`, o botão `map`, como no detalhe.
+2. **Trio de números** (7.10): **Vagas** (`occupied_slots`/`slot_limit`), **Por pessoa** (a estimativa da seção 7, com `total_cents` e `slot_limit`) e **Prazo**.
+3. **Quem está na lista**, com o título "Lista · 3 de 8": as linhas de `participants`, numeradas na ordem recebida, com o avatar de 44 e o nome. Sem toque: a prévia não abre perfil. Num jogo cancelado ou concluído, a resposta vem sem a lista, e o bloco não aparece.
+4. **Pé fixo**, pela tabela abaixo.
+
+| Situação, pela resposta e pelo relógio do aparelho | Pé da tela |
+|----------------------------------------------------|------------|
+| Antes do início, Aberto, fora das listas | Botão principal **Entrar na lista** |
+| Antes do início, Confirmado, fora das listas | A frase `gameFullHint` e o botão principal **Entrar na lista de espera** |
+| `is_participant` ou `on_waitlist` verdadeiro, em qualquer status | A frase `inviteGameAlreadyIn` (lista) ou `inviteGameAlreadyWaiting` (espera) e o botão principal **Abrir o jogo**, que troca esta tela pelo detalhe |
+| Depois do início, Aberto ou Confirmado, fora das listas | Aviso em linha com `lock` e a frase `inviteGameStarted`, sem botão (RN51, RN54) |
+| Cancelado, fora das listas | A frase `inviteGameCancelled`, sem botão |
+| Concluído, fora das listas | A frase `inviteGameCompleted`, sem botão |
+
+| Situação | O que acontece |
+|----------|----------------|
+| Código fora do formato | Estado de convite inválido, sem chamar o servidor |
+| Prévia responde `INVITE_INVALID` | **Estado de convite inválido** (`design-system.md`, 7.16): o ícone `link_off`, o título `inviteInvalidTitle`, a frase `inviteGameInvalidBody` e o botão de contorno **Ir para os jogos**, que fecha a tela e abre a aba Jogos |
+| Entrar na lista | `join_game(game_id, code)`, sem confirmação. Sucesso: troca esta tela pelo detalhe do jogo (que não volta para a prévia), com o `SnackBar` `gameJoined` |
+| Entrar na lista de espera | `join_waitlist(game_id, code)`. Sucesso: troca pelo detalhe, com o `SnackBar` `gameJoinedWaitlist` |
+| `INVITE_INVALID` ao entrar (o código foi regenerado depois da prévia) | Estado de convite inválido |
+| `GAME_FULL`, `GAME_NOT_FULL`, `GAME_STARTED`, `GAME_NOT_OPEN` ao entrar | `SnackBar` com o texto do código, e a tela relê a prévia: o pé passa ao estado novo |
+| `ALREADY_PARTICIPANT` ou `ALREADY_ON_WAITLIST` (outro aparelho da pessoa entrou) | Troca pelo detalhe do jogo, sem `SnackBar` |
+| Erro ou sem conexão | Estados de erro e de sem conexão, com "Tentar de novo" |
+
+- A prévia não mostra a chave Pix do recebedor nem a lista de espera (`contratos-api.md`, `preview-invite`). Quem entra passa a ver o jogo inteiro no detalhe, pela passagem (`can_view_game`).
+- Sem Realtime: a tela relê a prévia ao voltar a ela e depois de cada erro da tabela.
+
+### 11.4 Convite do jogo (sheet sobre o detalhe)
+
+**Objetivo:** compartilhar o link do jogo e, para o admin, gerar um link novo (RF43, RN55).
+
+- **Onde:** na barra superior do detalhe do jogo, à esquerda do botão de compartilhar a lista (10.7), o botão de ícone `person_add` (rótulo `gameInvite`).
+- **Quem vê o botão:** quem tem passagem `active` e os admins do jogo, com o jogo Aberto ou Confirmado e antes do início, pelo relógio do aparelho. Depois do início as listas fecham (RN51), e o link não serve mais.
+
+**Conteúdo da sheet:**
+
+1. Título **Convite do jogo** e a frase de apoio `gameInviteIntro` (`gameInviteIntroStandalone` no avulso).
+2. O link em destaque, sem o `https://` (`convite.voleiin.com.br/j/JogoAvulso01`), em Roboto 700 16, selecionável, numa linha que quebra se precisar. Nunca em Bebas Neue, que apagaria a diferença entre maiúsculas e minúsculas do código.
+3. Botão principal **Compartilhar**: abre o compartilhamento do Android (`share_plus`) com o texto `gameInviteShareText`, com o local, a data, o horário e o link completo.
+4. Botão de contorno **Copiar link**: copia o link completo, com o `https://`, e mostra o `SnackBar` `gameInviteLinkCopied`.
+5. Só para admins, o botão de texto **Gerar novo link**, em tom destrutivo.
+
+| Situação | O que acontece |
+|----------|----------------|
+| Abrir a sheet | `get_game_invite(game_id)`, com o estado carregando no lugar do link. Os botões ficam desabilitados até o código chegar |
+| `NOT_PARTICIPANT` ou `NOT_FOUND` ao abrir (a pessoa saiu da lista ou deixou de ser admin em outro aparelho) | Fecha a sheet, mostra o `SnackBar` `gameInviteNoAccess`, e o detalhe relê o jogo |
+| Erro ou sem conexão ao abrir | Dentro da sheet, a frase de erro e o botão "Tentar de novo" |
+| Gerar novo link | Confirmação destrutiva (`design-system.md`, 7.15) com o título `gameInviteRegenerateTitle` e a frase `gameInviteRegenerateBody`: o link atual deixa de funcionar, e quem já entrou continua na lista e na espera. Ao confirmar, `regenerate_game_invite`. A sheet mostra o link novo, com o `SnackBar` `gameInviteRegenerated` |
+| `NOT_GAME_ADMIN` ou `GAME_NOT_OPEN` ao gerar | `SnackBar` com o texto do código. A sheet fecha, e o detalhe relê o jogo |
+
+- O código fica só na sheet, em memória, e é pedido de novo a cada abertura.
+
+### 11.5 Convite do grupo, com o link (completa a seção 6.5)
+
+- O botão **Compartilhar** passa a mandar o texto novo de `groupInviteShareText` (`docs/copy.md`, 7.4), com o link `https://convite.voleiin.com.br/g/<codigo>` e o código no fim, para quem preferir digitar.
+- O resto da sheet não muda: o código em destaque, **Copiar código**, e as ações do admin. Quem gera um código novo ou desativa o convite invalida também o link antigo, que passa a abrir o erro da seção 11.2.
+
+### 11.6 Página de convite (`convite.voleiin.com.br`)
+
+**Objetivo:** levar quem não tem o app à Google Play (ADR 0008, `stacks.md`, 8.1). É uma página estática, no Cloudflare Pages, sem chamada a servidor e sem dado do grupo ou do jogo: ela só lê o tipo e o código do endereço. Os arquivos ficam em `web/` (`setup.md`, seção 2).
+
+- **Aparência:** as cores, as fontes e os botões do app (`design-system.md`), só no modo escuro, numa coluna de até 420 px centralizada, que também funciona no computador.
+- **Arquivos:** `index.html`, que atende `/g/*` e `/j/*` por reescrita (`_redirects`, com código 200, sem redirecionamento); `invite.js`, com as funções puras `parseInvitePath` e `isAndroid`, testadas em Deno (`testes-referencia.md`, seção 16); e `/.well-known/assetlinks.json`, servido por HTTPS e sem redirecionamento, com o pacote `br.com.voleiin` e o SHA-256 de cada chave que assina o app (`setup.md`, 10.1).
+
+**Conteúdo, de cima para baixo:**
+
+1. O logo `VoleiIn` em texto (`design-system.md`, 7.17).
+2. O título: `webInviteGroupTitle` (grupo) ou `webInviteGameTitle` (jogo).
+3. A frase `webInviteBody`: o VoleiIn organiza os jogos, a lista e o rateio do grupo.
+4. Botão principal **Baixar na Google Play**, que abre `https://play.google.com/store/apps/details?id=br.com.voleiin`.
+5. A frase `webInviteTapAgain`: depois de instalar, tocar de novo no link do convite, que passa a abrir o app.
+6. **Só no convite de grupo:** a frase `webInviteGroupCode`, com o caminho Grupos → Entrar com código, o código em destaque, como na sheet do grupo (6.5), e o botão de contorno **Copiar código**. **O convite de jogo não mostra o código** (decisão de 02/12/2026): o app não tem onde digitar código de jogo, e o caminho é tocar de novo no link.
+7. **Fora do Android** (iPhone, computador), pelo `navigator.userAgent`: um aviso em linha no topo, com a frase `webInviteAndroidOnly`. O resto da página continua igual.
+
+| Situação | O que acontece |
+|----------|----------------|
+| Endereço que não é `/g/<codigo>` nem `/j/<codigo>` com 12 letras ou números | A página genérica: o logo, `webInviteBody` e o botão da Play, sem título de convite e sem código |
+| Copiar código | Copia pelo `navigator.clipboard` e troca o rótulo do botão por **Código copiado** por 2 s |
+| O app instalado e o domínio verificado | O Android abre o app direto, e a página não aparece (11.1) |
+
+### 11.7 Testes da fatia 8
+
+Os cenários estão em `testes-referencia.md`, seção 16, além do Q05, que deixa de recusar `kind: game`.

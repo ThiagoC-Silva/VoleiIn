@@ -574,7 +574,7 @@ Deno test, em `supabase/functions/preview-invite/index_test.ts`, contra o Supaba
 | Q02 | Bruno logado | Chama com `VoleiQuinta1` | `is_member` verdadeiro |
 | Q03 | Diego logado | Chama com `VoleiDomingo` | `has_pending_request` verdadeiro, `is_member` falso |
 | Q04 | Diego logado | Chama com `voleiquinta1` e com `VoleiQuinta2` | HTTP 404, `INVITE_INVALID`, nos dois |
-| Q05 | Sem login; Diego logado sem `code`; Diego logado com `kind: game` | Chama | HTTP 401 `NOT_AUTHENTICATED`; HTTP 422 `INVALID_INPUT`; HTTP 422 `INVALID_INPUT` (jogos só na fatia 8) |
+| Q05 | Sem login; Diego logado sem `code`; Diego logado com `kind: 'team'` | Chama | HTTP 401 `NOT_AUTHENTICATED`; HTTP 422 `INVALID_INPUT`; HTTP 422 `INVALID_INPUT`. Até a fatia 7, a terceira parte era `kind: game`, que passou a valer na fatia 8 (seção 16.3) |
 | Q06 | Ana põe uma foto no Quinta | Diego chama com `VoleiQuinta1` | `photo_url` é uma URL assinada que baixa a foto, mesmo com o Diego sem acesso ao bucket |
 | Q07 | Diego logado | Chama com `VoleiQuinta1` | Nenhuma linha nova em `group_join_requests` nem em `notifications`: a prévia não grava nada |
 
@@ -1379,7 +1379,121 @@ pgTAP, em `supabase/tests/database/scheduled_notifications.test.sql` (etapa B). 
 | M11 | No celular do responsável, com uma segunda conta de teste: com o app fechado, um evento real (um valor marcado como pago, ou um jogo de teste cancelado) chega como push, com o texto do `copy.md`, e o toque abre a tela certa; com o app aberto, aparece a notificação do sistema; com a categoria desligada, o próximo evento entra no sino e não toca o celular; depois de **Sair**, o próximo evento não chega ao celular |
 | M12 | Na produção: o lembrete de início chega 2 horas antes de um jogo de teste (com a tolerância de 5 minutos da tarefa); a cobrança das 20h chega com o total e o número de jogos certos; a lista compartilhada no WhatsApp mostra o título em negrito e as listas na ordem |
 
-## 16. Rastreabilidade
+## 16. Convites por link (fatia 8)
+
+Decisões de 02/12/2026. Base: `contratos-api.md` (`join_game`, `join_waitlist`, `regenerate_game_invite`, `get_game_invite` e `preview-invite`), `rls-matriz.md` (fatia 8), `docs/ui/telas.md` (seção 11), `docs/copy.md` (seção 12) e o ADR 0008. A fatia roda numa etapa só, com as sessões 2 a 4.
+
+**Base dos cenários pgTAP**, inserida como `postgres`, sem depender do seed: o **Vôlei de Quinta**, com a Ana admin e o Bruno e a Carla membros; o Diego e o Edu sem grupo. Dois jogos Abertos, que começam daqui a 2 dias:
+
+- **Quadra do Sesc**, do Quinta, limite 3, código `ConviteSesc1`, com a Ana (admin e recebedora) e o Bruno na lista;
+- **Praia do Coqueiro**, avulso da Ana, R$ 40,00, limite 2, código `ConvitePraia`, com a Ana na lista.
+
+Quando o cenário diz que o jogo "começou" ou "terminou", o teste muda as datas como `postgres`. B04 e B06 passam às listas da fatia 8 da `rls-matriz.md`, e os testes das fatias anteriores que leem `games` como `authenticated` com `*` passam a listar as colunas.
+
+| Escopo | Cenários |
+|--------|----------|
+| Servidor (sessão 2) | CV01 a CV16, C20, Q05 (atualizado), Q08 a Q13, RT01 |
+| App e página de convite (sessão 3), com os PNGs | U18 a U20, S98 a S104, WP01 a WP05, L30 a L32 (escritos), M13 (sessão 4) |
+
+### 16.1 Código, entrada e regeneração (RN50, RN55)
+
+pgTAP, em `supabase/tests/database/game_invite.test.sql`.
+
+| ID | Dado | Quando | Então |
+|----|------|--------|-------|
+| CV01 | Base | Bruno e Ana chamam `get_game_invite` no Sesc | `{ "invite_code": "ConviteSesc1" }` nos dois |
+| CV02 | Base; Bruno sai da lista do Sesc com `leave_game` | Carla (membro fora da lista), Bruno (depois de sair) e Diego chamam `get_game_invite` no Sesc | `NOT_PARTICIPANT`, `NOT_PARTICIPANT` e `NOT_FOUND` |
+| CV03 | Carla entra no Sesc, que fica Confirmado; Edu entra na espera com `join_waitlist(sesc, 'ConviteSesc1')` | Edu chama `get_game_invite` no Sesc | `NOT_PARTICIPANT`: quem está só na espera não recebe o código |
+| CV04 | Base | Bruno lê `select invite_code from games`, `select * from games` e `select id, status from games` | `42501` nos dois primeiros. O terceiro devolve o Sesc |
+| CV05 | Base | Diego chama `join_game(praia, 'ConvitePraia')` | Entra: passagem `active`, retorno com `status = confirmed` (2 de 2) e `game_confirmed` para a Ana |
+| CV06 | Base | Diego chama `join_game` no Praia sem código, com `ConviteXXXX1`, com `convitepraia` e com `ConviteSesc1` | `NOT_FOUND`; `INVITE_INVALID` nos outros três (a caixa conta, e o código de outro jogo não vale) |
+| CV07 | Base | Diego, sem grupo, chama `join_game(sesc, 'ConviteSesc1')` | Entra na lista de um jogo de grupo pelo código (RN50) |
+| CV08 | Base | Carla, membro, chama `join_game(sesc, 'ErradoErrad1')` | Entra: para o membro do grupo, o código é ignorado |
+| CV09 | Base | Ana chama `regenerate_game_invite` no Praia; Diego chama `join_game` com `ConvitePraia` e depois com o código novo | O retorno tem 12 caracteres base62, diferente de `ConvitePraia` e igual ao de `get_game_invite`. `INVITE_INVALID` com o antigo; com o novo, entra |
+| CV10 | Base | Bruno regenera o Sesc; Diego regenera o Sesc; Ana regenera o Sesc depois de cancelá-lo; Ana regenera o Praia depois do início | `NOT_GAME_ADMIN`; `NOT_FOUND`; `GAME_NOT_OPEN`; aceito |
+| CV11 | Edu entra no Praia pelo código, e a lista enche | Diego chama `join_waitlist` no Praia sem código, com `ConviteXXXX1` e com `ConvitePraia` | `NOT_FOUND`; `INVITE_INVALID`; entra na espera |
+| CV12 | O CV11, com o Diego na espera; Edu sai da lista, e a Ana regenera o código | Diego chama `join_game(praia, null)` | Entra na lista sem código: quem está na espera tem acesso, também depois do código novo. A linha da espera fica com `left_at` preenchido |
+| CV13 | Diego entra no Praia pelo código; Ana o remove com `remove_participant` e regenera o código | Diego chama `get_game_invite`; `join_game` sem código; `join_game` com `ConvitePraia`; lê `select invite_code from games` | `NOT_PARTICIPANT`; `NO_GAME_ACCESS` (ele vê o jogo pela passagem `removed`); `INVITE_INVALID`; `42501`. É o caso que motivou a decisão de 02/12/2026 |
+| CV14 | Bruno, na lista do Sesc, sai do grupo com `leave_group` (passagem `removed`, sem multa, RN14) | Bruno chama `join_game(sesc, null)` e depois `join_game(sesc, 'ConviteSesc1')` | `NO_GAME_ACCESS`; entra de novo pelo código (RN14, item 1) |
+| CV15 | Diego entra no Praia pelo código; o jogo termina | Ana chama `complete_game` no Praia | `share_cents = 2000`. O Diego ganha um `share` Pendente de R$ 20,00 para a Ana e a notificação `charge_created`: o avulso recebeu participante pelo link e chegou à conclusão |
+| CV16 | `anon` | Executa `get_game_invite` e `regenerate_game_invite` | Sem permissão nas duas. As duas estão na lista do B06, só com `authenticated` |
+
+### 16.2 Concorrência
+
+Deno test, em `supabase/functions/_tests/concurrency/games_test.ts`, com conexões separadas e cada repetição 50 vezes, como na seção 8.
+
+| ID | Dado | Quando | Então |
+|----|------|--------|-------|
+| C20 | Avulso de uma conta de concorrência, com vaga e com o código conhecido de outra conta | Ao mesmo tempo, o admin chama `regenerate_game_invite` e a outra conta chama `join_game` com o código antigo | Em cada repetição, ou a entrada vale (veio antes da troca), ou recebe `INVITE_INVALID`. Nenhum outro erro, e o código final é sempre o novo |
+
+### 16.3 `preview-invite` para jogos e Realtime
+
+Deno test, em `supabase/functions/preview-invite/index_test.ts`, contra o Supabase local com o seed (`setup.md`, seção 8), como os Q01 a Q07. "Chama" é `functions.invoke('preview-invite', { code, kind: 'game' })`. O **Q05** passa a esperar, na terceira parte, `kind: 'team'` com `INVALID_INPUT`, no lugar de `kind: game`.
+
+| ID | Dado | Quando | Então |
+|----|------|--------|-------|
+| Q08 | Diego logado | Chama com `JogoAvulso01` | HTTP 200: `kind = game`, o `game_id` do avulso, `group_name` nulo, `location_name = Praia do Coqueiro`, `total_cents = 4000`, `slot_limit = 4`, `occupied_slots = 1`, `status = open`, `is_participant` e `on_waitlist` falsos e `participants` só com a Ana (`display_name` dela e `photo_url` nulo) |
+| Q09 | Bruno logado | Chama com `JogoCheio001` | `status = confirmed`, `group_name = Vôlei de Quinta`, `occupied_slots = 2`, `on_waitlist` verdadeiro, `is_participant` falso, `participants` com a Ana e a Carlinha, nessa ordem |
+| Q10 | Diego logado; Ana logada | Diego chama com `JogoCancel01`; Ana chama com `JogoConclu01` | `status = cancelled`, com `participants` vazia; `status = completed`, com `participants` vazia e `is_participant` verdadeiro |
+| Q11 | Diego logado | Chama com `VoleiQuinta1` e `kind: game`; com `JogoAvulso01` e `kind: group`; com `jogoavulso01` e `kind: game` | HTTP 404, `INVITE_INVALID`, nos três |
+| Q12 | Diego logado | Chama com `JogoAvulso01` | Nenhuma linha nova em `game_participants`, `game_waitlist` nem `notifications`: a prévia não grava nada |
+| Q13 | Bruno logado | Chama com `JogoAberto01` | As chaves do corpo são exatamente as do contrato, sem `invite_code`. Cada item de `participants` tem só `display_name` e `photo_url`. A Carla, que cancelou, não aparece |
+
+Realtime em Deno, em `supabase/functions/_tests/realtime_invite.test.ts`, contra o Supabase local com o seed:
+
+| ID | Dado | Quando | Então |
+|----|------|--------|-------|
+| RT01 | Carla logada, membro do Quinta, assina `postgres_changes` de `games` com o filtro do Quinta Aberto | Ana chama `regenerate_game_invite` no Quinta Aberto | Em até 10 s chega o evento de `update`, com `status` e sem a chave `invite_code` no registro novo |
+
+### 16.4 Página de convite
+
+Deno test, em `web/invite_test.js`, sobre as funções puras de `web/invite.js` e os arquivos estáticos de `web/` (`docs/ui/telas.md`, 11.6). O `deno test` da CI passa a incluir `web/`.
+
+| ID | Entrada | Função ou arquivo | Resultado |
+|----|---------|-------------------|-----------|
+| WP01 | `/g/VoleiQuinta1`; `/j/JogoAvulso01/`; `/j/JogoAvulso0`; `/j/Jogo-Avulso1`; `/x/JogoAvulso01`; `/`; `/j/` | `parseInvitePath` | `{ kind: 'group', code: 'VoleiQuinta1' }`; `{ kind: 'game', code: 'JogoAvulso01' }`; nulo nos outros cinco |
+| WP02 | O *user agent* do Chrome no Android 14; do Safari no iPhone; do Chrome no Windows; do Safari no Mac | `isAndroid` | Verdadeiro; falso nos outros três |
+| WP03 | `/g/VoleiQuinta1` no Android; `/j/JogoAvulso01` no Android; `/j/JogoAvulso01` no iPhone; `/x` no Android | `invitePageModel` | Título de grupo, com o código e sem o aviso; título de jogo, sem o código; título de jogo, sem o código e com o aviso `webInviteAndroidOnly`; página genérica, sem título de convite e sem código |
+| WP04 | `web/.well-known/assetlinks.json` | Leitura do arquivo | JSON válido, uma declaração com `delegate_permission/common.handle_all_urls`, `namespace = android_app`, `package_name = br.com.voleiin` e ao menos uma impressão digital, cada uma no formato `AA:BB:...` com 32 pares hexadecimais em maiúsculas |
+| WP05 | `web/_redirects` | Leitura do arquivo | Reescreve `/g/*` e `/j/*` para `/index.html` com o código 200, e nenhuma regra alcança `/.well-known/` |
+
+### 16.5 App
+
+**Funções puras**, teste unitário em `app/test/`:
+
+| ID | Entrada | Função | Resultado |
+|----|---------|--------|-----------|
+| U18 | `https://convite.voleiin.com.br/j/JogoAvulso01`; `.../g/VoleiQuinta1/`; `http://convite.voleiin.com.br/j/JogoAvulso01`; `https://outro.com.br/j/JogoAvulso01`; `.../x/JogoAvulso01`; `.../j/`; `.../j/abc` | `parseInviteUri` | Jogo `JogoAvulso01`; grupo `VoleiQuinta1`; nulo nos quatro seguintes; jogo `abc` (o formato é conferido pela tela) |
+| U19 | Jogo `JogoAvulso01`; grupo `VoleiQuinta1`; o jogo do exemplo de `docs/copy.md` (12.3) | `inviteLink`; `inviteLink`; `buildGameInviteShareText` | `https://convite.voleiin.com.br/j/JogoAvulso01`; `https://convite.voleiin.com.br/g/VoleiQuinta1`; o texto do exemplo, letra por letra |
+| U20 | Cada linha da tabela do pé da seção 11.3 do `telas.md`, com a resposta da prévia e um "agora" | `inviteGameFooterState` | O estado da linha. `is_participant` e `on_waitlist` valem em qualquer status, antes das outras linhas |
+
+**Telas**, testes de widget com os repositórios, o `app_links`, o compartilhamento e o relógio trocados por dublês:
+
+| ID | Tela | Quando | Então |
+|----|------|--------|-------|
+| S98 | Detalhe do jogo | Bruno na lista de um jogo Aberto; Ana admin; Carla, membro fora da lista; Edu só na espera; o jogo Cancelado; o jogo em andamento | O botão `gameInvite` para o Bruno e a Ana; sem o botão para os outros e nos dois últimos estados |
+| S99 | Sheet Convite do jogo | Abrir como Bruno; tocar em Compartilhar; tocar em Copiar link; abrir como Ana; Gerar novo link e confirmar; `NOT_PARTICIPANT` ao abrir; `GAME_NOT_OPEN` ao gerar | Chama `get_game_invite` e mostra `convite.voleiin.com.br/j/<codigo>`, sem **Gerar novo link**; o compartilhamento recebe o texto de `buildGameInviteShareText`; o link completo vai para a área de transferência, com `gameInviteLinkCopied`; o botão aparece; chama `regenerate_game_invite`, mostra o link novo e `gameInviteRegenerated`; a sheet fecha, com `gameInviteNoAccess`, e o detalhe relê; `SnackBar` com o texto do código, e o detalhe relê |
+| S100 | Convite de jogo (`/j/:code`) | Prévia de um jogo Aberto, fora das listas, e tocar em Entrar na lista; Confirmado; `is_participant`; depois do início; Cancelado; `INVITE_INVALID` na prévia; código `abc`; `GAME_FULL` ao entrar; `ALREADY_PARTICIPANT` ao entrar; sem conexão | Chama `join_game(game_id, code)` e troca a tela pelo detalhe, com `gameJoined`; `gameFullHint` e **Entrar na lista de espera**, que chama `join_waitlist` com o código; `inviteGameAlreadyIn` e **Abrir o jogo**; `inviteGameStarted`, sem botão; `inviteGameCancelled`, sem lista e sem botão; o estado de convite inválido; o mesmo estado, sem chamar o servidor; `SnackBar` e a prévia relida, com o pé da espera; o detalhe, sem `SnackBar`; o estado de sem conexão |
+| S101 | Convite de grupo (`/g/:code`) | Abrir com `VoleiQuinta1`; com `INVITE_INVALID`; voltar na etapa 2 aberta pelo link | Chama a `preview-invite` com `kind: group` e mostra a etapa 2; a etapa 1 com o código no campo e `errorInviteInvalid`; a tela fecha |
+| S102 | Abertura por link e retomada | Link de jogo sem sessão; login com o convite guardado; o mesmo, com os termos faltando; outro link antes do login; **Sair** com o convite guardado; link com sessão e o app fechado; link com sessão e o app aberto em Cobranças | O login com `inviteLoginNotice`, e o convite no provider; abre `/games` com `/j/:code` por cima e limpa o provider; passa por `/terms` antes; vale o último; o provider fica vazio; `/games` com a prévia por cima; a prévia empilhada sobre Cobranças |
+| S103 | Sheet Convite do grupo | Tocar em Compartilhar | O compartilhamento recebe o `groupInviteShareText` novo, com o link e o código |
+| S104 | Telas da seção 11 do `telas.md` | Fonte do sistema em 150%; leitura pelo TalkBack (`Semantics`) | Nenhum *overflow*. O botão `gameInvite` com o rótulo e a área de 48 × 48; o link da sheet lido inteiro; o pé da prévia lido com a frase e o botão |
+
+**Fluxos**, testes de integração no emulador (API 29 e 36) contra o Supabase local, pelos `scripts/` (`setup.md`, 3.1). O link chega ao app pelo dublê do `app_links`, como o Android o entregaria: a verificação do domínio e a abertura pelo Android ficam no M13.
+
+| ID | Dado | Quando | Então |
+|----|------|--------|-------|
+| L30 | Diego logado | Chega o link `https://convite.voleiin.com.br/j/JogoAvulso01`; toca em Entrar na lista | A prévia mostra o Praia do Coqueiro, "Avulso" e "Lista · 1 de 4" com a Ana. Depois, o detalhe do jogo com "Diego (você)" na lista e a chave Pix da Ana |
+| L31 | Sem sessão | Chega o link `https://convite.voleiin.com.br/g/VoleiQuinta1`; entra como Diego; toca em Pedir para entrar | O login mostra `inviteLoginNotice`. Depois do login, a prévia do Vôlei de Quinta e, ao pedir, o estado "Solicitação pendente" |
+| L32 | Ana logada | Abre o Quinta Aberto, toca em Convidar, gera um novo link e confirma; depois chega o link `https://convite.voleiin.com.br/j/JogoAberto01` | A sheet mostra um link diferente de `.../j/JogoAberto01`. O link antigo abre o estado de convite inválido |
+
+**Conferência manual**, com o build da produção e a página publicada (`setup.md`, 10.1):
+
+| ID | O que conferir |
+|----|----------------|
+| M13 | **No emulador**, com o build instalado: `adb shell pm get-app-links br.com.voleiin` mostra `convite.voleiin.com.br` verificado, e um link aberto por `am start -a android.intent.action.VIEW -d <link>`, sem o nome do pacote, abre o app direto na prévia. No Chrome do emulador sem o app: a página do jogo com o botão da Play e a frase de tocar de novo, sem o código; a do grupo, com o código. No navegador do computador, o aviso de Android. **No celular do responsável**, com a segunda conta de teste: o link de um avulso de teste mandado no WhatsApp abre o app na prévia, a conta entra pelo link, e o jogo, concluído, gera o valor dela; depois de **Gerar novo link**, o link antigo abre o convite inválido |
+
+## 17. Rastreabilidade
 
 | Regra | Cenários |
 |-------|----------|
@@ -1439,3 +1553,7 @@ pgTAP, em `supabase/tests/database/scheduled_notifications.test.sql` (etapa B). 
 | RF07, RF88 | TK01 a TK05, S93, S94, M11 |
 | RF99, RF104 | NR01 a NR08, U16, S90, S91, L27 |
 | RF100 | U17, S95, L29, M12 |
+| RN50, RN55 | CV01 a CV16, C20, Q08 a Q13, RT01, U20, S98 a S100, L30, L32, M13 |
+| RN14 (item 1) | CV14 |
+| RF43 | CV01 a CV04, CV09, CV10, CV13, CV16, RT01, U19, S98, S99, S103, L32, M13 |
+| RF48 | CV05 a CV08, CV11, CV12, CV15, Q08 a Q13, U18, U20, S100 a S102, L30, L31, M13, WP01 a WP05 |

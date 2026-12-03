@@ -164,13 +164,14 @@ Cada feature segue: `data` (repositórios e acesso ao Supabase), `domain` (model
 | Endereços | `https://convite.voleiin.com.br/g/<codigo>` (grupo) e `https://convite.voleiin.com.br/j/<codigo>` (jogo) | RF15, RF43 |
 | Android | Arquivo `/.well-known/assetlinks.json` e *intent filters* com `autoVerify` | RF16, RF48 |
 | App | `app_links` captura o link e o `go_router` abre a tela de entrada no grupo ou no jogo | RF16, RF48 |
-| Página de fallback | Página estática com o botão da Google Play e o código de convite visível. Se for aberta em um aparelho que não seja Android (iPhone ou computador), exibe um aviso de que o app está disponível apenas para Android por enquanto | RF15, RF43 |
+| Página de fallback | Página estática com o botão da Google Play. No convite de grupo, mostra o código; no de jogo, pede para tocar de novo no link depois de instalar, sem o código, porque o app não tem onde digitar código de jogo (decisão de 02/12/2026). Se for aberta em um aparelho que não seja Android (iPhone ou computador), exibe um aviso de que o app está disponível apenas para Android por enquanto | RF15, RF43 |
  
 **Regras:**
 - O código de convite é gerado e validado no servidor. Cada código aponta para um grupo ou jogo e pode ser invalidado ou regenerado pelo admin. O código de um grupo excluído é invalidado (RF103).
 - Entrar por link de **grupo** cria uma solicitação pendente (RF16). Entrar por link de **jogo** coloca o usuário na lista, se houver vaga (RF48).
-- Se o usuário não estiver logado, o app guarda o convite, conduz o login e retoma o fluxo depois.
-- **Deferred deep link** (preservar o convite durante a instalação pela loja) não vem pronto nessa abordagem. Como alternativa, a página de fallback exibe o código para ser digitado no app, entrada que o RF16 já prevê. Como o alvo é só Android, o *Play Install Referrer* pode viabilizar o deferred deep link no futuro, se for necessário.
+- Se o usuário não estiver logado, o app guarda o convite em memória (RNF07), conduz o login e retoma o fluxo depois (`docs/ui/telas.md`, 11.1).
+- O código do jogo só chega a quem está na lista e aos admins, por `get_game_invite` (decisão de 02/12/2026, RN55).
+- **Deferred deep link** (preservar o convite durante a instalação pela loja) não vem pronto nessa abordagem. Como alternativa, a página de fallback pede para tocar de novo no link depois de instalar e, no convite de grupo, exibe o código para ser digitado no app, entrada que o RF16 já prevê. Como o alvo é só Android, o *Play Install Referrer* pode viabilizar o deferred deep link no futuro, se for necessário.
 ### 8.1 Hospedagem: Cloudflare Pages
  
 **Por quê:** o plano gratuito tem largura de banda e requisições estáticas ilimitadas e aceita domínio próprio com HTTPS. Uma página estática com um arquivo de verificação fica muito abaixo dos limites (500 builds por mês e 1 build simultâneo). Foram descartados o Vercel, cujo plano gratuito é restrito a uso não comercial, e o Firebase Hosting, limitado a 360 MB de transferência por dia no plano gratuito.
@@ -180,7 +181,7 @@ Cada feature segue: `data` (repositórios e acesso ao Supabase), `domain` (model
 | Domínio | Subdomínio do domínio próprio (`convite.voleiin.com.br`), apontado por CNAME para o projeto no Cloudflare Pages. Usar o domínio raiz exigiria mover o DNS inteiro para a Cloudflare |
 | Conteúdo | Página estática de fallback e `/.well-known/assetlinks.json` |
 | Rotas de convite | `/g/<codigo>` e `/j/<codigo>` servem a mesma página, que lê o código e mostra o botão da loja |
-| Deploy | Repositório no GitHub conectado ao Cloudflare Pages, com publicação automática a cada *merge* na branch principal |
+| Deploy | Repositório no GitHub conectado ao Cloudflare Pages, com publicação automática a cada *merge* na branch principal. Sem passo de build: a pasta publicada é `web/` (`setup.md`, 10.1) |
  
 **Cuidados:**
 - O arquivo de verificação deve ser servido por HTTPS, **sem redirecionamento**, ou o Android não valida o domínio.

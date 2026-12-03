@@ -80,7 +80,7 @@ Resumo do `modelo-dados.md` (seção 8), que define o acesso final. A coluna "Fa
 | `terms_acceptances` | 2 | Só o dono | Inserção da própria linha |
 | `groups`, `group_members` | 3 | Membros do grupo | Não |
 | `group_join_requests` | 3 | O solicitante e os admins do grupo | Não |
-| `games`, `game_admins`, `game_participants`, `game_waitlist` | 4 | `can_view_game` | Não |
+| `games`, `game_admins`, `game_participants`, `game_waitlist` | 4 | `can_view_game`. Desde a fatia 8, sem a coluna `games.invite_code`, que sai por `get_game_invite` | Não |
 | `game_limit_history` | 4 | Admins do jogo | Não |
 | `receiver_changes` | 5 | Admins do jogo | Não |
 | `charges`, `charge_events` | 5 | O pagador vê os seus; o recebedor e os admins do jogo veem todos do jogo | Não |
@@ -316,7 +316,7 @@ $$;
 | `game_waitlist` | `select` | Todas |
 | `game_limit_history` | `select` | Todas |
 
-- Sem `insert`, `update` e `delete` nas cinco: as escritas são das funções. Quem vê o jogo lê `invite_code`, como o membro do grupo lê o código do grupo. O código só passa a servir para entrar na fatia 8 (seção 6).
+- Sem `insert`, `update` e `delete` nas cinco: as escritas são das funções. Até a fatia 7, quem vê o jogo lê `invite_code`, como o membro do grupo lê o código do grupo. Na fatia 8, o código passa a servir para entrar, e a coluna sai da leitura (fatia 8, abaixo).
 - `receiver_changes` continua fechada: abre na fatia 5, com a troca de recebedor.
 
 **Políticas** acrescentadas (lista esperada do B03)
@@ -511,11 +511,32 @@ Decisões de 30/11/2026. Cada pessoa lê e escreve só o que é dela: as própri
 
 **Casos negativos**, cada um com teste (`testes-referencia.md`, seção 15.4): ninguém lê notificação, token ou preferência de outra pessoa; ninguém insere nem apaga notificação; ninguém muda `title`, `body`, `type`, `data`, `user_id` ou `push_sent_at`; ninguém apaga token de outra pessoa nem grava preferência em nome de outra; a conta excluída, com o token ainda válido, não grava `read_at`, preferência nem token; `anon` não lê nada; o app não executa `emit_notification` nem as tarefas agendadas.
 
+### Fatia 8
+
+Decisões de 02/12/2026. O código de convite do jogo só chega a quem está na lista e aos admins do jogo (RN55): `authenticated` perde a leitura da coluna `games.invite_code`, que passa a sair só por `get_game_invite` (`contratos-api.md`, seção 4). As políticas não mudam: quem pode ver o jogo continua lendo o resto da linha. Nenhuma tabela nova. Nas condições, `uid` é `(select auth.uid())` (seção 6).
+
+**Por que a coluna sai da leitura.** Até a fatia 7, todo mundo que via o jogo lia o código (fatia 4): o membro do grupo fora da lista, quem está na espera e quem saiu ou foi removido, que continua vendo o jogo pela passagem. Com o código valendo para entrar, a pessoa removida pela admin leria o código novo e voltaria pelo link (exemplo da decisão de 02/12/2026). O privilégio de coluna resolve sem tabela nova e sem mudar `can_view_game`.
+
+**Privilégios de `authenticated`** que mudam na lista esperada do B04. `anon` continua sem nenhum.
+
+| Tabela | Privilégio | Colunas |
+|--------|------------|---------|
+| `games` | `select` | Todas, **menos `invite_code`**: `id`, `group_id`, `created_by`, `location_name`, `maps_url`, `cancellation_deadline`, `starts_at`, `ends_at`, `total_cents`, `slot_limit`, `status`, `receiver_id`, `share_cents`, `completed_at`, `completion_mode`, `completed_by`, `cancelled_at`, `cancelled_by`, `created_at` e `updated_at` |
+
+- A migração revoga o `select` da tabela e concede o `select` das colunas da lista. Uma coluna nova em `games` precisa entrar nessa lista na mesma migração.
+- **Consultas do app:** um `select *` em `games`, ou um `select` que cite `invite_code`, passa a receber `42501`. O app já lista as colunas (`games_repository.dart`), e o Realtime do detalhe só usa o evento para reler (`arquitetura-app.md`, seção 6). Testes pgTAP das fatias anteriores que leem `games` como `authenticated` com `*` passam a listar as colunas.
+- **Realtime:** `games` continua na publicação. O Realtime monta o registro de cada evento só com as colunas que o papel de quem assina pode ler, então o evento chega sem `invite_code` (conferido no RT01, `testes-referencia.md`, seção 16).
+- **Funções `security definer` que já devolvem o código** continuam: `create_game` devolve o código a quem cria, que é admin, e a `preview-invite` recebe o código e não o devolve.
+
+**Funções** acrescentadas à lista do B06, com `execute` só para `authenticated`: `get_game_invite(uuid)` e `regenerate_game_invite(uuid)`. `join_game` e `join_waitlist` mantêm a assinatura da fatia 4.
+
+**Casos negativos**, cada um com teste (`testes-referencia.md`, seção 16): o membro do grupo fora da lista, quem está só na espera, quem saiu e quem foi removido não recebem o código por `get_game_invite`; quem não vê o jogo recebe `NOT_FOUND`; ninguém lê `invite_code` direto em `games`; o evento do Realtime não traz o código; quem não é admin não regenera; `anon` não executa as duas funções novas.
+
 ## 6. Cuidados nas próximas fatias
 
 - **Desempenho:** nas políticas, use `(select auth.uid())` em vez de `auth.uid()`, para o Postgres calcular uma vez por consulta e não uma vez por linha. As funções auxiliares são `stable` e consultam por colunas indexadas (`modelo-dados.md`, seção 4).
 - **Caso negativo sempre:** toda política nova tem ao menos um teste de quem **não** pode (sem contexto, ex-membro, outro pagador), além do teste de quem pode.
 - **Simulação do usuário nos testes:** `set local role authenticated` e `set local request.jwt.claims` com o `sub` do usuário (`arquitetura-app.md`, 14.4).
 - **Nome do grupo nos jogos:** resolvido na fatia 4 com a função `get_game_groups` (decisão de 16/11/2026). Liberar `groups` a quem vê o jogo entregaria o `invite_code` do grupo a ex-membros.
-- **Código do jogo (fatia 8):** desde a fatia 4, quem pode ver o jogo lê `games.invite_code`, inclusive o membro do grupo que não está na lista e o ex-membro com passagem. Na fatia 8, quando o código passar a servir para entrar, confira se essa leitura continua certa para a RN55 ("qualquer participante pode compartilhar") ou se o código deve sair da tabela lida pelo app.
+- **Código do jogo:** resolvido na fatia 8 (decisão de 02/12/2026): a coluna `games.invite_code` sai da leitura de `authenticated`, e só quem está na lista e os admins recebem o código, por `get_game_invite`. Toda coluna nova de `games` entra na lista de colunas liberadas.
 - **Advisors:** ao fim de cada fatia, `get_advisors` do MCP (só leitura) não aponta tabela sem RLS nem política com problema de desempenho.
