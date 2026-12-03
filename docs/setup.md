@@ -516,6 +516,8 @@ O projeto `VoleiIn` tem o banco do v0, em português, e precisa ficar como novo 
 4. No Registro.br (`registro.br` → o domínio → **DNS** → **Editar zona**), criar o registro **CNAME** com o nome `convite` e o destino `voleiin-convite.pages.dev`. Os registros do Resend (`mail`) não mudam.
 5. Esperar a Cloudflare mostrar o domínio como ativo, com o certificado. Depois o agente confere: `curl -sI https://convite.voleiin.com.br/.well-known/assetlinks.json` responde 200, com `content-type: application/json` e sem redirecionamento, e `https://convite.voleiin.com.br/j/JogoAvulso01` responde 200 com a página.
 
+**Feito em 03/12/2026.** O responsável ligou o GitHub à Cloudflare e o agente criou o projeto Pages pelo MCP da Cloudflare (`claude mcp add --transport http cloudflare https://mcp.cloudflare.com/mcp`, autenticado por `/mcp`), com a prévia por *branch* desligada (`preview_deployment_setting: none`): só o `main` publica. O primeiro deploy (`cab9ef2`) respondeu 200 em `voleiin-convite.pages.dev`, e o responsável criou o CNAME no Registro.br. O domínio ficou ativo no mesmo dia, com o certificado da Google Trust Services: `assetlinks.json` (`application/json`), `/j/JogoAvulso01`, `/g/VoleiQuinta1` e `/invite.js` respondem 200 em `convite.voleiin.com.br`, sem redirecionamento. Um Worker criado antes por engano foi apagado pelo responsável no painel: o modo automático barra a exclusão de recursos da Cloudflare pelo agente.
+
 **Impressões digitais do `assetlinks.json`** (`web/.well-known/assetlinks.json`), uma por chave que assina o app. Não são segredo: identificam a chave pública.
 
 | Chave | Como obter | Quando |
