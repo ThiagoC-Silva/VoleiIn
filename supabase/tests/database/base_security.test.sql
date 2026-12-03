@@ -84,7 +84,8 @@ select set_eq(
 
 -- B04. Privilégios de tabela e de coluna de anon e authenticated em public.
 -- Lista esperada: a da fatia 2, a da fatia 3, a da fatia 4, a da fatia 5, a da
--- fatia 6, etapa B, e a da fatia 7, etapa A. anon continua sem nenhum.
+-- fatia 6, etapa B, a da fatia 7, etapa A, e a da fatia 8, em que o select de
+-- games passa a ser por coluna, sem invite_code. anon continua sem nenhum.
 select set_eq(
   $$ select a.grantee::regrole::text || ' ' || c.relname || ' ' || a.privilege_type
      from pg_class c
@@ -99,7 +100,6 @@ select set_eq(
     'authenticated groups SELECT',
     'authenticated group_members SELECT',
     'authenticated group_join_requests SELECT',
-    'authenticated games SELECT',
     'authenticated game_admins SELECT',
     'authenticated game_participants SELECT',
     'authenticated game_waitlist SELECT',
@@ -113,7 +113,7 @@ select set_eq(
     'authenticated device_tokens DELETE',
     'authenticated notification_preferences SELECT'
   ],
-  'B04a: privilégios de tabela iguais à lista esperada (fatia 7, etapa A)'
+  'B04a: privilégios de tabela iguais à lista esperada (fatia 8)'
 );
 
 select set_eq(
@@ -132,6 +132,26 @@ select set_eq(
     'authenticated profile_private.phone_visible UPDATE',
     'authenticated profile_private.pix_key_type UPDATE',
     'authenticated profile_private.pix_key UPDATE',
+    'authenticated games.id SELECT',
+    'authenticated games.group_id SELECT',
+    'authenticated games.created_by SELECT',
+    'authenticated games.location_name SELECT',
+    'authenticated games.maps_url SELECT',
+    'authenticated games.cancellation_deadline SELECT',
+    'authenticated games.starts_at SELECT',
+    'authenticated games.ends_at SELECT',
+    'authenticated games.total_cents SELECT',
+    'authenticated games.slot_limit SELECT',
+    'authenticated games.status SELECT',
+    'authenticated games.receiver_id SELECT',
+    'authenticated games.share_cents SELECT',
+    'authenticated games.completed_at SELECT',
+    'authenticated games.completion_mode SELECT',
+    'authenticated games.completed_by SELECT',
+    'authenticated games.cancelled_at SELECT',
+    'authenticated games.cancelled_by SELECT',
+    'authenticated games.created_at SELECT',
+    'authenticated games.updated_at SELECT',
     'authenticated terms_acceptances.user_id INSERT',
     'authenticated terms_acceptances.document INSERT',
     'authenticated terms_acceptances.version INSERT',
@@ -141,15 +161,15 @@ select set_eq(
     'authenticated notification_preferences.enabled INSERT',
     'authenticated notification_preferences.enabled UPDATE'
   ],
-  'B04b: privilégios de coluna iguais à lista esperada (fatia 7, etapa A)'
+  'B04b: privilégios de coluna iguais à lista esperada (fatia 8)'
 );
 
 -- B06. Funções de public que anon ou authenticated podem executar, fora as de
 -- extensões. Lista esperada: current_terms_versions() (fatia 2), as dez
 -- funções de grupo (fatia 3), as sete da etapa A, as três da etapa B e as três
 -- da etapa C da fatia 4, as duas da etapa A, a da etapa B e a da etapa C da fatia 5 e
--- as duas da etapa A, a da etapa B e a da etapa C da fatia 6 e a da etapa A da
--- fatia 7, só para authenticated.
+-- as duas da etapa A, a da etapa B e a da etapa C da fatia 6, a da etapa A da
+-- fatia 7 e as duas da fatia 8, só para authenticated.
 -- auto_complete_due_games() é interna e fica fora (Y07). Este é o teste que cobra o `revoke execute ... from public, anon`
 -- de toda função nova (docs/arquitetura-app.md, 14.3).
 select set_eq(
@@ -192,9 +212,11 @@ select set_eq(
     'revert_charge(uuid)',
     'review_receipt(uuid,boolean,text)',
     'delete_account()',
-    'register_device_token(text,device_platform)'
+    'register_device_token(text,device_platform)',
+    'regenerate_game_invite(uuid)',
+    'get_game_invite(uuid)'
   ],
-  'B06a: authenticated executa só as funções da lista esperada (fatia 7, etapa A)'
+  'B06a: authenticated executa só as funções da lista esperada (fatia 8)'
 );
 
 select is_empty(

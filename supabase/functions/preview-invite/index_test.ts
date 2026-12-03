@@ -1,9 +1,10 @@
-// Prévia do convite de grupo (`preview-invite`, docs/contratos-api.md, seção 8).
-// Cenários Q01 a Q07 de docs/testes-referencia.md, seção 11.4.
+// Prévia do convite (`preview-invite`, docs/contratos-api.md, seção 8).
+// Cenários Q01 a Q07 de docs/testes-referencia.md, seção 11.4 (grupos, com o Q05
+// atualizado na fatia 8), e Q08 a Q13 da seção 16.3 (jogos).
 //
 // Roda contra a função servida pelo Supabase local, com o seed (docs/setup.md,
-// seção 8). A chave secreta local só serve ao Q07, para contar as linhas que o
-// app não lê nesta fatia (notifications):
+// seção 8). A chave secreta local só serve ao Q07 e ao Q12, para contar linhas
+// sem passar pelo RLS:
 //
 //   SUPABASE_URL=http://127.0.0.1:54321 SUPABASE_PUBLISHABLE_KEY=<chave> \
 //     SUPABASE_SECRET_KEY=<chave> deno test --allow-net --allow-env
@@ -20,6 +21,8 @@ if (!key || !secretKey) {
 }
 
 const QUINTA = '00000000-0000-0000-0000-000000000101';
+const AVULSO = '00000000-0000-0000-0000-000000000207';
+const CHEIO = '00000000-0000-0000-0000-000000000202';
 const PASSWORD = 'voleiin123';
 const clientOptions = { auth: { persistSession: false, autoRefreshToken: false } };
 
@@ -38,6 +41,43 @@ type Preview = {
   is_member: boolean;
   has_pending_request: boolean;
 };
+
+type GamePreview = {
+  kind: string;
+  game_id: string;
+  group_name: string | null;
+  location_name: string;
+  maps_url: string | null;
+  cancellation_deadline: string;
+  starts_at: string;
+  ends_at: string;
+  total_cents: number;
+  slot_limit: number;
+  occupied_slots: number;
+  status: string;
+  is_participant: boolean;
+  on_waitlist: boolean;
+  participants: { display_name: string; photo_url: string | null }[];
+};
+
+// As chaves do contrato para o jogo, em ordem alfabética.
+const GAME_KEYS = [
+  'cancellation_deadline',
+  'ends_at',
+  'game_id',
+  'group_name',
+  'is_participant',
+  'kind',
+  'location_name',
+  'maps_url',
+  'occupied_slots',
+  'on_waitlist',
+  'participants',
+  'slot_limit',
+  'starts_at',
+  'status',
+  'total_cents',
+];
 
 type Result = { status: number; body: Record<string, unknown> };
 
@@ -97,7 +137,7 @@ Deno.test('prévia do convite de grupo (preview-invite)', options, async (t) => 
       }
     });
 
-    await t.step('Q05: sem login, sem código e kind game', async () => {
+    await t.step('Q05: sem login, sem código e kind team', async () => {
       const anonymous = createClient(url, key!, clientOptions);
       const noLogin = await preview(anonymous, { code: 'VoleiQuinta1', kind: 'group' });
       assertEquals(noLogin.status, 401);
@@ -107,9 +147,9 @@ Deno.test('prévia do convite de grupo (preview-invite)', options, async (t) => 
       assertEquals(noCode.status, 422);
       assertEquals(errorCode(noCode), 'INVALID_INPUT');
 
-      const game = await preview(diego, { code: 'VoleiQuinta1', kind: 'game' });
-      assertEquals(game.status, 422);
-      assertEquals(errorCode(game), 'INVALID_INPUT');
+      const team = await preview(diego, { code: 'VoleiQuinta1', kind: 'team' });
+      assertEquals(team.status, 422);
+      assertEquals(errorCode(team), 'INVALID_INPUT');
     });
 
     await t.step('Q06: a foto do grupo vem como URL assinada que baixa o arquivo', async () => {
@@ -162,6 +202,105 @@ Deno.test('prévia do convite de grupo (preview-invite)', options, async (t) => 
 
       assertEquals(await count('group_join_requests'), requestsBefore);
       assertEquals(await count('notifications'), notificationsBefore);
+    });
+  } finally {
+    await ana.auth.signOut();
+    await bruno.auth.signOut();
+    await diego.auth.signOut();
+  }
+});
+
+Deno.test('prévia do convite de jogo (preview-invite)', options, async (t) => {
+  const ana = await signIn('ana@voleiin.test');
+  const bruno = await signIn('bruno@voleiin.test');
+  const diego = await signIn('diego@voleiin.test');
+  const service = createClient(url, secretKey!, clientOptions);
+
+  try {
+    await t.step('Q08: Diego vê o avulso, sem estar na lista nem na espera', async () => {
+      const result = await preview(diego, { code: 'JogoAvulso01', kind: 'game' });
+      assertEquals(result.status, 200);
+      const body = result.body as GamePreview;
+      assertEquals(body.kind, 'game');
+      assertEquals(body.game_id, AVULSO);
+      assertEquals(body.group_name, null);
+      assertEquals(body.location_name, 'Praia do Coqueiro');
+      assertEquals(body.total_cents, 4000);
+      assertEquals(body.slot_limit, 4);
+      assertEquals(body.occupied_slots, 1);
+      assertEquals(body.status, 'open');
+      assertEquals(body.is_participant, false);
+      assertEquals(body.on_waitlist, false);
+      assertEquals(body.participants, [{ display_name: 'Ana', photo_url: null }]);
+    });
+
+    await t.step('Q09: Bruno, na espera do jogo cheio', async () => {
+      const result = await preview(bruno, { code: 'JogoCheio001', kind: 'game' });
+      assertEquals(result.status, 200);
+      const body = result.body as GamePreview;
+      assertEquals(body.game_id, CHEIO);
+      assertEquals(body.status, 'confirmed');
+      assertEquals(body.group_name, 'Vôlei de Quinta');
+      assertEquals(body.occupied_slots, 2);
+      assertEquals(body.on_waitlist, true);
+      assertEquals(body.is_participant, false);
+      assertEquals(body.participants.map((p) => p.display_name), ['Ana', 'Carlinha']);
+    });
+
+    await t.step('Q10: cancelado e concluído, com a lista vazia', async () => {
+      const cancelled = await preview(diego, { code: 'JogoCancel01', kind: 'game' });
+      assertEquals(cancelled.status, 200);
+      assertEquals((cancelled.body as GamePreview).status, 'cancelled');
+      assertEquals((cancelled.body as GamePreview).participants, []);
+
+      const completed = await preview(ana, { code: 'JogoConclu01', kind: 'game' });
+      assertEquals(completed.status, 200);
+      assertEquals((completed.body as GamePreview).status, 'completed');
+      assertEquals((completed.body as GamePreview).participants, []);
+      assertEquals((completed.body as GamePreview).is_participant, true);
+    });
+
+    await t.step('Q11: o código só vale no tipo pedido, com a caixa', async () => {
+      const cases = [
+        { code: 'VoleiQuinta1', kind: 'game' },
+        { code: 'JogoAvulso01', kind: 'group' },
+        { code: 'jogoavulso01', kind: 'game' },
+      ];
+      for (const body of cases) {
+        const result = await preview(diego, body);
+        assertEquals(result.status, 404, JSON.stringify(body));
+        assertEquals(errorCode(result), 'INVITE_INVALID', JSON.stringify(body));
+      }
+    });
+
+    await t.step('Q12: a prévia do jogo não grava nada', async () => {
+      const count = async (table: string) => {
+        const { count, error } = await service.from(table).select('*', {
+          count: 'exact',
+          head: true,
+        });
+        assertEquals(error, null, table);
+        return count;
+      };
+      const tables = ['game_participants', 'game_waitlist', 'notifications'];
+      const before = await Promise.all(tables.map(count));
+
+      const result = await preview(diego, { code: 'JogoAvulso01', kind: 'game' });
+      assertEquals(result.status, 200);
+
+      assertEquals(await Promise.all(tables.map(count)), before);
+    });
+
+    await t.step('Q13: só as chaves do contrato, sem invite_code', async () => {
+      const result = await preview(bruno, { code: 'JogoAberto01', kind: 'game' });
+      assertEquals(result.status, 200);
+      assertEquals(Object.keys(result.body).sort(), GAME_KEYS);
+      const participants = (result.body as GamePreview).participants;
+      for (const participant of participants) {
+        assertEquals(Object.keys(participant).sort(), ['display_name', 'photo_url']);
+      }
+      // A Carla cancelou: só a Ana está na lista.
+      assertEquals(participants.map((p) => p.display_name), ['Ana']);
     });
   } finally {
     await ana.auth.signOut();
