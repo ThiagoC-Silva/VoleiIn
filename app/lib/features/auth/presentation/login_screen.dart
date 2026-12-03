@@ -4,10 +4,13 @@ import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../core/errors/error_text.dart';
+import '../../../core/links/pending_invite.dart';
 import '../../../core/router/routes.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/buttons.dart';
 import '../../../shared/widgets/form_fields.dart';
+import '../../../shared/widgets/inline_notice.dart';
 import '../../../shared/widgets/snack.dart';
 import 'login_controller.dart';
 
@@ -95,7 +98,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     return Scaffold(
       body: CustomScrollView(
         slivers: [
-          SliverToBoxAdapter(child: _Hero(l10n: l10n)),
+          SliverToBoxAdapter(
+            child: _Hero(
+              l10n: l10n,
+              // Com um convite guardado (docs/ui/telas.md, 11.1).
+              inviteNotice: ref.watch(pendingInviteProvider) != null,
+            ),
+          ),
           SliverFillRemaining(
             hasScrollBody: false,
             child: Padding(
@@ -204,9 +213,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 /// Bloco amarelo do topo, com o espaço reservado do logo
 /// (design-system.md, 7.8 e 7.17; login.png).
 class _Hero extends StatelessWidget {
-  const _Hero({required this.l10n});
+  const _Hero({required this.l10n, required this.inviteNotice});
 
   final AppLocalizations l10n;
+
+  /// O aviso `inviteLoginNotice` no topo, acima do logo (login-convite.png).
+  final bool inviteNotice;
 
   @override
   Widget build(BuildContext context) {
@@ -219,13 +231,21 @@ class _Hero extends StatelessWidget {
       ),
       padding: EdgeInsets.fromLTRB(
         24,
-        MediaQuery.paddingOf(context).top + 40,
+        MediaQuery.paddingOf(context).top + (inviteNotice ? 16 : 40),
         24,
         28,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (inviteNotice) ...[
+            InlineNotice(
+              icon: Symbols.link,
+              color: VoleiColors.of(context).info.dot,
+              text: l10n.inviteLoginNotice,
+            ),
+            const SizedBox(height: 24),
+          ],
           Text(
             l10n.appTitle,
             style: theme.textTheme.headlineLarge?.copyWith(

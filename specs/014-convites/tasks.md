@@ -27,10 +27,18 @@
 
 ## Sessão 3 — App e página de convite
 
-- [ ] T011 Testes antes: U18 a U20, S98 a S104, WP01 a WP05; L30 a L32 escritos
-- [ ] T012 `app_links`, rotas `/g/:code` e `/j/:code`, prévia, sheet do convite do jogo, retomada depois do login (`docs/ui/telas.md`, seção 11; `docs/copy.md`, seção 12)
-- [ ] T013 `web/` com `invite.js`, `_redirects` e `.well-known/assetlinks.json`
-- [ ] T014 `dart format`, `dart analyze`, `flutter test` e `deno test` verdes
+- [x] T011 Testes antes: U18 a U20, S98 a S104, WP01 a WP05; L30 a L32 escritos
+- [x] T012 `app_links`, rotas `/g/:code` e `/j/:code`, prévia, sheet do convite do jogo, retomada depois do login (`docs/ui/telas.md`, seção 11; `docs/copy.md`, seção 12)
+- [x] T013 `web/` com `invite.js`, `_redirects` e `.well-known/assetlinks.json`
+- [x] T014 `dart format`, `dart analyze`, `flutter test` e `deno test` verdes
+
+**Sessão 3 concluída em 03/12/2026** no *branch* `fatia-8/app`: `dart format`, `dart analyze`, `flutter test` (844 testes), `deno test --allow-read web/invite_test.js` (WP01 a WP05), `deno test --allow-net --allow-env --allow-read` em `supabase/functions` (42 testes, 72 passos, com o `functions serve` dos dublês) e `supabase test db` (1.143 testes, logo depois do `db reset`) verdes. Testes antes no *commit* "Testes da fatia 8 no app e na página, antes do código", com a saída da falha. Decisões em research R8.
+
+- **App:** `app_links`; o *intent filter* com `autoVerify` para `/g/` e `/j/` e o *deep linking* do Flutter desligado; `InviteLinkListener` e `pendingInviteProvider`; o aviso `inviteLoginNotice` no login; `/j/:code` (`InviteGameScreen`); `/g/:code` (`GroupJoinScreen` com `initialCode`); o botão Convidar e a sheet Convite do jogo; o link no `groupInviteShareText`; o texto novo de `gameNeedsInvite`.
+- **Página:** `web/index.html`, `invite.js`, `invite_test.js`, `_redirects` e `.well-known/assetlinks.json`, com a impressão digital da chave de debug desta máquina. A CI passa a testar `web/`.
+- **L30 a L32:** escritos em `app/integration_test/invite_flow_test.dart`, para a sessão 4. O L32 troca o código do Quinta Aberto: rode o `supabase db reset` antes de repeti-lo e antes do Q13.
+- **Visto nesta sessão, fora do escopo:** o `supabase test db` falha se o `pg_cron` local rodar o lembrete entre o `db reset` e os testes (`docs/setup.md`, seção 11). A CI roda os dois em seguida e não é afetada.
+- **Para a sessão 4:** o responsável cria o Cloudflare Pages e o domínio (`docs/setup.md`, 10.1) depois do *merge*, e a impressão digital da chave de debug da outra máquina entra no `assetlinks.json` antes do M13.
 
 ## Sessão 4 — Validação
 

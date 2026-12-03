@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "br.com.voleiin",
+      "sha256_cert_fingerprints": [
+        "B1:26:D3:ED:9A:D0:8B:7D:90:9E:4F:A8:C9:F6:2E:6E:5C:38:8C:B4:4F:C5:B1:03:F1:E6:8B:DA:4B:5A:D3:80"
+      ]
+    }
+  }
+]

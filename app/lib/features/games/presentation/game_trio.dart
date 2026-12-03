@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/format/date_time.dart';
+import '../../../core/format/money.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../l10n/app_localizations.dart';
 
 /// Um card do trio de números (design-system.md, 7.10): rótulo, número em
 /// Bebas Neue e legenda. Com [color], o bloco de significado com texto navy.
@@ -54,6 +57,63 @@ class GameTrioCard extends StatelessWidget {
           Text(
             caption,
             style: theme.textTheme.bodySmall?.copyWith(color: soft),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// O trio antes da conclusão (design-system.md, 7.10; docs/ui/telas.md, 7.3 e
+/// 11.3): vagas, estimativa por pessoa em `split` e prazo.
+class GameUpcomingTrio extends StatelessWidget {
+  const GameUpcomingTrio({
+    required this.occupiedSlots,
+    required this.slotLimit,
+    required this.totalCents,
+    required this.cancellationDeadline,
+    super.key,
+  });
+
+  final int occupiedSlots;
+  final int slotLimit;
+  final int totalCents;
+  final DateTime cancellationDeadline;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = VoleiColors.of(context);
+    final free = slotLimit - occupiedSlots;
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: GameTrioCard(
+              label: l10n.gameTrioSlots,
+              value: l10n.gameSlotsCount('$occupiedSlots', '$slotLimit'),
+              caption: free > 0
+                  ? l10n.gameTrioFreeSlots(free)
+                  : l10n.gameTrioFull,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: GameTrioCard(
+              label: l10n.gameTrioPerPerson,
+              value: formatCents(estimatedShareCents(totalCents, slotLimit)),
+              caption: l10n.gameTrioEstimate,
+              color: colors.split,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: GameTrioCard(
+              label: l10n.gameTrioDeadline,
+              value: formatTime(cancellationDeadline),
+              caption: formatShortDate(cancellationDeadline),
+            ),
           ),
         ],
       ),

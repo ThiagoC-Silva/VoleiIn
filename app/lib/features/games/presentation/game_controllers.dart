@@ -68,11 +68,12 @@ final gameFormControllerProvider =
 class GameActionsController extends SubmitController {
   GamesRepository get _games => ref.read(gamesRepositoryProvider);
 
-  Future<AppException?> join(String gameId) =>
-      _run(gameId, () => _games.joinGame(gameId));
+  /// Com [inviteCode], a entrada pelo convite (docs/ui/telas.md, 11.3).
+  Future<AppException?> join(String gameId, {String? inviteCode}) =>
+      _run(gameId, () => _games.joinGame(gameId, inviteCode: inviteCode));
 
-  Future<AppException?> joinWaitlist(String gameId) =>
-      _run(gameId, () => _games.joinWaitlist(gameId));
+  Future<AppException?> joinWaitlist(String gameId, {String? inviteCode}) =>
+      _run(gameId, () => _games.joinWaitlist(gameId, inviteCode: inviteCode));
 
   Future<AppException?> leaveWaitlist(String gameId) =>
       _run(gameId, () => _games.leaveWaitlist(gameId));
@@ -206,4 +207,23 @@ class GameCompletionController extends SubmitController {
 final gameCompletionControllerProvider =
     AsyncNotifierProvider.autoDispose<GameCompletionController, void>(
       GameCompletionController.new,
+    );
+
+/// Gerar um novo link do jogo, na sheet do convite (RF43, RN55;
+/// docs/ui/telas.md, 11.4). Devolve o código novo, ou o erro.
+class GameInviteController extends SubmitController {
+  Future<(String?, AppException?)> regenerate(String gameId) async {
+    String? code;
+    final error = await submit(() async {
+      code = await ref
+          .read(gamesRepositoryProvider)
+          .regenerateGameInvite(gameId);
+    });
+    return (code, error);
+  }
+}
+
+final gameInviteControllerProvider =
+    AsyncNotifierProvider.autoDispose<GameInviteController, void>(
+      GameInviteController.new,
     );

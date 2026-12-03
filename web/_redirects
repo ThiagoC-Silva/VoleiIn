@@ -1,0 +1,4 @@
+# Cloudflare Pages (docs/ui/telas.md, 11.6): os convites abrem o index.html por
+# reescrita (200, sem redirecionamento). /.well-known/ fica fora das regras.
+/g/* /index.html 200
+/j/* /index.html 200

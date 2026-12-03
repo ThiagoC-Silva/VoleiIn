@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -5,12 +6,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:supabase_flutter/supabase_flutter.dart' show AuthState;
+import 'package:supabase_flutter/supabase_flutter.dart'
+    show AuthChangeEvent, AuthState;
 import 'package:voleiin/app.dart';
 import 'package:voleiin/core/clock.dart';
 import 'package:voleiin/core/date_time_picker.dart';
 import 'package:voleiin/core/errors/error_code.dart';
 import 'package:voleiin/core/link_opener.dart';
+import 'package:voleiin/core/links/incoming_links.dart';
+import 'package:voleiin/core/links/invite_links.dart';
+import 'package:voleiin/core/links/pending_invite.dart';
 import 'package:voleiin/core/share.dart';
 import 'package:voleiin/core/push/push_messaging.dart';
 import 'package:voleiin/core/router/app_router.dart';
@@ -33,6 +38,7 @@ import 'package:voleiin/features/groups/domain/group_models.dart';
 import 'package:voleiin/features/notifications/data/notifications_repository.dart';
 import 'package:voleiin/features/payments/data/receipts_repository.dart';
 
+import 'invite_fixtures.dart';
 import 'notification_fakes.dart';
 
 class MockAuthRepository extends Mock implements AuthRepository {}
@@ -125,8 +131,7 @@ class TestHarness {
     registerFallbackValue(() {});
     registerFallbackValue(Uri());
 
-    when(() => auth.onAuthStateChange)
-        .thenAnswer((_) => const Stream<AuthState>.empty());
+    when(() => auth.onAuthStateChange).thenAnswer((_) => authEvents.stream);
     when(() => auth.signOut()).thenAnswer((_) async => pushLog.add('signOut'));
     signedOut();
     termsAccepted();
@@ -167,6 +172,11 @@ class TestHarness {
   final links = FakeLinkOpener();
   final receipts = MockReceiptsRepository();
   final receiptPicker = FakeReceiptPicker();
+  final incoming = FakeIncomingLinks();
+
+  /// Os eventos de `onAuthStateChange`: só os testes que entram ou saem
+  /// durante o teste emitem algum (S102).
+  final authEvents = StreamController<AuthState>.broadcast();
 
   /// As escritas do push e da saída, na ordem (S93): `markRead:<id>`,
   /// `registerDeviceToken:<token>`, `removeDeviceToken:<token>`,
@@ -199,6 +209,7 @@ class TestHarness {
       receiptPickerProvider.overrideWithValue(receiptPicker),
       notificationsRepositoryProvider.overrideWithValue(notifications),
       pushMessagingProvider.overrideWithValue(messaging),
+      incomingLinksProvider.overrideWithValue(incoming),
     ],
     // Sem repetição automática: quem tenta de novo é a pessoa.
     retry: (_, _) => null,
@@ -227,6 +238,27 @@ class TestHarness {
     when(() => auth.currentEmail).thenReturn(email);
     when(() => auth.hasEmailAccess).thenReturn(hasEmailAccess);
   }
+
+  /// O login terminou: a sessão existe, e o Auth avisa (S102).
+  Future<void> signInNow(
+    WidgetTester tester, {
+    String userId = diegoId,
+    String email = 'diego@exemplo.com',
+  }) async {
+    signedIn(userId: userId, email: email);
+    authEvents.add(const AuthState(AuthChangeEvent.signedIn, null));
+    await tester.pumpAndSettle();
+  }
+
+  /// A sessão acabou (Sair), e o Auth avisa (S102).
+  Future<void> signOutNow(WidgetTester tester) async {
+    signedOut();
+    authEvents.add(const AuthState(AuthChangeEvent.signedOut, null));
+    await tester.pumpAndSettle();
+  }
+
+  /// O convite guardado em memória (docs/ui/telas.md, 11.1).
+  InviteLink? get pendingInvite => container.read(pendingInviteProvider);
 
   /// Versão vigente dos dois documentos e a versão que a pessoa aceitou.
   /// `accepted: null` é quem nunca aceitou.

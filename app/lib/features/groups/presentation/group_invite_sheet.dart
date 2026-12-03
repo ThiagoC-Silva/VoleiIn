@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../core/errors/error_code.dart';
+import '../../../core/links/invite_links.dart';
 import '../../../core/share.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/buttons.dart';
@@ -61,7 +62,13 @@ class _InviteContent extends ConsumerWidget {
     try {
       await ref
           .read(sharerProvider)
-          .shareText(l10n.groupInviteShareText(group.name, code));
+          .shareText(
+            l10n.groupInviteShareText(
+              group.name,
+              inviteLink(InviteKind.group, code),
+              code,
+            ),
+          );
     } catch (_) {
       if (context.mounted) {
         showErrorSnack(context, const AppException(ErrorCode.internalError));

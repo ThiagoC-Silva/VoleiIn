@@ -122,6 +122,14 @@ class Routes {
   static const String notifications = 'notifications';
   static const String notificationsPath = '/notifications';
 
+  /// `/g/:code` e `/j/:code`: os convites por link, fora das abas, com o
+  /// código como veio no link (docs/ui/telas.md, 11.1 a 11.3).
+  static const String inviteGroup = 'inviteGroup';
+  static const String inviteGroupPath = '/g/:code';
+
+  static const String inviteGame = 'inviteGame';
+  static const String inviteGamePath = '/j/:code';
+
   /// Rotas de acesso: abrem sem sessão (docs/ui/telas.md, 3.1).
   static const Set<String> accessPaths = {
     loginPath,
