@@ -10,7 +10,7 @@ import '../../../helpers/harness.dart';
 import '../../../helpers/test_app.dart';
 
 /// Cenários S27 e S28 de docs/testes-referencia.md, seção 11.6
-/// (docs/ui/telas.md, 6.5).
+/// (docs/ui/telas.md, 6.5), e o S103 da seção 16.5 (telas.md, 11.5).
 void main() {
   late TestHarness h;
 
@@ -192,7 +192,9 @@ void main() {
       expect(find.text(l10nPt.groupInviteCopied), findsOneWidget);
     });
 
-    testWidgets('compartilhar leva o texto com o nome e o código', (
+    // S103 (docs/testes-referencia.md, seção 16.5): o texto da fatia 8, com
+    // o link e o código no fim (docs/copy.md, 12.4).
+    testWidgets('S103: compartilhar leva o texto com o link e o código', (
       tester,
     ) async {
       h.group(quinta);
@@ -201,14 +203,14 @@ void main() {
       await tester.tap(buttonWithText<FilledButton>(l10nPt.groupInviteShare));
       await tester.pumpAndSettle();
 
-      verify(
-        () => h.sharer.shareText(
-          l10nPt.groupInviteShareText(quintaName, quintaCode),
-        ),
-      ).called(1);
+      const link = 'https://convite.voleiin.com.br/g/$quintaCode';
+      final text = l10nPt.groupInviteShareText(quintaName, link, quintaCode);
+      verify(() => h.sharer.shareText(text)).called(1);
       expect(
-        l10nPt.groupInviteShareText(quintaName, quintaCode),
-        endsWith(': $quintaCode'),
+        text,
+        'Entre no grupo $quintaName no VoleiIn: $link\n'
+        'Se o link não abrir, no app toque em Grupos, depois em Entrar com '
+        'código, e use o código: $quintaCode',
       );
     });
   });
