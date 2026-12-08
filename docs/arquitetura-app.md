@@ -76,11 +76,13 @@ app/integration_test/       # fluxos de ponta a ponta no emulador
 | `firebase_core`, `firebase_messaging` | Token do FCM e o push tocado (fatia 7). O app usa o token de registro (`getToken`), o alvo da `send-push`, e não o FID do `register()` do `firebase_messaging` 17. Sem o Firebase iniciado (testes de integração), a camada `core/push/` não faz nada |
 | `flutter_local_notifications` | Mostra o push que chega com o app aberto e cria o canal `voleiin` (fatia 7). Pede o desugaring e o `compileSdk` 37 no Gradle |
 | `app_links` | Entra na fatia 8 (`stacks.md`, 3.1) |
+| `firebase_crashlytics` | Falhas do build de release, sem dado pessoal (lançamento, ADR 0021). Com o plugin `com.google.firebase.crashlytics` no Gradle, que envia o mapeamento do R8 |
+| `flutter_launcher_icons` (dev) | Gera o ícone adaptativo (frente, fundo e monocromático) a partir dos PNGs do responsável (lançamento, `docs/ui/referencias/lancamento/identidade-visual.md`). Só roda à mão, quando o ícone muda |
 | `http` | Já vem com `supabase_flutter`; declarada porque a conversão de erros cita `ClientException` (seção 7) |
 | `mocktail` (dev) | Dublês nos testes |
 | `flutter_lints` (dev) | Regras do `dart analyze` |
 
-**Pacote novo** precisa de motivo, de custo zero e de entrada nesta tabela antes de ir para o `pubspec.yaml`. Fora da lista: `riverpod_generator` (ver seção 5), `google_fonts` (fontes vão como asset), `shared_preferences` (o app não guarda dados no aparelho, RNF07), `connectivity_plus` (a falta de conexão é detectada pelo erro da chamada, seção 7).
+**Pacote novo** precisa de motivo, de custo zero e de entrada nesta tabela antes de ir para o `pubspec.yaml`. Fora da lista: `flutter_markdown` e seus *forks* (os textos legais usam um leitor próprio do Markdown simples de `docs/legal/README.md`, D14), `riverpod_generator` (ver seção 5), `google_fonts` (fontes vão como asset), `shared_preferences` (o app não guarda dados no aparelho, RNF07), `connectivity_plus` (a falta de conexão é detectada pelo erro da chamada, seção 7).
 
 ## 4. Modelos (`domain`)
 

@@ -1,0 +1,61 @@
+name: Bug do teste
+description: Um problema encontrado no teste fechado do VoleiIn (docs/release.md, seção 8).
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **O repositório é público.** Não escreva nome, telefone, chave Pix, e-mail nem valores de pessoas reais. Na captura de tela, cubra esses dados antes de anexar.
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Gravidade
+      description: Tabela do docs/plano-lancamento.md, seção 8.
+      options:
+        - "Bloqueante: valor errado, dado visível a quem não devia, falha ao abrir, comprovante aprovado indevidamente"
+        - "Alta: push que não chega, tela que não atualiza, texto cortado"
+        - "Baixa: ajuste visual ou de texto"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versão do app
+      description: A do App Tester ou da Play (por exemplo, 1.0.1).
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Aparelho e Android
+      placeholder: "motorola edge 60 pro, Android 16"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Passo a passo
+      description: O que foi feito, na ordem, até o problema aparecer.
+      placeholder: |
+        1. Abri o jogo de quinta
+        2. Toquei em Concluir jogo
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: O que era esperado e o que aconteceu
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Captura ou registro
+      description: Captura de tela com os dados pessoais cobertos, ou o identificador da falha no Crashlytics.
+  - type: input
+    id: when
+    attributes:
+      label: Quando aconteceu
+      description: Data e hora aproximadas (Fortaleza), para achar nos logs.

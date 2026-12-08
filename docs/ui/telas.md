@@ -249,7 +249,9 @@ Mantém tudo da seção 4.1 e acrescenta:
 
 ### 5.6 Texto de um documento (`/terms/:document`)
 
-Barra superior interna com voltar e o rótulo do documento como título. O corpo rola. **Provisório até os textos jurídicos** (`plan-docs.md`, seção 6.1): o corpo tem uma frase do ARB dizendo que o texto definitivo chega antes do lançamento. Quando os textos existirem, eles entram como arquivos do app, e esta seção é atualizada. `:document` é o valor do enum (`terms_of_use` ou `privacy_policy`). Outro valor mostra o estado "não encontrado".
+Barra superior interna com voltar e o rótulo do documento como título. O corpo rola. `:document` é o valor do enum (`terms_of_use` ou `privacy_policy`). Outro valor mostra o estado "não encontrado".
+
+**Texto definitivo** (lançamento, sessão L2; decisões D14 e D15 do `plano-lancamento.md`): o corpo é o arquivo `app/assets/legal/<document>.md`, cópia de `docs/legal/<document>.md`, desenhado por um leitor próprio do Markdown simples de `docs/legal/README.md`, sem pacote novo: o título (`#`) não se repete no corpo, porque já está na barra; a linha da versão vira o subtítulo, em `body.s` e `onSurfaceVariant`; `##` e `###` usam `title.m` e `title.s`; parágrafos e itens de lista, `body.m`, com 16 de margem lateral e 12 entre blocos. O arquivo é lido do pacote do app, sem internet. Até a L2, o corpo é a frase provisória `termsPlaceholderBody`, que sai do ARB junto.
 
 ### 5.7 Meu perfil (`/profile`)
 
@@ -1360,10 +1362,10 @@ Decisões de 02/12/2026. A fatia 8 faz o link do WhatsApp abrir o app no grupo o
 
 **Conteúdo, de cima para baixo:**
 
-1. O logo `VoleiIn` em texto (`design-system.md`, 7.17).
+1. O logo `VoleiIn` em texto (`design-system.md`, 7.17); no lançamento, o logo desenhado pelo responsável (D16).
 2. O título: `webInviteGroupTitle` (grupo) ou `webInviteGameTitle` (jogo).
 3. A frase `webInviteBody`: o VoleiIn organiza os jogos, a lista e o rateio do grupo.
-4. Botão principal **Baixar na Google Play**, que abre `https://play.google.com/store/apps/details?id=br.com.voleiin`.
+4. Botão principal **Baixar na Google Play**, que abre `https://play.google.com/store/apps/details?id=br.com.voleiin`. **Até a fase da Google Play** (`release.md`, seção 1), o botão sai, e no lugar dele fica um aviso em linha com `webInviteTesting`: o app está em teste, e o convite de testador vem pelo responsável. A frase `webInviteTapAgain` continua, porque o testador que instala pelo Firebase também precisa tocar de novo no link.
 5. A frase `webInviteTapAgain`: depois de instalar, tocar de novo no link do convite, que passa a abrir o app.
 6. **Só no convite de grupo:** a frase `webInviteGroupCode`, com o caminho Grupos → Entrar com código, o código em destaque, como na sheet do grupo (6.5), e o botão de contorno **Copiar código**. **O convite de jogo não mostra o código** (decisão de 02/12/2026): o app não tem onde digitar código de jogo, e o caminho é tocar de novo no link.
 7. **Fora do Android** (iPhone, computador), pelo `navigator.userAgent`: um aviso em linha no topo, com a frase `webInviteAndroidOnly`. O resto da página continua igual.
@@ -1374,6 +1376,39 @@ Decisões de 02/12/2026. A fatia 8 faz o link do WhatsApp abrir o app no grupo o
 | Copiar código | Copia pelo `navigator.clipboard` e troca o rótulo do botão por **Código copiado** por 2 s |
 | O app instalado e o domínio verificado | O Android abre o app direto, e a página não aparece (11.1) |
 
+8. **Rodapé** (lançamento): os links **Termos de Uso** e **Política de Privacidade**, para `/termos` e `/privacidade` (seção 12.1), em `body.s`.
+
 ### 11.7 Testes da fatia 8
 
 Os cenários estão em `testes-referencia.md`, seção 16, além do Q05, que deixa de recusar `kind: game`.
+
+## 12. Lançamento
+
+Decisões de 03/12/2026 (D9, D11) e 08/12/2026 (D13 a D16), no `plano-lancamento.md`, seção 3. As telas do app não mudam, salvo o texto definitivo da `/terms/:document` (5.6), o logo no login e no cadastro (D16, `design-system.md`, 7.17) e a página de convite na fase de teste (11.6). Os textos estão no `docs/copy.md`, seção 13.
+
+### 12.1 Páginas públicas (`voleiin.com.br`)
+
+Ficam na pasta `web/`, no mesmo projeto do Cloudflare Pages da página de convite, com a mesma aparência (11.6: modo escuro, coluna de até 420 px, as cores, as fontes e o logo do app) e o mesmo rodapé. Estáticas, sem chamada a servidor. O projeto atende os dois domínios: `/termos` também abre em `convite.voleiin.com.br`, sem problema.
+
+| Endereço | Conteúdo |
+|----------|----------|
+| `/` | A página genérica do convite (11.6): o logo, `webInviteBody`, o aviso de teste (ou o botão da Play) e o rodapé. Não há página inicial à parte |
+| `/termos` | Os Termos de Uso: `web/legal.js` lê `web/legal/terms_of_use.md` e o desenha com as mesmas regras do app (5.6; `docs/legal/README.md`), com o título e a linha da versão no topo |
+| `/privacidade` | A Política de Privacidade, do mesmo jeito, com `web/legal/privacy_policy.md` |
+| `/excluir-conta` | Como excluir a conta (12.2) |
+
+- `/termos`, `/privacidade` e `/excluir-conta` são pastas com `index.html` (ou reescritas no `_redirects`, com código 200, como os convites), sem redirecionamento: a Google Play pede um endereço que abra direto.
+- Se o arquivo `.md` não carregar, a página mostra `webLegalLoadError` com o contato.
+
+### 12.2 Excluir conta (`/excluir-conta`)
+
+**Objetivo:** o endereço web de exclusão de conta que a Google Play exige de apps com conta, além do fluxo no app (RF13, 9.6). A página explica; não exclui nada.
+
+**Conteúdo, de cima para baixo:**
+
+1. O logo e o título `webDeleteTitle`.
+2. **Pelo app:** os passos, em lista numerada (`webDeleteSteps`): abrir o VoleiIn, tocar na aba Perfil, tocar em Excluir conta e confirmar.
+3. **Quando não dá para excluir ainda:** os bloqueios da RN103, em lista (`webDeleteBlocks`).
+4. **O que acontece:** o que é apagado e o que fica anonimizado (RN104; `stacks.md`, 13.2), em duas listas (`webDeleteRemoved`, `webDeleteKept`), e o prazo dos arquivos de comprovante (RN91).
+5. **Sem acesso ao app:** a frase `webDeleteContact`: quem esqueceu a senha a recupera no login (5.4) e exclui pelo app; quem não quer ou não consegue reinstalar escreve do e-mail da conta para o `contato@voleiin.com.br`, escrito por extenso. A Play exige que o pedido seja possível sem reinstalar o app. O responsável atende pela mesma `delete_account`, chamada pela sessão simulada no SQL, como nos M11 a M13, sem função nova: os bloqueios da RN103 valem, e a resposta diz o que falta resolver (`release.md`, seção 8).
+6. O rodapé.

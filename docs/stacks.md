@@ -17,8 +17,9 @@
 | Leitura de comprovantes | LLM com visão (Claude API), com validação determinística em código |
 | Tarefas agendadas | `pg_cron` + Edge Functions |
 | Deep links e convites | App Links (Android) próprios |
-| Hospedagem da página de convite | Cloudflare Pages, em subdomínio do domínio próprio |
-| Observabilidade | Logs nativos do Supabase (ferramenta dedicada adiada) |
+| Hospedagem da página de convite e dos textos legais | Cloudflare Pages: `convite.voleiin.com.br` e `voleiin.com.br`, com o DNS na Cloudflare (D13 do `plano-lancamento.md`) |
+| Observabilidade | Firebase Crashlytics no app; logs nativos do Supabase nas Edge Functions (ADR 0021) |
+| Distribuição | Firebase App Distribution no teste fechado; Google Play depois da banca do TCC (`release.md`) |
 | CI/CD e ambientes | GitHub Actions + Supabase CLI |
 | Testes | Pirâmide completa (unitário, widget, banco, functions e integração) |
  
@@ -39,6 +40,8 @@
 | Copiar chave Pix | `Clipboard` (nativo do Flutter) | RF45, RF77 |
 | Abrir o Maps, o discador e o WhatsApp | `url_launcher` (entra na fatia 4) | RF28, RF101 |
 | Push no aparelho | `firebase_core`, `firebase_messaging`, `flutter_local_notifications` | RF88 |
+| Falhas do app | `firebase_crashlytics` (lançamento, ADR 0021) | — |
+| Ícone do app | `flutter_launcher_icons` (dev, lançamento) | — |
 | Gerenciamento de estado | `flutter_riverpod` | Todos |
 | Modelos imutáveis e JSON | `freezed` + `json_serializable` | Todos |
 | Textos da interface e formatação | `flutter_localizations` + `intl` (`flutter gen-l10n`) | Todos |
@@ -162,6 +165,7 @@ Cada feature segue: `data` (repositórios e acesso ao Supabase), `domain` (model
 | Peça | Detalhe | Requisitos |
 |------|---------|------------|
 | Endereços | `https://convite.voleiin.com.br/g/<codigo>` (grupo) e `https://convite.voleiin.com.br/j/<codigo>` (jogo) | RF15, RF43 |
+| Distribuição em teste | Até a Google Play, o botão da loja dá lugar à frase de que o app está em teste e de que o convite de testador vem pelo responsável (`telas.md`, 11.6) | — |
 | Android | Arquivo `/.well-known/assetlinks.json` e *intent filters* com `autoVerify` | RF16, RF48 |
 | App | `app_links` captura o link e o `go_router` abre a tela de entrada no grupo ou no jogo | RF16, RF48 |
 | Página de fallback | Página estática com o botão da Google Play. No convite de grupo, mostra o código; no de jogo, pede para tocar de novo no link depois de instalar, sem o código, porque o app não tem onde digitar código de jogo (decisão de 02/12/2026). Se for aberta em um aparelho que não seja Android (iPhone ou computador), exibe um aviso de que o app está disponível apenas para Android por enquanto | RF15, RF43 |
@@ -178,7 +182,7 @@ Cada feature segue: `data` (repositórios e acesso ao Supabase), `domain` (model
  
 | Item | Configuração |
 |------|--------------|
-| Domínio | Subdomínio do domínio próprio (`convite.voleiin.com.br`), apontado por CNAME para o projeto no Cloudflare Pages. Usar o domínio raiz exigiria mover o DNS inteiro para a Cloudflare |
+| Domínio | `convite.voleiin.com.br` (convites) e, no lançamento, `voleiin.com.br` (`/termos`, `/privacidade` e `/excluir-conta`, D9), no mesmo projeto. O domínio raiz exige o DNS do domínio na Cloudflare: os nameservers vão para lá, e o Registro.br continua como registrador (D13, `setup.md`, 10.2) |
 | Conteúdo | Página estática de fallback e `/.well-known/assetlinks.json` |
 | Rotas de convite | `/g/<codigo>` e `/j/<codigo>` servem a mesma página, que lê o código e mostra o botão da loja |
 | Deploy | Repositório no GitHub conectado ao Cloudflare Pages, com publicação automática a cada *merge* na branch principal. Sem passo de build: a pasta publicada é `web/` (`setup.md`, 10.1) |
@@ -186,15 +190,15 @@ Cada feature segue: `data` (repositórios e acesso ao Supabase), `domain` (model
 **Cuidados:**
 - O arquivo de verificação deve ser servido por HTTPS, **sem redirecionamento**, ou o Android não valida o domínio.
 - O domínio de cada App Link (nos *intent filters*) deve ser exatamente o subdomínio escolhido, em todos os ambientes.
-- Uso comercial no plano gratuito: conferir os termos da Cloudflare antes do lançamento, já que o app envolve cobranças entre usuários.
-## 9. Observabilidade (fase inicial)
+- Uso comercial no plano gratuito: conferir os termos da Cloudflare antes do lançamento, já que o app envolve cobranças entre usuários (responsável, `plano-lancamento.md`, 5.1).
+## 9. Observabilidade
  
-Decisão de adiar uma ferramenta dedicada de monitoramento. Nesta fase:
+No app, o **Firebase Crashlytics**, só no build de release e sem dado pessoal (ADR 0021, que substitui o 0009). No servidor:
  
 - **Logs e métricas** pelo painel do Supabase (Auth, Postgres, Storage e Edge Functions).
 - **Advisors do Supabase** para checar segurança (RLS) e performance (índices) a cada mudança de schema.
 - **Logs estruturados nas Edge Functions** (JSON com evento, identificadores e resultado), em especial nas de comprovantes, push e tarefas agendadas. Isso facilita adotar uma ferramenta depois, sem refatorar.
-**Gatilho para revisitar:** os primeiros usuários reais em produção, ou qualquer incidente que o log nativo não ajude a investigar. A candidata natural é o Sentry, que cobre o app Flutter e as Edge Functions.
+**Gatilho para revisitar:** um incidente nas Edge Functions que o log nativo não ajude a investigar, ou o uso crescer além do teste fechado (`requisitos-nao-funcionais.md`, seção 11).
  
 ## 10. CI/CD e ambientes
  
@@ -203,7 +207,7 @@ Decisão de adiar uma ferramenta dedicada de monitoramento. Nesta fase:
 | Ambiente | Supabase | App |
 |----------|----------|-----|
 | **Local** (desenvolvimento e homologação) | Supabase local (`supabase start`) | Build de debug no emulador |
-| **Produção** | Projeto `VoleiIn` (o do v0, limpo na fatia 1) | Google Play |
+| **Produção** | Projeto `VoleiIn` (o do v0, limpo na fatia 1) | Firebase App Distribution até a banca do TCC; Google Play depois (`release.md`, seção 1) |
  
 Não há projeto remoto de homologação (ADR 0011). O app é um só, `br.com.voleiin`, sem *flavors*, e o ambiente é escolhido por `--dart-define-from-file`, sem chaves fixas no código (ADR 0012). Detalhes em `setup.md`.
  
@@ -213,7 +217,8 @@ Não há projeto remoto de homologação (ADR 0011). O app é um só, `br.com.vo
 |---------|------------|
 | *Pull request* | `dart analyze`, `flutter test`, formatação, validação das migrações (`supabase db lint` e aplicação em banco limpo), `supabase test db` e `deno test`. Os testes Deno, que falam com o Supabase de pé (Storage, concorrência e as Edge Functions servidas pelo `supabase start`), rodam no job do banco, depois do `supabase db reset`. O job das Edge Functions roda formatação, lint e checagem de tipos |
 | *Merge* na branch principal | Nada no Supabase. Publicação da página de convite no Cloudflare Pages |
-| Deploy (disparo manual) | Migrações e functions em **produção**, mais build assinado do app (Android App Bundle). O disparo é a aprovação manual e exige o ensaio da migração (`setup.md`, seção 9.2) |
+| Release (`release.yml`, disparo manual) | **Só o build** do app, assinado com a chave de release dos *secrets*: o APK (Firebase) e o AAB (Play) como artefatos (D6 do `plano-lancamento.md`). Migrações e Edge Functions continuam à mão, com o ensaio (`setup.md`, 9.2; `release.md`, seção 4) |
+| Agendado, semanal | Uma consulta leve à API pública da produção, para o plano grátis não pausar o projeto (D7). Sem dado pessoal na saída |
  
 ### 10.3 Regras de trabalho
  
@@ -255,7 +260,7 @@ Resumo de quem vê o quê, implementado por RLS no banco, não apenas na interfa
  
 ## 13. Segurança e conformidade (LGPD)
  
-> Esta seção descreve decisões técnicas. Prazos, bases legais e textos devem ser validados com assessoria jurídica antes do lançamento.
+> Esta seção descreve decisões técnicas. Os textos legais são escritos pelo responsável, sem assessoria jurídica (D10, risco aceito na seção 14), em `docs/legal/`.
  
 ### 13.1 Retenção de comprovantes (RF87)
  
@@ -269,7 +274,7 @@ Resumo de quem vê o quê, implementado por RLS no banco, não apenas na interfa
  
 - A exclusão só é permitida sem valores a pagar ou a receber Pendentes ou Em análise, e se o usuário não for o último admin de um grupo nem o único admin ou o recebedor de um jogo Aberto ou Confirmado, nem estiver num jogo ainda não concluído que possa lhe gerar valor (RF13, RN103).
 - **Anonimizados:** nome, apelido, foto, telefone, chave Pix e e-mail, tanto em `auth.users` quanto no perfil. Os arquivos de foto são apagados do Storage.
-- **Mantidos:** histórico de jogos, presenças, multas, valores e comprovantes, associados a um perfil anônimo, com o nome `Usuário removido`. O nome e a chave do recebedor lidos num comprovante fazem parte do registro guardado (RN91) e entram na revisão jurídica (seção 14).
+- **Mantidos:** histórico de jogos, presenças, multas, valores e comprovantes, associados a um perfil anônimo, com o nome `Usuário removido`. O nome e a chave do recebedor lidos num comprovante fazem parte do registro guardado (RN91), o que a Política de Privacidade informa (`docs/legal/privacy_policy.md`, seção 7; risco aceito na seção 14).
 - Os tokens de push, as preferências de notificação, as identidades de login e as sessões são apagados. O e-mail fica livre para uma conta nova, sem ligação com a antiga.
 - A operação roda em uma função do servidor, em transação única, e é registrada em log de auditoria sem dados pessoais.
 ### 13.3 Privacidade e consentimento
@@ -295,7 +300,14 @@ Resumo de quem vê o quê, implementado por RLS no banco, não apenas na interfa
  
 | Item | Responsável | Quando |
 |------|-------------|--------|
-| Revisão jurídica dos termos, da política de privacidade e dos prazos de LGPD, incluindo a guarda sem prazo dos dados extraídos dos comprovantes | Assessoria jurídica | Antes do lançamento |
-| Confirmar que o plano gratuito do Cloudflare Pages permite uso comercial | Produto | Antes do lançamento |
-| Conferir os termos de retenção e uso de dados da Claude API | Produto | Antes do lançamento |
-| Escolher a ferramenta de observabilidade (candidata: Sentry) | Técnico | Após os primeiros usuários |
+| Confirmar que o plano gratuito do Cloudflare Pages permite uso comercial | Responsável | Antes do teste fechado (`plano-lancamento.md`, 5.1) |
+| Conferir os termos de retenção e uso de dados da Claude API | Responsável | Antes do teste fechado, com o resultado na Política de Privacidade |
+
+**Riscos aceitos** (decisões de 03/12/2026, `plano-lancamento.md`, seção 3):
+
+| Risco | Decisão | O que reduz o risco |
+|-------|---------|---------------------|
+| Termos, política e prazos de LGPD sem revisão jurídica, incluindo a guarda sem prazo dos dados lidos dos comprovantes | D10: o responsável escreve com o Claude, por ser um TCC | O conteúdo mínimo do `plan-docs.md`, 6.1; o público pequeno do teste fechado; revisão possível antes da Google Play |
+| Sem backup do banco (RNF09) | D12: continua sem backup | A cópia do ensaio antes de cada migração (`setup.md`, 9.2); correção sempre por migração nova (`release.md`, seção 6) |
+
+**Resolvidas:** a ferramenta de observabilidade (Crashlytics, ADR 0021) e a revisão jurídica (D10, acima).
