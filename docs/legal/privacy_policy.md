@@ -1,6 +1,6 @@
 # Política de Privacidade do VoleiIn
 
-Versão 1.0 · em vigor desde [A ESCREVER: data da primeira versão distribuída]
+Versão 1.0 · em vigor desde 17/12/2026
 
 Esta Política explica quais dados pessoais o VoleiIn trata, para quê, com quem eles são compartilhados, por quanto tempo ficam guardados e como você exerce seus direitos, conforme a Lei Geral de Proteção de Dados Pessoais (Lei nº 13.709/2018, LGPD).
 

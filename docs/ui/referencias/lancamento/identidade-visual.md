@@ -55,7 +55,7 @@ O responsável entregou dois vetores, no lugar dos oito PNGs: `icon.svg` (1024 �
 - **Fundo do ícone:** `#192853` (`surface`), não o `#0F1833`. A cor é da paleta e destaca o ícone sobre o fundo do app e da tela de abertura.
 - **Logo:** legível em 160 px sobre `#0F1833`.
 
-**O que o agente gera na L2, a partir dos vetores** (por script, sem mudar o desenho):
+**O que o agente gera na L2, a partir dos vetores** (`scripts/brand-assets.mjs`, sem mudar o desenho; rodar de novo quando o desenho mudar, e depois `dart run flutter_launcher_icons` em `app/`):
 
 | Item do briefing | Como sai |
 |------------------|----------|

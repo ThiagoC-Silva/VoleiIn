@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0F1833">
+<title>Política de Privacidade do VoleiIn</title>
+<!-- Texto legal (docs/ui/telas.md, 12.1). O texto vem de /legal/*.md, cópia de docs/legal/ (scripts/sync-legal.sh). Textos da página: docs/copy.md, 13.1. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800&family=Roboto:wght@400;700&display=swap">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+  <a href="/"><img class="logo" src="/logo.svg" alt="VoleiIn" width="160" height="38"></a>
+
+  <article class="doc" id="doc" aria-live="polite"></article>
+  <p class="small" id="loading">Carregando…</p>
+  <p class="small" id="load-error" role="alert" hidden>Não foi possível carregar o documento. Tente de novo em alguns minutos ou escreva para contato@voleiin.com.br.</p>
+
+  <footer>
+    <a href="/termos">Termos de Uso</a>
+    <a href="/privacidade">Política de Privacidade</a>
+  </footer>
+</main>
+<script type="module">
+  import { renderLegalPage } from "/legal.js";
+
+  renderLegalPage(document, window.location, (url) => fetch(url));
+</script>
+</body>
+</html>

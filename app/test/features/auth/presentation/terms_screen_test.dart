@@ -140,7 +140,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(h.location, '/terms/${LegalDocument.privacyPolicy.value}');
-    expect(find.text(l10nPt.termsPlaceholderBody), findsOneWidget);
+    // O texto definitivo, do pacote do app (telas.md, 5.6).
+    expect(find.text('1. Quem cuida dos seus dados'), findsOneWidget);
+    expect(find.textContaining('Versão 1.0 · em vigor desde'), findsOneWidget);
 
     await tester.tap(find.byTooltip(l10nPt.commonBack));
     await tester.pumpAndSettle();

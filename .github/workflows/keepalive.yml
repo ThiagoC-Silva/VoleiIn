@@ -1,0 +1,31 @@
+# Contra a pausa do plano grátis do Supabase (D7 do plano-lancamento.md;
+# stacks.md, 10.2): uma consulta leve à API pública da produção, toda semana.
+# Sem login, o papel anon não lê nada (rls-matriz.md): a resposta é um "sem
+# permissão", que mesmo assim passa pelo banco. A saída mostra só o código
+# HTTP, sem corpo e sem dado pessoal.
+name: keepalive
+
+on:
+  schedule:
+    - cron: "17 12 * * 1" # segunda, 09:17 em Fortaleza
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    name: Consulta semanal
+    runs-on: ubuntu-latest
+    steps:
+      - name: API da produção
+        env:
+          PUBLISHABLE_KEY: ${{ secrets.PROD_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          test -n "$PUBLISHABLE_KEY"
+          status=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 \
+            -H "apikey: $PUBLISHABLE_KEY" \
+            "https://zmokpmovphikmobynssy.supabase.co/rest/v1/profiles?select=id&limit=1")
+          echo "HTTP $status"
+          # 200, 401 ou 403: o banco respondeu. Outro código (como 540, projeto
+          # pausado) falha o job e avisa o responsável por e-mail.
+          case "$status" in 200|401|403) ;; *) exit 1 ;; esac

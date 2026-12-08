@@ -150,12 +150,12 @@ jobs:
       - name: Tipos
         run: deno check preview-invite/index.ts process-receipt/index.ts process-receipt/live.ts storage-cleanup/index.ts send-push/index.ts _tests/claude_stub.ts _tests/fcm_stub.ts
 
-      # A página de convite (docs/ui/telas.md, 11.6): funções puras e arquivos
-      # estáticos, sem o Supabase (WP01 a WP05, docs/testes-referencia.md,
+      # As páginas de web/ (docs/ui/telas.md, 11.6 e 12): funções puras e arquivos
+      # estáticos, sem o Supabase (WP01 a WP09, docs/testes-referencia.md,
       # 16.4).
-      - name: Página de convite
+      - name: Páginas de web/
         working-directory: web
         run: |
-          deno fmt --check invite.js invite_test.js
-          deno lint invite.js invite_test.js
-          deno test --allow-read invite_test.js
+          deno fmt --check invite.js invite_test.js legal.js legal_test.js
+          deno lint invite.js invite_test.js legal.js legal_test.js
+          deno test --allow-read invite_test.js legal_test.js

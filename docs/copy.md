@@ -178,7 +178,6 @@ Comuns à confirmação do cadastro, à recuperação de senha e à troca de e-m
 | `termsAcceptButton` | Aceitar e continuar | Botão principal |
 | `termsDocumentTermsOfUse` | Termos de Uso | Rótulo de `terms_of_use` (`modelo-dados.md`, seção 3) |
 | `termsDocumentPrivacyPolicy` | Política de Privacidade | Rótulo de `privacy_policy` |
-| `termsPlaceholderBody` | O texto definitivo deste documento chega antes do lançamento do app. | Corpo provisório da `/terms/:document`. Sai do ARB e deste catálogo na sessão L2 do lançamento, quando o corpo passa a ser o arquivo de `docs/legal/` (`telas.md`, 5.6) |
 
 ### 6.6 Perfil, edição e chave Pix
 

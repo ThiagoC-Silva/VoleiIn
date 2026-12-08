@@ -1,6 +1,6 @@
 # Termos de Uso do VoleiIn
 
-Versão 1.0 · em vigor desde [A ESCREVER: data da primeira versão distribuída]
+Versão 1.0 · em vigor desde 17/12/2026
 
 Estes Termos explicam as regras para usar o VoleiIn. Ao aceitá-los no app, você concorda com eles e com a Política de Privacidade, que explica como seus dados são tratados.
 

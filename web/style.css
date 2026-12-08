@@ -1,0 +1,149 @@
+/* Estilo das páginas de web/ (docs/ui/telas.md, 11.6 e 12): só modo escuro,
+   com as cores e as fontes do app (docs/ui/design-system.md). */
+:root {
+  --bg: #0F1833;
+  --surface: #192853;
+  --outline: #2A3A68;
+  --on-surface: #ECF4F7;
+  --on-surface-variant: #A9B6D3;
+  --primary: #FFE14F;
+  --navy: #192853;
+  --info: #8EC5FF;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--on-surface); }
+body {
+  font-family: Roboto, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  display: flex;
+  justify-content: center;
+}
+[hidden] { display: none !important; }
+main {
+  width: 100%;
+  max-width: 420px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.icon {
+  font-family: 'Material Symbols Rounded';
+  font-weight: normal;
+  font-style: normal;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+  direction: ltr;
+  flex-shrink: 0;
+  -webkit-font-feature-settings: 'liga';
+  font-feature-settings: 'liga';
+}
+.notice {
+  background: var(--surface);
+  border-radius: 20px;
+  padding: 12px 14px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font-size: 14px;
+  line-height: 20px;
+}
+.notice-square {
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  background: var(--info);
+  color: var(--navy);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 21px;
+}
+.intro { display: flex; flex-direction: column; gap: 12px; padding-top: 4px; }
+.square {
+  width: 64px;
+  height: 64px;
+  border-radius: 20px;
+  background: var(--primary);
+  color: var(--navy);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 33px;
+}
+h1 {
+  margin: 0;
+  font-family: Montserrat, system-ui, sans-serif;
+  font-weight: 800;
+  font-size: 28px;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+p { margin: 0; color: var(--on-surface-variant); text-wrap: pretty; }
+.body { font-size: 16px; line-height: 24px; }
+.small { font-size: 14px; line-height: 20px; }
+.steps { font-size: 15px; line-height: 22px; }
+.steps b { color: var(--on-surface); }
+.button {
+  min-height: 56px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 18px;
+  font: 700 16px/1.2 Roboto, system-ui, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+}
+.button .icon { font-size: 22px; }
+.primary { background: var(--primary); color: var(--navy); border: 0; }
+.outlined {
+  background: transparent;
+  color: var(--on-surface);
+  border: 1.5px solid var(--outline);
+  width: 100%;
+}
+.button:focus-visible { outline: 3px solid var(--info); outline-offset: 2px; }
+hr { width: 100%; height: 1px; margin: 0; border: 0; background: var(--outline); }
+.group-code { display: flex; flex-direction: column; gap: 20px; }
+.code {
+  background: var(--surface);
+  border-radius: 18px;
+  padding: 20px 12px;
+  text-align: center;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.logo { display: block; width: 160px; height: auto; }
+footer {
+  margin-top: 12px;
+  padding-top: 20px;
+  border-top: 1px solid var(--outline);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  font-size: 12px;
+  line-height: 16px;
+}
+footer a { color: var(--on-surface-variant); }
+a { color: var(--primary); }
+/* Textos legais e Excluir conta (docs/ui/telas.md, 12.1 e 12.2) */
+.doc { display: flex; flex-direction: column; gap: 12px; }
+.doc h1 { margin-bottom: 0; }
+.doc h2 {
+  margin: 12px 0 0;
+  font-family: Montserrat, system-ui, sans-serif;
+  font-weight: 800;
+  font-size: 18px;
+  line-height: 1.3;
+}
+.doc h3 { margin: 4px 0 0; font-size: 15px; line-height: 1.4; }
+.doc p, .doc li { font-size: 14px; line-height: 20px; color: var(--on-surface-variant); }
+.doc ul, .doc ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+.doc .version { font-size: 12px; line-height: 16px; }

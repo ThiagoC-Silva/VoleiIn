@@ -117,7 +117,7 @@ class FirebasePushMessaging implements PushMessaging {
     _channelDescription = channelDescription;
     await _local.initialize(
       settings: const InitializationSettings(
-        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        android: AndroidInitializationSettings('@drawable/ic_notification'),
       ),
       onDidReceiveNotificationResponse: (response) {
         final open = _fromPayload(response.payload);
@@ -162,6 +162,8 @@ class FirebasePushMessaging implements PushMessaging {
           channelDescription: _channelDescription,
           importance: Importance.high,
           priority: Priority.high,
+          // primary (identidade-visual.md), como no push com o app fechado.
+          color: Color(0xFFFFE14F),
         ),
       ),
     );

@@ -1,11 +1,27 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // START: FlutterFire Configuration
     id("com.google.gms.google-services")
     // END: FlutterFire Configuration
+    // Crashlytics: envia o mapeamento do R8 no build de release (ADR 0021).
+    id("com.google.firebase.crashlytics")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// Chave de release (docs/release.md, seção 3): o key.properties fora do Git, na
+// máquina que faz o build, ou as variáveis do release.yml, vindas dos secrets.
+val keyProperties = Properties().apply {
+    val file = rootProject.file("key.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+
+fun releaseKey(property: String, env: String): String? =
+    keyProperties.getProperty(property) ?: System.getenv(env)
+
+val releaseStoreFile = releaseKey("storeFile", "ANDROID_KEYSTORE_PATH")
 
 android {
     namespace = "br.com.voleiin"
@@ -37,12 +53,37 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        create("release") {
+            if (releaseStoreFile != null) {
+                storeFile = file(releaseStoreFile)
+                storePassword = releaseKey("storePassword", "ANDROID_KEYSTORE_PASSWORD")
+                keyAlias = releaseKey("keyAlias", "ANDROID_KEY_ALIAS")
+                keyPassword = releaseKey("keyPassword", "ANDROID_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Sempre a chave de release, nunca a de debug: sem ela, o build
+            // para (abaixo). O R8 e a redução de recursos vêm ligados do Flutter.
+            signingConfig = signingConfigs.getByName("release")
         }
+    }
+}
+
+// Build de release sem a chave falha, em vez de sair assinado com outra
+// (docs/release.md, seção 3).
+gradle.taskGraph.whenReady {
+    val wantsRelease = allTasks.any {
+        it.project == project && it.name.contains("Release")
+    }
+    if (wantsRelease && releaseStoreFile == null) {
+        throw GradleException(
+            "Chave de release ausente: crie app/android/key.properties " +
+                "(docs/setup.md, 5.3) ou defina ANDROID_KEYSTORE_PATH.",
+        )
     }
 }
 
