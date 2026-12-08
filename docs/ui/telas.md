@@ -251,7 +251,7 @@ Mantém tudo da seção 4.1 e acrescenta:
 
 Barra superior interna com voltar e o rótulo do documento como título. O corpo rola. `:document` é o valor do enum (`terms_of_use` ou `privacy_policy`). Outro valor mostra o estado "não encontrado".
 
-**Texto definitivo** (lançamento, sessão L2; decisões D14 e D15 do `plano-lancamento.md`): o corpo é o arquivo `app/assets/legal/<document>.md`, cópia de `docs/legal/<document>.md`, desenhado por um leitor próprio do Markdown simples de `docs/legal/README.md`, sem pacote novo: o título (`#`) não se repete no corpo, porque já está na barra; a linha da versão vira o subtítulo, em `body.s` e `onSurfaceVariant`; `##` e `###` usam `title.m` e `title.s`; parágrafos e itens de lista, `body.m`, com 16 de margem lateral e 12 entre blocos. O arquivo é lido do pacote do app, sem internet. Até a L2, o corpo é a frase provisória `termsPlaceholderBody`, que sai do ARB junto.
+**Texto definitivo** (lançamento, sessão L2; decisões D14 e D15 do `plano-lancamento.md`): o corpo é o arquivo `app/assets/legal/<document>.md`, cópia de `docs/legal/<document>.md`, desenhado por um leitor próprio do Markdown simples de `docs/legal/README.md`, sem pacote novo: o título (`#`) não se repete no corpo, porque já está na barra; a linha da versão vira o subtítulo, em `body.s` e `onSurfaceVariant`; `##` e `###` usam `title.m` e `title.s`; parágrafos e itens de lista, `body.m`, com 16 de margem lateral e 12 entre blocos. O arquivo é lido do pacote do app, sem internet. Os itens de lista levam um marcador `•`, e as seções ganham 20 de espaço acima.
 
 ### 5.7 Meu perfil (`/profile`)
 
@@ -1392,7 +1392,7 @@ Ficam na pasta `web/`, no mesmo projeto do Cloudflare Pages da página de convit
 
 | Endereço | Conteúdo |
 |----------|----------|
-| `/` | A página genérica do convite (11.6): o logo, `webInviteBody`, o aviso de teste (ou o botão da Play) e o rodapé. Não há página inicial à parte |
+| `/` | A página genérica do convite (11.6): o logo, `webInviteBody`, o aviso de teste (ou o botão da Play) e o rodapé. Não há página inicial à parte: esta descreve o app e leva à política, como o Google pede da página inicial na verificação da marca |
 | `/termos` | Os Termos de Uso: `web/legal.js` lê `web/legal/terms_of_use.md` e o desenha com as mesmas regras do app (5.6; `docs/legal/README.md`), com o título e a linha da versão no topo |
 | `/privacidade` | A Política de Privacidade, do mesmo jeito, com `web/legal/privacy_policy.md` |
 | `/excluir-conta` | Como excluir a conta (12.2) |

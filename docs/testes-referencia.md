@@ -1457,6 +1457,17 @@ Deno test, em `web/invite_test.js`, sobre as funções puras de `web/invite.js` 
 | WP04 | `web/.well-known/assetlinks.json` | Leitura do arquivo | JSON válido, uma declaração com `delegate_permission/common.handle_all_urls`, `namespace = android_app`, `package_name = br.com.voleiin` e ao menos uma impressão digital, cada uma no formato `AA:BB:...` com 32 pares hexadecimais em maiúsculas |
 | WP05 | `web/_redirects` | Leitura do arquivo | Reescreve `/g/*` e `/j/*` para `/` com o código 200, e nenhuma regra alcança `/.well-known/` nem aponta para `/index.html` (a Cloudflare recusa esse destino como laço, decisão de 03/12/2026) |
 
+**Lançamento** (sessão L2; `docs/ui/telas.md`, seção 12), em `web/legal_test.js`, sobre `web/legal.js` e as páginas de `voleiin.com.br`:
+
+| ID | Entrada | Função ou arquivo | Resultado |
+|----|---------|-------------------|-----------|
+| WP06 | Um texto com título, versão, parágrafo em duas linhas, `##`, `###`, lista, fim de linha do Windows e sinais fora do formato | `parseLegal` | Os mesmos blocos do leitor do app (`docs/legal/README.md`): os sinais fora do formato ficam como texto |
+| WP07 | `web/legal/terms_of_use.md` e `privacy_policy.md` | `parseLegal` | Título terminado em "do VoleiIn", a linha `Versão X.Y · em vigor desde dd/mm/aaaa` e ao menos uma seção |
+| WP08 | `/termos`, `/privacidade/`, `/outra`; as três páginas | `legalPageModel` e leitura dos arquivos | O arquivo de cada documento; nulo em `/outra`; o `<title>` de `docs/copy.md`, 13.1 e 13.2 |
+| WP09 | `index.html` e as três páginas | Leitura dos arquivos | Logo, rodapé com `/termos` e `/privacidade` e o `style.css` em todas; o convite com `webInviteTesting` e sem o endereço da Play; a de exclusão com o `contato@` |
+
+**Textos no app** (sessão L2), em `flutter test`: `app/test/features/auth/domain/legal_markdown_test.dart` (o leitor, com as mesmas entradas do WP06) e `app/test/legal_documents_test.dart` (as três cópias de cada documento iguais byte a byte, a versão igual à da última migração de `current_terms_versions()` e nenhuma linha `> ` ou `[A ESCREVER`).
+
 ### 16.5 App
 
 **Funções puras**, teste unitário em `app/test/`:

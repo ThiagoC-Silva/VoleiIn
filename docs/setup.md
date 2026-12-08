@@ -164,11 +164,11 @@ O SMTP e o limite de e-mails por hora só são configurados pelo painel: o `supa
 | Segredo | Uso |
 |---------|-----|
 | `PROD_SUPABASE_PUBLISHABLE_KEY`, `GOOGLE_WEB_CLIENT_ID` | Gerar o `env/prod.json` no `release.yml`. A chave pública serve também à consulta semanal contra a pausa (D7 do `plano-lancamento.md`) |
-| `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` | Assinar o APK e o AAB no `release.yml` (`release.md`, seção 3) |
+| `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` | Assinar o APK e o AAB no `release.yml` (`release.md`, seção 3). Gravados pelo responsável em 08/12/2026 |
 
 O ref do projeto (`zmokpmovphikmobynssy`) e a URL não são segredo e ficam no workflow. **Não há** `SUPABASE_ACCESS_TOKEN` nem `SUPABASE_DB_PASSWORD` no GitHub: migrações e Edge Functions são publicadas à mão, com o ensaio (D6).
 
-**Na máquina que faz o build de release fora do CI:** `app/android/key.properties`, fora do Git, com `storeFile` (caminho absoluto do `.jks`, fora do repositório), `storePassword`, `keyAlias` e `keyPassword`. O `build.gradle.kts` lê esse arquivo ou, no CI, as variáveis dos *secrets*; sem nenhum dos dois, o build de release falha (`release.md`, seção 3).
+**Na máquina que faz o build de release fora do CI:** `app/android/key.properties`, fora do Git, com `storeFile` (caminho absoluto do `.jks`, fora do repositório), `storePassword`, `keyAlias` e `keyPassword`. O `build.gradle.kts` lê esse arquivo ou, no CI, as variáveis `ANDROID_KEYSTORE_PATH` (o `.jks` decodificado no disco temporário do job), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` e `ANDROID_KEY_PASSWORD`; sem nenhum dos dois, o build de release para com "Chave de release ausente" (`release.md`, seção 3). **Consequência:** o build da produção numa máquina sem o `key.properties` (a outra máquina, por exemplo) não sai mais assinado com a chave de debug; o build de debug não muda.
 
 ## 6. Supabase Auth e login com Google
 
@@ -239,6 +239,7 @@ Um projeto Firebase, `voleiin`, com um app Android `br.com.voleiin`. `flutterfir
 No mesmo projeto `voleiin`, sem custo (decisões D1 e D5 do `plano-lancamento.md`). Feito pelo responsável, no console do Firebase, antes da sessão L4.
 
 1. **Crashlytics:** em **Crashlytics**, ativar para o app `br.com.voleiin`. O resto (pacote, plugin do Gradle e o teste de falha forçada) é do agente, na sessão L2 (ADR 0021).
+   - **Teste da falha forçada:** `flutter build apk --release --dart-define-from-file=env/local.json --dart-define=CRASHLYTICS_TEST=true`, instalar no emulador e abrir: 5 s depois, o app lança um `StateError`, gravado como falha fatal e enviado ao abrir de novo. Com `adb shell setprop log.tag.FirebaseCrashlytics DEBUG`, o logcat mostra `Sending report through Google DataTransport`. Feito em 08/12/2026; o evento aparece no console em alguns minutos. Esse build nunca vai a ninguém.
 2. **App Distribution:** em **App Distribution**, aceitar os termos e, em **Testadores e grupos**, criar o grupo `testadores` com o e-mail da conta Google de cada testador (até 20 aparelhos, contando o do responsável, pela conta de distribuição limitada do Android Developer Console, `plano-lancamento.md`, 5.4).
 3. **Firebase CLI**, para distribuir pela linha de comando: o `firebase login` já foi feito na fatia 7 (seção 7). A distribuição está no `release.md`, seção 5.
 
