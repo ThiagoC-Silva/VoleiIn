@@ -190,7 +190,7 @@ Cada feature segue: `data` (repositórios e acesso ao Supabase), `domain` (model
 **Cuidados:**
 - O arquivo de verificação deve ser servido por HTTPS, **sem redirecionamento**, ou o Android não valida o domínio.
 - O domínio de cada App Link (nos *intent filters*) deve ser exatamente o subdomínio escolhido, em todos os ambientes.
-- Uso comercial no plano gratuito: conferir os termos da Cloudflare antes do lançamento, já que o app envolve cobranças entre usuários (responsável, `plano-lancamento.md`, 5.1).
+- Uso comercial no plano gratuito: conferido em 08/12/2026, o contrato do plano grátis não o restringe. A única restrição que toca o tema é não coletar dados de cartão de crédito num site do plano grátis, o que as páginas não fazem.
 ## 9. Observabilidade
  
 No app, o **Firebase Crashlytics**, só no build de release e sem dado pessoal (ADR 0021, que substitui o 0009). No servidor:
@@ -281,7 +281,7 @@ Resumo de quem vê o quê, implementado por RLS no banco, não apenas na interfa
  
 - Termos de Uso e Política de Privacidade aceitos no cadastro, com data, hora e versão do aceite registradas, e novo aceite quando a versão mudar (RF105).
 - A política deve informar quais dados são tratados (inclusive telefone, chave Pix e comprovantes) e a finalidade de cada um.
-- **Comprovantes e IA:** a política deve informar que o comprovante é enviado a um provedor de IA (Claude API) apenas para extrair os dados do pagamento, e que os dados extraídos ficam guardados no histórico do pagamento mesmo após a exclusão do arquivo. Antes do lançamento, conferir os termos de retenção e de uso de dados do provedor.
+- **Comprovantes e IA:** a política deve informar que o comprovante é enviado a um provedor de IA (Claude API) apenas para extrair os dados do pagamento, e que os dados extraídos ficam guardados no histórico do pagamento mesmo após a exclusão do arquivo. Conferido em 08/12/2026: pelos termos da API, a Anthropic não treina modelos com as entradas e as saídas e as apaga em até 30 dias, salvo exigência legal ou violação da política de uso (`docs/legal/README.md`).
 - Telefone e chave Pix são opcionais (RF10, RF11), com a visibilidade descrita na seção 12. A chave Pix não pode ser removida enquanto houver valores a receber (RN105).
 - O usuário deve poder consultar e corrigir seus dados (RF12) e excluí-los (RF13).
 ### 13.4 Proteção contra abuso
@@ -300,8 +300,7 @@ Resumo de quem vê o quê, implementado por RLS no banco, não apenas na interfa
  
 | Item | Responsável | Quando |
 |------|-------------|--------|
-| Confirmar que o plano gratuito do Cloudflare Pages permite uso comercial | Responsável | Antes do teste fechado (`plano-lancamento.md`, 5.1) |
-| Conferir os termos de retenção e uso de dados da Claude API | Responsável | Antes do teste fechado, com o resultado na Política de Privacidade |
+| Nenhuma pendência aberta | — | — |
 
 **Riscos aceitos** (decisões de 03/12/2026, `plano-lancamento.md`, seção 3):
 
@@ -310,4 +309,4 @@ Resumo de quem vê o quê, implementado por RLS no banco, não apenas na interfa
 | Termos, política e prazos de LGPD sem revisão jurídica, incluindo a guarda sem prazo dos dados lidos dos comprovantes | D10: o responsável escreve com o Claude, por ser um TCC | O conteúdo mínimo do `plan-docs.md`, 6.1; o público pequeno do teste fechado; revisão possível antes da Google Play |
 | Sem backup do banco (RNF09) | D12: continua sem backup | A cópia do ensaio antes de cada migração (`setup.md`, 9.2); correção sempre por migração nova (`release.md`, seção 6) |
 
-**Resolvidas:** a ferramenta de observabilidade (Crashlytics, ADR 0021) e a revisão jurídica (D10, acima).
+**Resolvidas:** a ferramenta de observabilidade (Crashlytics, ADR 0021), a revisão jurídica (D10, acima) e, em 08/12/2026, o uso comercial no plano grátis do Cloudflare Pages (o contrato não o restringe) e os termos de dados da Claude API (sem treino, apagados em até 30 dias), com as fontes no `docs/legal/README.md`.

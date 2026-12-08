@@ -1,104 +1,98 @@
 # Termos de Uso do VoleiIn
 
-Versão 1.0 · em vigor desde [A ESCREVER]
+Versão 1.0 · em vigor desde [A ESCREVER: data da primeira versão distribuída]
 
-> Esqueleto da sessão L1 (08/12/2026). Cada seção traz, em notas como esta, os fatos que o texto precisa cobrir e de onde vêm. Escreva o texto abaixo de cada título, em pt-BR, tratando por você (copy.md, seção 2), e apague todas as notas e os marcadores antes de publicar (README.md desta pasta). As referências (RN, RF) são só para quem escreve: não vão para o texto.
+Estes Termos explicam as regras para usar o VoleiIn. Ao aceitá-los no app, você concorda com eles e com a Política de Privacidade, que explica como seus dados são tratados.
 
-## 1. Quem somos e o que é o VoleiIn
+## 1. Quem oferece o VoleiIn
 
-> O VoleiIn é um app Android gratuito, sem anúncios, para grupos de vôlei de Parnaíba (PI). Organiza grupos, jogos e listas de presença, calcula a divisão do valor da quadra e as multas ao concluir o jogo, e acompanha os pagamentos por Pix entre os participantes, com leitura automática de comprovantes.
-> Quem oferece o app: o responsável, pessoa física, como trabalho de conclusão de curso. Nome e contato: [A ESCREVER]. Contato: contato@voleiin.com.br.
+O VoleiIn é um app para Android, gratuito e sem anúncios, que ajuda grupos de vôlei a organizar jogos e listas de presença, a dividir o valor da quadra e a acompanhar os pagamentos por Pix entre os participantes.
 
-[A ESCREVER]
+O app é oferecido por Thiago Carvalho da Silva, pessoa física, e foi desenvolvido como trabalho de conclusão do Curso Superior de Tecnologia em Análise e Desenvolvimento de Sistemas do Instituto Federal de Educação, Ciência e Tecnologia do Piauí (IFPI), Campus Parnaíba. O IFPI não opera o app e não responde por ele nem pelos dados tratados nele.
 
-## 2. Aceite e idade mínima
+Contato: contato@voleiin.com.br.
 
-> Usar o app exige aceitar estes Termos e a Política de Privacidade, na tela de aceite, logo depois do primeiro acesso. O aceite fica registrado com data, hora e versão (RF105).
-> Só para maiores de 18 anos (D11).
-> Quando a versão mudar, o app pede um novo aceite antes de continuar.
+## 2. Quem pode usar
 
-[A ESCREVER]
+- Você precisa ter 18 anos ou mais.
+- Você precisa aceitar estes Termos e a Política de Privacidade. O app pede o aceite logo depois do primeiro acesso e guarda a data, a hora e a versão aceita.
+- Quando um dos documentos mudar, o app pede um novo aceite antes de você continuar.
 
 ## 3. O VoleiIn não processa pagamentos
 
-> Ponto central. O app não recebe, não guarda e não transfere dinheiro. O pagamento é um Pix feito pela pessoa, no app do banco dela, direto para a chave Pix do recebedor do jogo.
-> O app só registra quanto cada um deve, mostra a chave Pix do recebedor e guarda o comprovante enviado.
-> Não há reembolso pelo app nem intermediação de disputa: acertos e desacordos são entre os participantes e os admins do grupo ou do jogo.
+O VoleiIn não recebe, não guarda e não transfere dinheiro. Todo pagamento é um Pix que você faz no app do seu banco, direto para a chave Pix de quem recebe pelo jogo.
 
-[A ESCREVER]
+O app só registra quanto cada pessoa deve, mostra a chave Pix de quem recebe e guarda os comprovantes enviados. Não há reembolso, estorno ou intermediação pelo app: acertos e desacordos sobre valores são resolvidos entre os participantes e os admins do grupo ou do jogo.
 
 ## 4. Sua conta
 
-> Cadastro por e-mail com código de confirmação, ou pelo Google.
-> A pessoa é responsável pelos dados que informa (nome, apelido, foto, telefone, chave Pix) e por manter o acesso seguro.
-> A chave Pix deve ser da própria pessoa. Ela não pode ser removida enquanto houver valor a receber ou jogo Aberto ou Confirmado em que a pessoa é a recebedora (RN105).
-
-[A ESCREVER]
+- Você pode criar a conta com e-mail e senha, confirmando o e-mail com um código, ou entrar com sua conta Google.
+- Informe dados verdadeiros. Nome, apelido, foto, telefone e chave Pix são de sua responsabilidade.
+- Cadastre só uma chave Pix que seja sua.
+- Guarde sua senha. O que for feito na sua conta é considerado feito por você.
+- A chave Pix pode ser trocada a qualquer momento, mas não pode ser removida enquanto você for quem recebe por um jogo aberto ou confirmado, ou tiver valor a receber pendente ou em análise.
 
 ## 5. Grupos, jogos e listas
 
-> Admins de grupo e de jogo definem as regras do jogo: valor, vagas, prazo de cancelamento e multas.
-> Entrar num jogo é um compromisso: sair depois do prazo ou faltar pode gerar multa, nas regras que o admin definiu (RN44 a RN49, RN60 a RN67).
-> Quem tem o link de convite de um jogo pode entrar na lista, mesmo sem ser do grupo.
-> O admin pode remover pessoas e mudar o recebedor, como o app permite.
-
-[A ESCREVER]
+- Os admins de cada grupo e de cada jogo definem as regras do jogo: valor, número de vagas, prazo para cancelar e multas por cancelamento fora do prazo ou por falta.
+- Entrar na lista de um jogo é um compromisso com o grupo. Sair depois do prazo de cancelamento ou faltar pode gerar multa, nas regras definidas para aquele jogo.
+- Quem tem o link de convite de um jogo pode entrar na lista, mesmo sem ser do grupo.
+- Os admins podem aprovar ou recusar entradas no grupo, remover pessoas e trocar quem recebe pelo jogo, nos limites do app.
 
 ## 6. Rateio, multas e valores a pagar
 
-> Ao concluir o jogo, o app calcula a parte de cada um e as multas, pelas regras do jogo. O cálculo é feito pelo app, mas os valores são acordos entre os participantes.
-> O recebedor pode marcar um valor como pago ou isentar uma multa.
-> Lembretes de cobrança são enviados pelo app a quem tem valor Pendente.
-
-[A ESCREVER]
+- Quando o jogo é concluído, o app calcula a parte de cada pessoa e as multas, conforme as regras do jogo, e cria os valores a pagar.
+- O cálculo é automático, mas os valores são um acordo entre os participantes. Confira o que aparece para você e fale com os admins se algo parecer errado.
+- Quem recebe pelo jogo pode marcar um valor como pago e isentar multas.
+- O app envia lembretes de cobrança a quem tem valor pendente.
 
 ## 7. Comprovantes e leitura automática
 
-> Envie só comprovantes verdadeiros, do pagamento daquele valor. Comprovante falso ou de outro pagamento é uso proibido.
-> A leitura automática usa inteligência artificial e pode errar. Quando os dados não batem, o comprovante vai para o recebedor conferir (Em análise). O recebedor pode aprovar ou recusar.
-> O detalhe de quais dados são lidos e por quanto tempo ficam guardados está na Política de Privacidade.
-
-[A ESCREVER]
+- Envie só comprovantes verdadeiros, do Pix feito para pagar aquele valor. O mesmo comprovante não pode ser usado para mais de um pagamento.
+- O app lê os dados do comprovante com inteligência artificial e os confere com o valor e com a chave Pix de quem recebe. Quando tudo confere, o pagamento é aprovado automaticamente. Quando algo não confere, o comprovante fica em análise, e quem recebe confere e decide.
+- A leitura automática pode errar. Quem recebe pode aprovar ou recusar o comprovante.
+- Quais dados são lidos e por quanto tempo ficam guardados está na Política de Privacidade.
 
 ## 8. O que não é permitido
 
-> Exemplos: usar dados de outras pessoas vistos no app (telefone, chave Pix) para outro fim; enviar comprovante falso; criar conta em nome de outra pessoa; tentar acessar dados que o app não mostra; usar o app para cobrar valores que não sejam dos jogos.
-> Consequência: os admins podem remover a pessoa do grupo ou do jogo. O app não tem bloqueio de conta: não prometa um.
+- Enviar comprovante falso, alterado ou de outro pagamento.
+- Usar o telefone, a chave Pix ou outros dados de pessoas que você vê no app para qualquer fim que não seja o jogo.
+- Criar conta em nome de outra pessoa ou usar a conta de outra pessoa.
+- Tentar acessar dados ou funções que o app não mostra a você, ou atrapalhar o funcionamento do app.
+- Usar o app para cobrar valores que não sejam dos jogos.
 
-[A ESCREVER]
+Os admins podem remover do grupo ou do jogo quem descumprir estas regras.
 
 ## 9. Fotos e conteúdo que você envia
 
-> Foto de perfil, foto do grupo e comprovantes. A pessoa garante que pode enviá-los e autoriza o app a guardá-los e mostrá-los a quem as regras de visibilidade permitem (Política de Privacidade).
-
-[A ESCREVER]
+Você continua dono das fotos e dos comprovantes que envia. Ao enviá-los, você garante que pode fazer isso e autoriza o VoleiIn a guardá-los e a mostrá-los às pessoas que podem vê-los, como descreve a Política de Privacidade, só para o funcionamento do app.
 
 ## 10. Disponibilidade e responsabilidade
 
-> O app é oferecido como está, num projeto de TCC, em serviços de plano gratuito: pode ficar fora do ar, ter erros ou mudar.
-> O app não funciona sem internet.
-> Não há garantia de que um valor calculado ou uma leitura automática estejam certos: a conferência final é dos participantes.
-> Limitação de responsabilidade: [A ESCREVER, sem prometer o que um TCC não pode cumprir].
+- O VoleiIn é um projeto acadêmico, oferecido como está, em serviços de plano gratuito. Ele pode ficar fora do ar, ter erros ou mudar sem aviso prévio.
+- O app não funciona sem internet.
+- Os valores calculados e as leituras automáticas podem conter erros. A conferência final é dos participantes, e o acerto entre eles não é responsabilidade do VoleiIn.
+- Nos limites permitidos pela lei, o VoleiIn não responde por pagamentos feitos para a chave errada, por acordos entre participantes ou por perdas causadas pela indisponibilidade do app ou dos serviços que ele usa.
+- Nada nestes Termos limita os direitos que a lei garante a você como consumidor.
 
-[A ESCREVER]
+## 11. Gratuidade
 
-## 11. Excluir sua conta
+O VoleiIn é gratuito e não tem anúncios. Se um dia passar a ter cobrança ou anúncios, isso será avisado antes, numa nova versão destes Termos, que você precisará aceitar para continuar usando o app.
 
-> A conta pode ser excluída no próprio app (Perfil, Excluir conta) ou pelo caminho de voleiin.com.br/excluir-conta.
-> A exclusão é bloqueada enquanto houver valor a pagar ou a receber Pendente ou Em análise, enquanto a pessoa for o último admin de um grupo ou o único admin ou o recebedor de um jogo Aberto ou Confirmado, ou enquanto estiver num jogo ainda não concluído que pode lhe gerar valor (RN103).
-> O histórico dos jogos e dos valores fica, com o nome Usuário removido (RN104). Detalhe na Política de Privacidade.
+## 12. Excluir sua conta
 
-[A ESCREVER]
+- Você pode excluir sua conta no app, em Perfil, Excluir conta. O passo a passo também está em voleiin.com.br/excluir-conta.
+- A exclusão fica bloqueada enquanto você tiver valor a pagar ou a receber pendente ou em análise, for o último admin de um grupo, for o único admin ou quem recebe por um jogo aberto ou confirmado, ou estiver num jogo ainda não concluído que pode gerar um valor para você. O app mostra o que falta resolver.
+- O que é apagado e o que continua guardado, sem o seu nome, está na Política de Privacidade.
 
-## 12. Mudanças nestes Termos
+## 13. Mudanças nestes Termos
 
-> Mudança de conteúdo gera uma versão nova, mostrada no app, que pede um novo aceite antes de continuar (RF105).
+Quando o conteúdo destes Termos mudar, sai uma nova versão. O app mostra a versão nova e pede o seu aceite antes de você continuar.
 
-[A ESCREVER]
+## 14. Lei e foro
 
-## 13. Lei aplicável e contato
+Estes Termos seguem as leis do Brasil. Eventuais disputas serão resolvidas no foro do seu domicílio.
 
-> Lei brasileira. Foro: [A ESCREVER, por exemplo, a comarca de Parnaíba (PI)].
-> Contato: contato@voleiin.com.br.
+## 15. Contato
 
-[A ESCREVER]
+Dúvidas, pedidos e reclamações: contato@voleiin.com.br.
