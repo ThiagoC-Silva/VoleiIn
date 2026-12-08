@@ -72,6 +72,8 @@ flutter:
   # Textos legais, cópias de docs/legal/ (scripts/sync-legal.sh; telas.md, 5.6).
   assets:
     - assets/legal/
+    # Logo do login (design-system.md, 7.17; scripts/brand-assets.mjs).
+    - assets/images/
 
   # Fontes do design system (docs/ui/design-system.md, seção 5), em asset para
   # funcionar desde a primeira abertura, sem baixar nada. Roboto é a do sistema.

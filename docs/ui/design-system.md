@@ -273,7 +273,14 @@ Erro de uma ação (não da tela) aparece em `SnackBar` flutuante, fundo `surfac
 
 ### 7.17 Logo
 
-Ainda não existe. Até a fatia 8, usa-se um espaço reservado com o texto `VoleiIn` em `title.xl`. No lançamento, o responsável desenha o logo (D16 do `plano-lancamento.md`), com o ícone, a partir do briefing `docs/ui/referencias/lancamento/identidade-visual.md`; ele entra no login, no cadastro e nas páginas de `web/`, e esta seção ganha as medidas.
+Desenhado pelo responsável no lançamento (D16 do `plano-lancamento.md`), em `docs/ui/referencias/lancamento/logo.svg`: "VoleiIn" com a bola no lugar do "o". Os arquivos usados saem de `scripts/brand-assets.mjs`.
+
+| Onde | Versão | Medida |
+|------|--------|--------|
+| Login (bloco amarelo do topo, 7.8) | `app/assets/images/logo_on_primary.png` (1x, 2x e 3x): as letras em `onPrimary` (`#192853`), e a bola mantém o disco azul e as costuras amarelas. O logo original some no amarelo (o "In" é amarelo); escolha do responsável em 08/12/2026 | 200 dp de largura, alinhado à esquerda, com 12 dp até o subtítulo. Leitor de tela: "VoleiIn" (`appTitle`) |
+| Páginas de `web/` | `web/logo.svg`, as cores originais sobre `#0F1833` | 160 px de largura |
+
+O cadastro não tem logo: a tela dele (`signup.png`) não tem o espaço.
 
 ### 7.18 Campo de código e reenviar (fatia 2)
 
