@@ -163,7 +163,7 @@ O SMTP e o limite de e-mails por hora só são configurados pelo painel: o `supa
 
 | Segredo | Uso |
 |---------|-----|
-| `PROD_SUPABASE_PUBLISHABLE_KEY`, `GOOGLE_WEB_CLIENT_ID` | Gerar o `env/prod.json` no `release.yml`. A chave pública serve também à consulta semanal contra a pausa (D7 do `plano-lancamento.md`) |
+| `PROD_SUPABASE_PUBLISHABLE_KEY`, `GOOGLE_WEB_CLIENT_ID` | Gerar o `env/prod.json` no `release.yml`. A chave pública serve também à consulta semanal contra a pausa (D7 do `plano-lancamento.md`). Gravados pelo responsável em 08/12/2026, a partir do `app/env/prod.json` |
 | `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` | Assinar o APK e o AAB no `release.yml` (`release.md`, seção 3). Gravados pelo responsável em 08/12/2026 |
 
 O ref do projeto (`zmokpmovphikmobynssy`) e a URL não são segredo e ficam no workflow. **Não há** `SUPABASE_ACCESS_TOKEN` nem `SUPABASE_DB_PASSWORD` no GitHub: migrações e Edge Functions são publicadas à mão, com o ensaio (D6).
@@ -198,6 +198,8 @@ Usa o projeto `VoleiIn` do Google Cloud, já criado no v0.
 - **Clientes Android:** um por certificado que assina o app, todos com o pacote `br.com.voleiin`:
   - a chave de debug **de cada máquina** de desenvolvimento;
   - a chave de release (`release.md`, seção 3), que assina o app do Firebase e, depois, o da Google Play, enviada como chave de assinatura própria. Se a Play exigir uma chave de *upload* diferente, ela só assina o envio e não precisa de cliente.
+
+O cliente da chave de release (SHA-1 no `release.md`, seção 3) foi criado pelo responsável em 08/12/2026.
 
 SHA-1 da chave de debug desta máquina:
 
@@ -555,7 +557,7 @@ O projeto `VoleiIn` tem o banco do v0, em português, e precisa ficar como novo 
 
 **Por quê** (D13 do `plano-lancamento.md`): o Cloudflare Pages só aceita o domínio raiz, e o Email Routing só funciona, com o domínio como zona da Cloudflare, com os nameservers dela. O Registro.br continua como registrador: só os nameservers mudam. Sem custo.
 
-**O que existe hoje no Registro.br** (conferido pelo agente em 08/12/2026 com `dig`; os valores estão no painel do Registro.br e no do Resend):
+**O que existe hoje no Registro.br** (conferido pelo agente em 08/12/2026 com `dig`, de novo antes da troca, com o DS do DNSSEC ainda no `.br`; os valores estão no painel do Registro.br e no do Resend):
 
 | Nome | Tipo | Para quê | Na Cloudflare |
 |------|------|----------|---------------|
