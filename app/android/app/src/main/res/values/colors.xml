@@ -2,4 +2,9 @@
 <resources>
     <!-- docs/ui/design-system.md, seção 3.1: background -->
     <color name="voleiin_background">#FF0F1833</color>
+    <!-- Fundo do ícone adaptativo e do ícone na tela de abertura: surface
+         (identidade-visual.md, "Entregue"). Nome do flutter_launcher_icons. -->
+    <color name="ic_launcher_background">#FF192853</color>
+    <!-- Cor da notificação: primary (identidade-visual.md) -->
+    <color name="voleiin_notification">#FFFFE14F</color>
 </resources>

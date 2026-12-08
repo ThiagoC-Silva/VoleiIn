@@ -12,135 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800&family=Roboto:wght@400;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&display=swap">
-<style>
-  :root {
-    --bg: #0F1833;
-    --surface: #192853;
-    --outline: #2A3A68;
-    --on-surface: #ECF4F7;
-    --on-surface-variant: #A9B6D3;
-    --primary: #FFE14F;
-    --navy: #192853;
-    --info: #8EC5FF;
-  }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; background: var(--bg); color: var(--on-surface); }
-  body {
-    font-family: Roboto, system-ui, sans-serif;
-    -webkit-font-smoothing: antialiased;
-    display: flex;
-    justify-content: center;
-  }
-  [hidden] { display: none !important; }
-  main {
-    width: 100%;
-    max-width: 420px;
-    padding: 24px;
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-  }
-  .icon {
-    font-family: 'Material Symbols Rounded';
-    font-weight: normal;
-    font-style: normal;
-    line-height: 1;
-    letter-spacing: normal;
-    text-transform: none;
-    white-space: nowrap;
-    direction: ltr;
-    flex-shrink: 0;
-    -webkit-font-feature-settings: 'liga';
-    font-feature-settings: 'liga';
-  }
-  .logo {
-    font-family: Montserrat, system-ui, sans-serif;
-    font-weight: 800;
-    font-size: 28px;
-    line-height: 1.15;
-    color: var(--primary);
-  }
-  .notice {
-    background: var(--surface);
-    border-radius: 20px;
-    padding: 12px 14px;
-    display: flex;
-    gap: 12px;
-    align-items: center;
-    font-size: 14px;
-    line-height: 20px;
-  }
-  .notice-square {
-    width: 40px;
-    height: 40px;
-    border-radius: 13px;
-    background: var(--info);
-    color: var(--navy);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 21px;
-  }
-  .intro { display: flex; flex-direction: column; gap: 12px; padding-top: 4px; }
-  .square {
-    width: 64px;
-    height: 64px;
-    border-radius: 20px;
-    background: var(--primary);
-    color: var(--navy);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 33px;
-  }
-  h1 {
-    margin: 0;
-    font-family: Montserrat, system-ui, sans-serif;
-    font-weight: 800;
-    font-size: 28px;
-    line-height: 1.15;
-    text-wrap: balance;
-  }
-  p { margin: 0; color: var(--on-surface-variant); text-wrap: pretty; }
-  .body { font-size: 16px; line-height: 24px; }
-  .small { font-size: 14px; line-height: 20px; }
-  .steps { font-size: 15px; line-height: 22px; }
-  .steps b { color: var(--on-surface); }
-  .button {
-    min-height: 56px;
-    border-radius: 999px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 0 18px;
-    font: 700 16px/1.2 Roboto, system-ui, sans-serif;
-    text-decoration: none;
-    cursor: pointer;
-  }
-  .button .icon { font-size: 22px; }
-  .primary { background: var(--primary); color: var(--navy); border: 0; }
-  .outlined {
-    background: transparent;
-    color: var(--on-surface);
-    border: 1.5px solid var(--outline);
-    width: 100%;
-  }
-  .button:focus-visible { outline: 3px solid var(--info); outline-offset: 2px; }
-  hr { width: 100%; height: 1px; margin: 0; border: 0; background: var(--outline); }
-  .group-code { display: flex; flex-direction: column; gap: 20px; }
-  .code {
-    background: var(--surface);
-    border-radius: 18px;
-    padding: 20px 12px;
-    text-align: center;
-    font-size: 22px;
-    font-weight: 700;
-    letter-spacing: 2px;
-    overflow-wrap: anywhere;
-    user-select: all;
-  }
-</style>
+<link rel="stylesheet" href="/style.css">
 </head>
 <body>
 <main>
@@ -149,7 +21,7 @@
     <span>Por enquanto, o VoleiIn só está disponível para Android.</span>
   </div>
 
-  <span class="logo">VoleiIn</span>
+  <img class="logo" src="/logo.svg" alt="VoleiIn" width="160" height="38">
 
   <div class="intro">
     <div id="invite" hidden>
@@ -161,9 +33,13 @@
     <p class="body">O VoleiIn organiza os jogos, a lista de presença e a divisão do valor da quadra do seu grupo.</p>
   </div>
 
-  <a class="button primary" href="https://play.google.com/store/apps/details?id=br.com.voleiin">
-    <span class="icon" aria-hidden="true">download</span>Baixar na Google Play
-  </a>
+  <!-- Até a fase da Google Play, o aviso de teste no lugar do botão da loja
+       (docs/ui/telas.md, 11.6; docs/copy.md, webInviteTesting). Na fase da
+       Play, volta o botão da loja, com o endereço da seção 11.6. -->
+  <div class="notice" role="note">
+    <span class="notice-square"><span class="icon" aria-hidden="true">science</span></span>
+    <span>O VoleiIn está em teste com os grupos de Parnaíba. Para participar, peça o convite de testador a quem mandou este link.</span>
+  </div>
 
   <p class="small" id="tap-again" hidden>Depois de instalar, toque de novo no link do convite para abrir no app.</p>
 
@@ -177,6 +53,11 @@
       <span class="icon" aria-hidden="true">content_copy</span><span id="copy-label" aria-live="polite">Copiar código</span>
     </button>
   </div>
+
+  <footer>
+    <a href="/termos">Termos de Uso</a>
+    <a href="/privacidade">Política de Privacidade</a>
+  </footer>
 </main>
 <script type="module">
   import { renderInvitePage } from "/invite.js";
