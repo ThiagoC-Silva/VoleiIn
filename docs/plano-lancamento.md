@@ -93,14 +93,14 @@ Para o agente, esta fase é tratada como uma fatia (o `CLAUDE.md` proíbe trabal
 
 ### 5.3 Build de release e assinatura
 
-- [ ] **R** Gerar a chave de release (`keytool -genkey`), guardar o arquivo e as senhas fora do repositório e num gerenciador de senhas, e gravar os quatro *secrets* do GitHub (`setup.md`, 5.3). **É a mesma chave que a Play vai usar** (seção 5.4): perdê-la obriga os testadores a desinstalar o app para receber a versão da loja.
+- [x] **R** Gerar a chave de release (`keytool -genkey`), guardar o arquivo e as senhas fora do repositório e num gerenciador de senhas, e gravar os quatro *secrets* do GitHub (`setup.md`, 5.3). **É a mesma chave que a Play vai usar** (seção 5.4): perdê-la obriga os testadores a desinstalar o app para receber a versão da loja. **Feito em 08/12/2026:** os quatro *secrets* gravados e o `key.properties` desta máquina conferidos pelo agente, sem ver as senhas; impressões digitais no `release.md`, seção 3.
 - [ ] **A** `signingConfigs.release` no `build.gradle.kts`, lendo um `key.properties` fora do Git (e as variáveis de ambiente no CI). Build de release sem a chave falha em vez de cair na de debug.
 - [ ] **A** Versão `1.0.0+N` no `pubspec.yaml`, com a regra do `versionCode` no `release.md` (sobe a cada build distribuído, nunca se repete).
 - [ ] **A** Workflow `release.yml` (D6): disparo manual, `env/prod.json` dos *secrets*, APK e AAB assinados como artefatos (o APK vai para o Firebase, o AAB fica para a Play). O artefato é o app, sem dado pessoal.
 - [ ] **A** Conferir o manifesto final (`bundletool dump manifest` ou `aapt dump`): só as permissões que o app usa (internet, notificações e o que os plugins de câmera e arquivos pedem). Permissão sensível, como alarme exato ou tela cheia, exige declaração na Play: tirar se não for usada.
 - [ ] **A** Rodar o build de release com R8 no emulador e passar pelos fluxos de login com Google, push e envio de comprovante, que são os que mais quebram com código removido. Regras de `proguard` só se algo quebrar, com o motivo no comentário.
 - [ ] **R** Criar no Google Cloud o cliente Android com o SHA-1 da chave de release (`setup.md`, 6.2). Sem ele, o login com Google falha no app distribuído.
-- [ ] **A** `assetlinks.json` com o SHA-256 da chave de release e o da chave de debug da outra máquina (`setup.md`, 10.1). Conferir com `pm get-app-links br.com.voleiin` no app instalado pelo Firebase.
+- [ ] **A** `assetlinks.json` com o SHA-256 da chave de release e o da chave de debug da outra máquina (`setup.md`, 10.1). A da chave de release entrou em 08/12/2026; falta a da outra máquina. Conferir com `pm get-app-links br.com.voleiin` no app instalado pelo Firebase.
 - [ ] **R** Tela de consentimento OAuth do Google em **produção** (publicada), não em "Teste": em teste, só os usuários de teste entram com Google.
 
 ### 5.4 Distribuição

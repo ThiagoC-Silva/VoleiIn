@@ -1,11 +1,14 @@
 [
   {
-    "relation": ["delegate_permission/common.handle_all_urls"],
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
     "target": {
       "namespace": "android_app",
       "package_name": "br.com.voleiin",
       "sha256_cert_fingerprints": [
-        "B1:26:D3:ED:9A:D0:8B:7D:90:9E:4F:A8:C9:F6:2E:6E:5C:38:8C:B4:4F:C5:B1:03:F1:E6:8B:DA:4B:5A:D3:80"
+        "B1:26:D3:ED:9A:D0:8B:7D:90:9E:4F:A8:C9:F6:2E:6E:5C:38:8C:B4:4F:C5:B1:03:F1:E6:8B:DA:4B:5A:D3:80",
+        "C6:D6:43:81:EA:CA:B5:F4:FF:0F:DE:F1:7A:45:7C:E9:C9:58:1F:43:8C:E7:02:D3:96:B9:25:73:BD:0F:6A:2C"
       ]
     }
   }
