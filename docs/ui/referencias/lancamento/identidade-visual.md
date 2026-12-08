@@ -1,6 +1,6 @@
 # VoleiIn: ícone, notificação e logo
 
-> Briefing da sessão L1 (08/12/2026), para o responsável desenhar (D2 e D16, `plano-lancamento.md`, seção 3). Os arquivos entregues ficam nesta pasta. Sem eles, o agente não implementa a seção 5.2 do `plano-lancamento.md`.
+> Briefing da sessão L1 (08/12/2026), para o responsável desenhar (D2 e D16, `plano-lancamento.md`, seção 3). Os arquivos entregues ficam nesta pasta: entregues em 08/12/2026, como vetores (seção "Entregue").
 
 ## Sobre o app
 
@@ -42,6 +42,30 @@ Não há arquivo para desenhar. O Android 12 ou mais novo mostra, entre o toque 
 - **Notificação:** ponha o `notification-icon.png` sobre um fundo cinza: ele deve ser só uma forma branca.
 - **Logo:** veja sobre `#0F1833` e em 160 px de largura.
 - Uma pré-visualização das formas do ícone adaptativo: o Android Studio (**Image Asset**) ou um site de pré-visualização de ícone adaptativo.
+
+## Entregue (08/12/2026)
+
+O responsável entregou dois vetores, no lugar dos oito PNGs: `icon.svg` (1024 × 1024, o monograma "Vi" com a bola no pingo do i, sobre um quadrado arredondado `#192853`) e `logo.svg` (1532 × 656, "VoleiIn" com a bola no lugar do "o", sobre um retângulo `#192853`). Só as cores da tabela acima, sem texto vivo, imagem embutida, filtro ou degradê. Os nomes originais, com acento e travessão, foram trocados por `icon.svg` e `logo.svg` (ADR 0014).
+
+**Validação do agente**, com o `resvg`:
+
+- **Ícone adaptativo:** recortado em círculo e em quadrado arredondado, nada some. O ponto mais distante do centro (a ponta de cima, à esquerda, do V) fica a 341 px dele, dentro da área segura com a margem do `flutter_launcher_icons` (`adaptive_icon_foreground_inset`). A margem fica entre 8 e 16, escolhida na L2 pela prévia.
+- **Em 48 px:** o "Vi" se lê, e a bola vira o pingo amarelo do i.
+- **Monocromático:** sai do próprio vetor, com as partes claras em branco e o azul vazado. A bola mantém as costuras.
+- **Fundo do ícone:** `#192853` (`surface`), não o `#0F1833`. A cor é da paleta e destaca o ícone sobre o fundo do app e da tela de abertura.
+- **Logo:** legível em 160 px sobre `#0F1833`.
+
+**O que o agente gera na L2, a partir dos vetores** (por script, sem mudar o desenho):
+
+| Item do briefing | Como sai |
+|------------------|----------|
+| 1 `icon-foreground` | O `icon.svg` sem o quadrado de fundo |
+| 2 `icon-background` | Cor lisa `#192853` |
+| 3 `icon-monochrome` | O símbolo em branco, com o azul vazado |
+| 4 `icon-full` | O ícone sobre o quadrado inteiro, sem os cantos arredondados: o Android antigo e a Play aplicam os próprios cantos |
+| 5 `notification-icon` | A silhueta branca do "Vi", com a bola como um círculo cheio. Em 24 dp as costuras viram ruído; é a versão simplificada que o item 5 permite |
+| 6 `logo-horizontal` | O `logo.svg` sem o retângulo de fundo, recortado no desenho |
+| 7 `store-icon` e 8 `store-feature` | Na L6: o item 4 em 512 px e o logo centrado sobre `#0F1833` em 1024 × 500 |
 
 ## Onde cada um vai (para o agente, na sessão L2)
 

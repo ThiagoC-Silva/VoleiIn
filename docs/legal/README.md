@@ -53,7 +53,7 @@ Escolhas do responsável para a versão 1.0, escrita pelo agente:
 | Responsabilidade | Limitação moderada, sem afastar os direitos do consumidor |
 | Gratuidade | Cobrança ou anúncio no futuro só com versão nova e novo aceite |
 | Backup | Citada a falta de cópia de segurança (D12), de forma neutra |
-| Vigência | A data da primeira versão distribuída, preenchida nessa hora |
+| Vigência | A data em que o primeiro build com os textos vai aos testadores pelo Firebase: antes dela, ninguém aceita os textos, porque a produção é limpa antes da distribuição (D4). O agente preenche na L2 a meta da L4, **17/12/2026**, porque o teste das cópias recusa o `[A ESCREVER]`; se a distribuição atrasar, corrige a data antes do build que vai ao Firebase. Trocar só a data não muda o conteúdo nem sobe a versão |
 
 **Fatos de terceiros**, conferidos pelo agente em 08/12/2026 (rever a cada versão):
 
@@ -72,5 +72,5 @@ Escolhas do responsável para a versão 1.0, escrita pelo agente:
 
 | Documento | Estado |
 |-----------|--------|
-| Termos de Uso | Versão 1.0 escrita pelo agente em 08/12/2026, a revisar pelo responsável. Falta a data de vigência |
-| Política de Privacidade | Versão 1.0 escrita pelo agente em 08/12/2026, a revisar pelo responsável. Falta a data de vigência |
+| Termos de Uso | Versão 1.0 escrita pelo agente e revisada pelo responsável em 08/12/2026. Falta a data de vigência, na L2 |
+| Política de Privacidade | Versão 1.0 escrita pelo agente e revisada pelo responsável em 08/12/2026. Falta a data de vigência, na L2 |

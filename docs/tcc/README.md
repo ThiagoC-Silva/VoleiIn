@@ -10,7 +10,7 @@ Fonte: Projeto Pedagógico do Curso Superior de Tecnologia em Análise e Desenvo
 - **Prazos:** a versão final vai ao orientador e à banca **até 15 dias antes da defesa**. A defesa é pública, com **até 30 minutos** de apresentação e até 30 de arguição. O documento final, com as mudanças pedidas pela banca, sai **em até 30 dias** para o orientador e o professor da disciplina, que o mandam à biblioteca.
 - **Banca:** o orientador (e/ou coorientador) e mais dois professores. Nota = (50 × orientador + 25 × membro 2 + 25 × membro 3) / 100.
 - **Anexos obrigatórios do RTS:** declaração de entrega do código-fonte à coordenação do curso e declaração de submissão do software ao Núcleo de Inovação Tecnológica (NIT) da Reitoria.
-- **Comitê de Ética (CEP/IFPI):** pesquisa com seres humanos passa pelo CEP, pela Plataforma Brasil. A documentação usa só medições do responsável e métricas do sistema, sem questionário ou dado dos testadores (`plano-lancamento.md`, seção 6, a confirmar com o orientador).
+- **Comitê de Ética (CEP/IFPI):** pesquisa com seres humanos passa pelo CEP, pela Plataforma Brasil. A documentação usa só medições do responsável e métricas do sistema, sem questionário ou dado dos testadores (`plano-lancamento.md`, seção 6, decisão do responsável de 08/12/2026).
 
 ## Arquivos
 
