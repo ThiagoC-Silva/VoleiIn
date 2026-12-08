@@ -27,6 +27,9 @@ O `pubspec.yaml` guarda as duas: `version: <versionName>+<versionCode>`.
 - **Onde fica:** o arquivo `.jks` e as duas senhas, num gerenciador de senhas e numa cópia fora desta máquina. Nunca no repositório, que é público, nem na conversa com o agente. Na máquina de build, o `app/android/key.properties` aponta para o arquivo; no GitHub, os quatro *secrets* `ANDROID_KEYSTORE_*` (`setup.md`, 5.3). O `.gitignore` já barra `*.jks`, `*.keystore` e `key.properties`.
 - **Se a chave se perder:** a Play permite trocar só a chave de *upload*, nunca a de assinatura do app que já está nos aparelhos. Os testadores teriam de desinstalar o app (perdendo a sessão) para receber outro assinado por chave nova, e o `assetlinks.json` e o cliente Android do Google teriam de ser refeitos. Por isso a cópia fora da máquina.
 - **O que depende da impressão digital da chave:** o `web/.well-known/assetlinks.json` (SHA-256, `setup.md`, 10.1) e o cliente Android do Google Cloud (SHA-1, `setup.md`, 6.2). Sem eles, o link do convite abre o navegador em vez do app e o login com Google falha.
+- **A chave existente** (gerada pelo responsável em 08/12/2026): PKCS12, RSA 4096, *alias* `voleiin`, validade de 10.000 dias, com a senha da chave igual à do arquivo. Impressões digitais, que não são segredo:
+  - SHA-1: `FE:C3:D8:B7:56:2F:37:62:9D:5D:EB:9B:2D:0A:C5:8A:4C:C9:9C:C2`
+  - SHA-256: `C6:D6:43:81:EA:CA:B5:F4:FF:0F:DE:F1:7A:45:7C:E9:C9:58:1F:43:8C:E7:02:D3:96:B9:25:73:BD:0F:6A:2C`
 - **Build de release sem a chave falha.** O `build.gradle.kts` não cai na chave de debug: sem `key.properties` (ou sem as variáveis no CI), o `flutter build apk --release` para com erro.
 
 ## 4. Ordem de publicação
