@@ -1,7 +1,7 @@
 name: voleiin
 description: "VoleiIn: jogos, listas de presença, rateio e pagamentos por Pix."
 publish_to: "none"
-version: 0.1.0+1
+version: 1.0.0+1
 
 environment:
   sdk: ^3.13.0
@@ -48,6 +48,7 @@ dependencies:
   # Links do convite (fatia 8): o da abertura e os que chegam com o app
   # aberto (docs/ui/telas.md, 11.1)
   app_links: ^7.2.2
+  firebase_crashlytics: ^6.1.0
 
 dev_dependencies:
   flutter_test:

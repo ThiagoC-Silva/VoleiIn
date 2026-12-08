@@ -1,0 +1,87 @@
+# Build de release (docs/release.md, seção 5; D6 do plano-lancamento.md):
+# disparo manual, só o build do app, assinado com a chave de release. O APK vai
+# para o Firebase App Distribution, e o AAB fica para a Google Play. Migrações
+# e Edge Functions continuam à mão, com o ensaio (setup.md, 9.2).
+name: release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: APK e AAB assinados
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Dependências e código gerado
+        run: |
+          flutter pub get
+          flutter gen-l10n
+          dart run build_runner build --delete-conflicting-outputs
+
+      # Só identificadores públicos (CLAUDE.md, "Nunca faça"). O ref e a URL
+      # não são segredo (setup.md, 5.3).
+      - name: env/prod.json
+        env:
+          PUBLISHABLE_KEY: ${{ secrets.PROD_SUPABASE_PUBLISHABLE_KEY }}
+          GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
+        run: |
+          test -n "$PUBLISHABLE_KEY" && test -n "$GOOGLE_WEB_CLIENT_ID"
+          jq -n \
+            --arg url "https://zmokpmovphikmobynssy.supabase.co" \
+            --arg key "$PUBLISHABLE_KEY" \
+            --arg google "$GOOGLE_WEB_CLIENT_ID" \
+            '{SUPABASE_URL: $url, SUPABASE_PUBLISHABLE_KEY: $key, GOOGLE_WEB_CLIENT_ID: $google}' \
+            > env/prod.json
+
+      # A chave fica só no disco temporário do job (release.md, seção 3).
+      - name: Chave de release
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+
+      - name: Build
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          flutter build apk --release --dart-define-from-file=env/prod.json
+          flutter build appbundle --release --dart-define-from-file=env/prod.json
+
+      - name: Versão
+        id: version
+        run: echo "name=$(grep '^version:' pubspec.yaml | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
+
+      # O artefato é o app, sem dado pessoal.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voleiin-${{ steps.version.outputs.name }}
+          path: |
+            app/build/app/outputs/flutter-apk/app-release.apk
+            app/build/app/outputs/bundle/release/app-release.aab
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Limpeza
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.jks" env/prod.json
