@@ -47,6 +47,20 @@ void main() {
     }
   });
 
+  testWidgets('o topo mostra o logo, lido pelo leitor de tela como VoleiIn', (
+    tester,
+  ) async {
+    await pumpLogin(tester);
+
+    final logo = tester.widget<Image>(find.byKey(const Key('login-logo')));
+    expect(logo.semanticLabel, l10nPt.appTitle);
+    expect(
+      (logo.image as AssetImage).assetName,
+      'assets/images/logo_on_primary.png',
+    );
+    expect(find.text(l10nPt.appTitle), findsNothing);
+  });
+
   void mockSignInError(ErrorCode code) {
     when(
       () => repository.signInWithPassword(

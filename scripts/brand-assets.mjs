@@ -92,7 +92,17 @@ const logo = body('logo.svg');
 const logoSvg = svg(1092, 256, logo, '220 200 1092 256');
 writeFileSync(join(root, 'web/logo.svg'), logoSvg + '\n');
 console.log('web/logo.svg');
-// No app, até 200 dp de largura (design-system.md, 7.17).
-png(logoSvg, join(app, 'assets/images/logo.png'), 200);
-png(logoSvg, join(app, 'assets/images/2.0x/logo.png'), 400);
-png(logoSvg, join(app, 'assets/images/3.0x/logo.png'), 600);
+// No app, só no bloco amarelo do login (design-system.md, 7.17; escolha do
+// responsável em 08/12/2026): as letras em azul (onPrimary), e a bola mantém
+// o disco azul e as costuras amarelas. Até 200 dp de largura.
+const onPrimary = logo.replace(/<path[^>]*\/>/g, (el) => {
+  if (el.includes('fill="#ECF4F7"')) return el.replace('#ECF4F7', NAVY);
+  if (el.includes('fill="#FFE14F"') && !el.includes(`stroke="${NAVY}"`)) {
+    return el.replace('#FFE14F', NAVY);
+  }
+  return el.replace('stroke="#ECF4F7"', `stroke="${NAVY}"`);
+});
+const onPrimarySvg = svg(1092, 256, onPrimary, '220 200 1092 256');
+png(onPrimarySvg, join(app, 'assets/images/logo_on_primary.png'), 200);
+png(onPrimarySvg, join(app, 'assets/images/2.0x/logo_on_primary.png'), 400);
+png(onPrimarySvg, join(app, 'assets/images/3.0x/logo_on_primary.png'), 600);

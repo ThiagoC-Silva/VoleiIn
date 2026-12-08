@@ -210,7 +210,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 }
 
-/// Bloco amarelo do topo, com o espaço reservado do logo
+/// Bloco amarelo do topo, com o logo
 /// (design-system.md, 7.8 e 7.17; login.png).
 class _Hero extends StatelessWidget {
   const _Hero({required this.l10n, required this.inviteNotice});
@@ -246,14 +246,14 @@ class _Hero extends StatelessWidget {
             ),
             const SizedBox(height: 24),
           ],
-          Text(
-            l10n.appTitle,
-            style: theme.textTheme.headlineLarge?.copyWith(
-              fontSize: 40,
-              color: onBlock,
-            ),
+          // O logo em azul sobre o amarelo (design-system.md, 7.17).
+          Image.asset(
+            'assets/images/logo_on_primary.png',
+            key: const Key('login-logo'),
+            width: 200,
+            semanticLabel: l10n.appTitle,
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 12),
           Text(
             l10n.authLoginSubtitle,
             style: theme.textTheme.bodyLarge?.copyWith(

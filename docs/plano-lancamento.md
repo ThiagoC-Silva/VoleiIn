@@ -87,7 +87,7 @@ Para o agente, esta fase é tratada como uma fatia (o `CLAUDE.md` proíbe trabal
 
 - [x] **A** Briefing do ícone em `docs/ui/referencias/lancamento/` (L1, 08/12/2026), com o logo (D16): ícone adaptativo (frente, fundo e monocromático para o Android 13+), símbolo da notificação (branco sobre transparente, só a silhueta), arte da loja para a fase da Play (ícone 512 × 512 e gráfico de destaque 1024 × 500) e as cores do `design-system.md`.
 - [x] **R** Entregar o ícone e o logo (D2, D16). **Entregues em 08/12/2026 como vetores** (`icon.svg` e `logo.svg`) e validados pelo agente; os PNGs saem deles na L2 (`identidade-visual.md`, "Entregue").
-- [ ] **A** Logo no topo do login, do cadastro e das páginas de `web/`, no lugar do texto `VoleiIn` (`design-system.md`, 7.17).
+- [x] **A** Logo no topo do login, do cadastro e das páginas de `web/`, no lugar do texto `VoleiIn` (`design-system.md`, 7.17). **Feito em 08/12/2026:** no login, a versão em azul sobre o amarelo (opção A do responsável); nas páginas, o original. O cadastro não tem o espaço do logo no PNG e ficou sem (`design-system.md`, 7.17).
 - [x] **A** Ícone no app (`mipmap-*`, adaptativo), ícone da notificação no push do FCM (`default_notification_icon` no manifesto) e no `flutter_local_notifications`, e a cor da notificação. **Feito na L2:** PNGs gerados dos vetores por `scripts/brand-assets.mjs`, o `flutter_launcher_icons` com a margem de 10% e o `ic_notification` com a cor `#FFE14F` no manifesto e no `flutter_local_notifications`.
 - [x] **A** Tela de abertura nativa com a cor de fundo do tema escuro (o app só tem o modo escuro, ADR 0013), sem o branco padrão entre o toque e a primeira tela. **Feito na L2:** `values-v31/styles.xml`, com o ícone sobre `#192853`.
 
@@ -205,7 +205,7 @@ flowchart LR
 | Sessão | *Branch* | Entrega | Depende de | Meta |
 |--------|----------|---------|------------|------|
 | **L1. Documentação** | `lancamento/docs` | Decisões nos documentos (seção 5.8), `release.md`, briefing do ícone, esqueleto dos termos, estrutura de `docs/tcc/` | — | 05/12/2026. **Feita em 08/12/2026**, com as D13 a D16 |
-| **L2. App e páginas** | `lancamento/app` | 5.2 (com os PNGs), 5.3, termos no app e em `web/`, Crashlytics, workflows `release.yml` e contra a pausa | L1; PNGs do ícone; textos dos termos | 12/12/2026. **Feita em 08/12/2026**, menos o logo no login, que espera a escolha do responsável |
+| **L2. App e páginas** | `lancamento/app` | 5.2 (com os PNGs), 5.3, termos no app e em `web/`, Crashlytics, workflows `release.yml` e contra a pausa | L1; PNGs do ícone; textos dos termos | 12/12/2026. **Feita em 08/12/2026**, com o logo do login no mesmo dia |
 | **L3. Produção** | `lancamento/producao` | 5.5 e 5.6: limpeza com ensaio, conferência, migração da versão dos termos, `assetlinks.json`, dados de demonstração | L2; chave de release | 15/12/2026 |
 | **L4. Distribuição** | `lancamento/m14` | Build no Firebase, M14, RNF04, RNF05 e RNF07 registrados no `setup.md` | L3; conta de distribuição limitada | 17/12/2026 |
 | **Banca** | `tcc/banca` | Seção 6 | L4 | Até o fim de dezembro |
