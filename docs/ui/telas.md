@@ -1397,7 +1397,7 @@ Ficam na pasta `web/`, no mesmo projeto do Cloudflare Pages da página de convit
 | `/privacidade` | A Política de Privacidade, do mesmo jeito, com `web/legal/privacy_policy.md` |
 | `/excluir-conta` | Como excluir a conta (12.2) |
 
-- `/termos`, `/privacidade` e `/excluir-conta` são pastas com `index.html` (ou reescritas no `_redirects`, com código 200, como os convites), sem redirecionamento: a Google Play pede um endereço que abra direto.
+- `/termos`, `/privacidade` e `/excluir-conta` são os arquivos `web/termos.html`, `web/privacidade.html` e `web/excluir-conta.html`: o Cloudflare Pages serve cada um no endereço sem o `.html`, com 200 e sem redirecionamento, como a Google Play pede. Uma pasta com `index.html` não serve: o Pages redireciona `/termos` para `/termos/` (308, visto em 08/12/2026).
 - Se o arquivo `.md` não carregar, a página mostra `webLegalLoadError` com o contato.
 
 ### 12.2 Excluir conta (`/excluir-conta`)

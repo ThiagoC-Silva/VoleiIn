@@ -48,9 +48,9 @@ Deno.test("WP08: cada página aponta para o seu documento", async () => {
   assertEquals(legalPageModel("/outra"), null);
   for (
     const [page, title] of [
-      ["termos/index.html", "Termos de Uso do VoleiIn"],
-      ["privacidade/index.html", "Política de Privacidade do VoleiIn"],
-      ["excluir-conta/index.html", "Excluir sua conta do VoleiIn"],
+      ["termos.html", "Termos de Uso do VoleiIn"],
+      ["privacidade.html", "Política de Privacidade do VoleiIn"],
+      ["excluir-conta.html", "Excluir sua conta do VoleiIn"],
     ]
   ) {
     const html = await read(page);
@@ -62,9 +62,9 @@ Deno.test("WP09: logo, rodapé e aviso de teste em todas as páginas", async () 
   for (
     const page of [
       "index.html",
-      "termos/index.html",
-      "privacidade/index.html",
-      "excluir-conta/index.html",
+      "termos.html",
+      "privacidade.html",
+      "excluir-conta.html",
     ]
   ) {
     const html = await read(page);
@@ -77,6 +77,6 @@ Deno.test("WP09: logo, rodapé e aviso de teste em todas as páginas", async () 
   // Até a fase da Google Play, o aviso de teste no lugar do botão (11.6).
   assert(invite.includes("O VoleiIn está em teste com os grupos de Parnaíba."));
   assert(!invite.includes("play.google.com"));
-  const remove = await read("excluir-conta/index.html");
+  const remove = await read("excluir-conta.html");
   assert(remove.includes("contato@voleiin.com.br"));
 });
