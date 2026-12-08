@@ -1,112 +1,139 @@
 # Política de Privacidade do VoleiIn
 
-Versão 1.0 · em vigor desde [A ESCREVER]
+Versão 1.0 · em vigor desde [A ESCREVER: data da primeira versão distribuída]
 
-> Esqueleto da sessão L1 (08/12/2026). Cada seção traz, em notas como esta, os fatos que o texto precisa cobrir e de onde vêm. Escreva o texto abaixo de cada título, em pt-BR, tratando por você, e apague todas as notas e os marcadores antes de publicar (README.md desta pasta). As referências (RN, RF, documentos) são só para quem escreve.
-> Pendências do responsável que entram aqui: conferir os termos de retenção e de uso de dados da Claude API (stacks.md, 13.3) e o prazo de guarda dos registros do Crashlytics.
+Esta Política explica quais dados pessoais o VoleiIn trata, para quê, com quem eles são compartilhados, por quanto tempo ficam guardados e como você exerce seus direitos, conforme a Lei Geral de Proteção de Dados Pessoais (Lei nº 13.709/2018, LGPD).
 
 ## 1. Quem cuida dos seus dados
 
-> Controlador: o responsável, pessoa física, autor do app como TCC. Nome: [A ESCREVER]. Contato para assuntos de privacidade: contato@voleiin.com.br.
-> A Lei Geral de Proteção de Dados (Lei 13.709/2018) é a referência.
+O controlador dos dados é Thiago Carvalho da Silva, pessoa física, autor do VoleiIn, desenvolvido como trabalho de conclusão do Curso Superior de Tecnologia em Análise e Desenvolvimento de Sistemas do Instituto Federal de Educação, Ciência e Tecnologia do Piauí (IFPI), Campus Parnaíba. O IFPI não opera o app e não trata os dados dos usuários.
 
-[A ESCREVER]
+O canal para qualquer assunto de privacidade é o e-mail contato@voleiin.com.br. Como agente de tratamento de pequeno porte, o VoleiIn não indica um encarregado, e este canal cumpre o papel de atender você (Resolução CD/ANPD nº 2/2022, art. 11).
 
 ## 2. Quais dados o app trata e para quê
 
-> Para cada item, a finalidade. A base legal, em geral, é a execução do serviço que a pessoa pediu ao criar a conta; os registros de falha, o legítimo interesse em manter o app funcionando.
-> Conta: nome, apelido, e-mail, senha (guardada só como hash pelo serviço de login) ou a conta Google usada no login. Para entrar e identificar a pessoa.
-> Telefone, opcional: oculto por padrão; se a pessoa o tornar visível, quem compartilha um grupo ou um jogo com ela o vê (RN101). Para o contato entre os jogadores.
-> Chave Pix, opcional: para receber os pagamentos dos jogos de que a pessoa é recebedora.
-> Foto de perfil e foto do grupo, opcionais.
-> Grupos, jogos, listas de presença e de espera, faltas, multas, valores a pagar e pagamentos: para organizar os jogos e calcular o rateio.
-> Comprovantes de pagamento (imagem ou PDF) e os dados lidos deles: valor, data e hora, nome e chave do destinatário, ID da transação (seção 4).
-> Token do aparelho para notificações push e as preferências de notificação.
-> Registro do aceite destes documentos: data, hora e versão (RF105).
-> Registros de falha do app (Firebase Crashlytics): modelo do aparelho, versão do Android e do app e o ponto do erro, sem o conteúdo das telas.
-> O app não usa localização do aparelho, contatos, publicidade nem análise de comportamento.
+### Conta
 
-[A ESCREVER]
+- Nome, apelido, e-mail e senha. A senha é guardada pelo serviço de login só em forma cifrada, que não permite lê-la. Se você entra com o Google, recebemos o nome, o e-mail e um identificador da sua conta Google.
+- Endereço IP e informações do aparelho de cada sessão de login, enquanto a sessão existir.
+- Para quê: criar a conta, confirmar o e-mail, deixar você entrar e manter a conta segura.
+
+### Perfil
+
+- Foto de perfil, telefone e chave Pix, todos opcionais.
+- O telefone fica oculto até você decidir mostrá-lo.
+- Para quê: identificar você para o grupo, permitir o contato entre os jogadores e receber os pagamentos dos jogos em que você é quem recebe.
+
+### Grupos e jogos
+
+- Os grupos de que você participa, as solicitações de entrada, os jogos, as listas de presença e de espera, as faltas, as multas, as isenções, os valores a pagar e os pagamentos.
+- Para quê: organizar os jogos, calcular o rateio e as multas e acompanhar quem já pagou.
+
+### Comprovantes
+
+- O arquivo do comprovante de pagamento (imagem ou PDF) e os dados lidos dele: valor, data e hora, nome e chave Pix de quem recebeu e o identificador da transação. Também o resultado das conferências, o status e a decisão e a observação de quem recebe.
+- Para quê: confirmar o pagamento e impedir que o mesmo comprovante seja usado duas vezes.
+
+### Notificações
+
+- O identificador do seu aparelho para as notificações (token), suas preferências por categoria e o histórico das notificações que você recebeu.
+- Para quê: avisar sobre jogos, valores, comprovantes e lembretes.
+
+### Aceite dos documentos
+
+- A data, a hora e a versão em que você aceitou estes documentos.
+- Para quê: comprovar o aceite e pedir um novo quando a versão mudar.
+
+### Registros de falha
+
+- Quando o app trava, um registro técnico da falha: o ponto do erro, o modelo do aparelho, a versão do Android e do app, a memória e o espaço livre e um identificador da instalação. O registro não traz o conteúdo das telas nem seus dados de perfil.
+- Para quê: encontrar e corrigir erros do app.
+
+O VoleiIn não usa sua localização, seus contatos ou publicidade, e não faz análise de comportamento.
+
+### Bases legais
+
+- Execução do serviço que você pediu ao criar a conta (LGPD, art. 7º, V): conta, perfil, grupos, jogos, valores, comprovantes, notificações e aceite.
+- Legítimo interesse em manter o app seguro e funcionando (LGPD, art. 7º, IX): sessões de login e registros de falha.
 
 ## 3. Quem vê o quê dentro do app
 
-> Nome, apelido e foto: quem compartilha com a pessoa um grupo atual ou qualquer jogo, atual ou passado. Exceções: quem tem o link de convite de um jogo e entrou na conta vê, na prévia, o apelido ou nome e a foto de quem está na lista; o admin de um grupo vê quem pediu para entrar enquanto o pedido está pendente (RN107).
-> Telefone: só se a pessoa o tornar visível, para quem compartilha grupo ou jogo com ela (RN101).
-> Chave Pix do recebedor: todos os participantes da lista do jogo, inclusive quem entrou pelo link, desde a criação do jogo e mesmo depois de pagarem; e quem tem valor Pendente ou Em análise devido a ele. A prévia do convite não mostra a chave (RN102).
-> Comprovante: só quem pagou e o recebedor daquele valor (stacks.md, 13.1).
-
-[A ESCREVER]
+- Nome, apelido e foto: quem participa com você de um grupo atual ou de qualquer jogo, atual ou passado, na lista de presença ou de espera. Também quem tem o link de convite de um jogo em que você está, na prévia do convite, e os admins de um grupo em que você pediu para entrar, enquanto o pedido estiver pendente.
+- Telefone: só se você decidir mostrá-lo, e só para quem participa com você de um grupo ou de um jogo.
+- Chave Pix: só a de quem recebe por um jogo, e só para os participantes daquele jogo, inclusive quem entrou pelo link, desde a criação do jogo e mesmo depois de pagarem. Também a vê quem tem um valor pendente ou em análise devido a essa pessoa. A prévia do convite não mostra a chave.
+- Comprovante: só quem pagou e quem recebe aquele valor.
 
 ## 4. Leitura dos comprovantes por inteligência artificial
 
-> O comprovante enviado vai a um provedor de inteligência artificial (Claude API, da Anthropic, nos Estados Unidos) só para ler os dados do pagamento. O app confere esses dados com o valor e a chave do recebedor; se não batem, o recebedor confere à mão.
-> Os dados lidos ficam guardados no histórico do pagamento sem prazo, mesmo depois de o arquivo ser apagado (stacks.md, 13.3; RN91).
-> O que o provedor faz com o arquivo: [A ESCREVER depois de conferir os termos de retenção e de uso de dados da Claude API].
+O comprovante que você envia é mandado a um provedor de inteligência artificial, a Claude API, da Anthropic, só para ler os dados do pagamento. O app confere esses dados com o valor e com a chave Pix de quem recebe; se algo não confere, quem recebe confere à mão.
 
-[A ESCREVER]
+Pelos termos da Anthropic para o uso da API, o comprovante e a resposta não são usados para treinar modelos e são apagados pela Anthropic em até 30 dias, salvo quando a lei exige guardá-los ou quando o conteúdo é sinalizado por violar a política de uso dela.
 
-## 5. Serviços que tratam dados para o app
+Os dados lidos ficam guardados no histórico do pagamento, como descreve a seção 6.
 
-> Operadores, cada um só para a sua função:
-> - Supabase: banco de dados, login, arquivos e funções do servidor, em São Paulo (Brasil).
-> - Anthropic (Claude API): leitura dos comprovantes, nos Estados Unidos.
-> - Google: login com Google, notificações push (Firebase Cloud Messaging), registros de falha (Firebase Crashlytics) e distribuição da versão de teste (Firebase App Distribution).
-> - Resend: envio dos e-mails com o código de confirmação, nos Estados Unidos.
-> - Cloudflare: páginas de convite e destes documentos, e o encaminhamento do contato@voleiin.com.br.
-> Transferência internacional: Anthropic, Google, Resend e Cloudflare podem tratar dados fora do Brasil. [A ESCREVER a base da transferência.]
-> Nenhum dado é vendido nem usado para publicidade.
+## 5. Serviços que tratam dados para o VoleiIn
 
-[A ESCREVER]
+Cada serviço abaixo trata dados só para a sua função, seguindo as instruções e os termos de cada um:
+
+- Supabase: banco de dados, login, arquivos e funções do servidor, com o banco em São Paulo.
+- Anthropic: leitura dos comprovantes (seção 4).
+- Google: login com Google, notificações (Firebase Cloud Messaging), registros de falha (Firebase Crashlytics) e distribuição da versão de teste (Firebase App Distribution, que guarda o nome e o e-mail de quem é convidado para testar).
+- Resend: envio dos e-mails com o código de confirmação. Guarda o e-mail enviado e o endereço de destino.
+- Cloudflare: páginas do convite e destes documentos e o encaminhamento das mensagens enviadas ao contato@voleiin.com.br.
+
+Anthropic, Google, Resend e Cloudflare podem tratar dados fora do Brasil, em especial nos Estados Unidos. Essas transferências seguem as garantias contratuais de cada serviço, como cláusulas contratuais padrão, nos termos do art. 33 da LGPD.
+
+Nenhum dado é vendido nem usado para publicidade.
 
 ## 6. Por quanto tempo os dados ficam guardados
 
-> Conta e perfil: enquanto a conta existir.
-> Arquivo do comprovante: apagado 30 dias depois da decisão (aprovação automática, aprovação ou recusa pelo recebedor, ou recusa por ID repetido). Comprovante Em análise não tem prazo até a decisão (RN91, RN92).
-> Registro do comprovante (dados lidos, resultado das conferências, status, decisão e observação do recebedor, ID da transação): sem prazo, para o histórico e para impedir o uso repetido do mesmo comprovante (RN91).
-> Histórico de jogos, presenças, multas e valores: sem prazo, anonimizado se a conta for excluída (seção 7).
-> Registros de falha: [A ESCREVER, prazo do Crashlytics].
-
-[A ESCREVER]
+- Conta e perfil: enquanto a conta existir. Na exclusão, os dados pessoais são apagados ou anonimizados (seção 7).
+- Sessões de login: enquanto a sessão existir. Ao sair da conta ou excluí-la, a sessão é apagada.
+- Arquivo do comprovante: apagado 30 dias depois da decisão sobre ele (aprovação automática, aprovação ou recusa por quem recebe, ou recusa por comprovante repetido). O comprovante em análise fica guardado até a decisão.
+- Registro do comprovante (dados lidos, resultado das conferências, status, decisão, observação de quem recebe e identificador da transação): guardado sem prazo, para manter o histórico do pagamento e impedir o uso repetido do mesmo comprovante.
+- Histórico de jogos, presenças, multas, valores e notificações: guardado sem prazo, porque faz parte do histórico do grupo. Na exclusão da conta, fica ligado a um perfil anônimo.
+- Token do aparelho: apagado quando você sai da conta naquele aparelho ou exclui a conta.
+- Registros de falha: apagados pelo Firebase Crashlytics em 90 dias.
+- Dados de quem é convidado para a versão de teste: guardados pelo Firebase App Distribution até o fim do teste, quando são apagados a pedido do VoleiIn.
 
 ## 7. Exclusão da conta
 
-> Pelo app (Perfil, Excluir conta) ou pelo caminho de voleiin.com.br/excluir-conta.
-> Bloqueios: valor a pagar ou a receber Pendente ou Em análise; último admin de um grupo; único admin ou recebedor de um jogo Aberto ou Confirmado; num jogo ainda não concluído que pode gerar valor (RN103).
-> Na exclusão: nome, apelido, foto, telefone, chave Pix e e-mail são anonimizados; as fotos são apagadas; tokens de push, preferências, identidades de login e sessões são apagados; a pessoa sai das listas de jogos não iniciados e dos grupos (RN104; stacks.md, 13.2).
-> Fica, ligado a um perfil anônimo chamado Usuário removido: o histórico de jogos, presenças, multas, valores e comprovantes, inclusive o nome e a chave do recebedor lidos num comprovante (RN91).
-> O e-mail fica livre para uma conta nova, sem ligação com a antiga.
+Você pode excluir sua conta no app, em Perfil, Excluir conta, ou pedir a exclusão pelo contato@voleiin.com.br, do e-mail da conta. O passo a passo está em voleiin.com.br/excluir-conta.
 
-[A ESCREVER]
+A exclusão fica bloqueada enquanto você tiver valor a pagar ou a receber pendente ou em análise, for o último admin de um grupo, for o único admin ou quem recebe por um jogo aberto ou confirmado, ou estiver num jogo ainda não concluído que pode gerar um valor para você.
+
+Na exclusão:
+
+- Seu nome, apelido, foto, telefone, chave Pix e e-mail são apagados ou trocados por dados anônimos, e suas fotos são apagadas.
+- Os tokens dos aparelhos, as preferências de notificação, as formas de login e as sessões são apagados.
+- Você sai dos grupos e das listas dos jogos que ainda não começaram, sem multa, e seus pedidos de entrada pendentes são cancelados.
+- O histórico de jogos, presenças, multas, valores, notificações e comprovantes continua para os outros participantes, ligado a um perfil anônimo chamado Usuário removido. Isso inclui os dados lidos dos comprovantes, como o nome e a chave Pix de quem recebeu.
+- Seu e-mail fica livre para uma conta nova, sem ligação com a antiga.
 
 ## 8. Seus direitos
 
-> Direitos do titular da LGPD (art. 18): confirmar e acessar os dados, corrigir, anonimizar ou excluir, saber com quem são compartilhados, revogar o consentimento.
-> No app: ver e corrigir o perfil (RF12), tornar o telefone oculto, trocar a chave Pix, desligar categorias de notificação, excluir a conta (RF13).
-> O resto, pelo contato@voleiin.com.br. Prazo de resposta: [A ESCREVER].
+Pela LGPD, você pode pedir a confirmação de que tratamos seus dados, o acesso a eles, a correção, a anonimização ou a exclusão do que for desnecessário, a informação sobre com quem são compartilhados e a revisão de decisões tomadas só por meios automáticos.
 
-[A ESCREVER]
+No próprio app, você pode ver e corrigir seu perfil, ocultar o telefone, trocar a chave Pix, desligar categorias de notificação e excluir a conta. Para o resto, escreva para contato@voleiin.com.br, do e-mail da sua conta. A resposta chega em até 15 dias.
+
+Se não ficar satisfeito com a resposta, você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).
 
 ## 9. Segurança
 
-> Conexões criptografadas; cada tabela do banco com regras de acesso que só liberam a quem as regras de visibilidade permitem; comprovantes em área privada, abertos por links temporários; segredos só no servidor.
-> Sem cópia de segurança do banco (D12): [A ESCREVER se e como mencionar].
-
-[A ESCREVER]
+- Todas as conexões do app são criptografadas.
+- Cada tabela do banco tem regras de acesso que só liberam os dados a quem pode vê-los, como descreve a seção 3.
+- Os comprovantes ficam numa área privada e só abrem por links temporários.
+- Senhas e chaves dos serviços ficam só no servidor, nunca no app.
+- O VoleiIn não mantém cópia de segurança do banco de dados: se uma falha dos serviços usados apagar dados, eles podem não ser recuperáveis.
 
 ## 10. Menores de idade
 
-> O app é só para maiores de 18 anos (D11) e não trata, de propósito, dados de menores.
-
-[A ESCREVER]
+O VoleiIn é só para maiores de 18 anos e não trata, de propósito, dados de crianças ou adolescentes. Se você souber de uma conta de menor de idade, avise pelo contato@voleiin.com.br.
 
 ## 11. Mudanças nesta Política
 
-> Mudança de conteúdo gera uma versão nova, mostrada no app, que pede um novo aceite (RF105).
-
-[A ESCREVER]
+Quando o conteúdo desta Política mudar, sai uma nova versão. O app mostra a versão nova e pede o seu aceite antes de você continuar.
 
 ## 12. Contato
 
-> contato@voleiin.com.br.
-
-[A ESCREVER]
+Assuntos de privacidade, pedidos e reclamações: contato@voleiin.com.br.
