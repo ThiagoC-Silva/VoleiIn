@@ -178,7 +178,7 @@ Comuns à confirmação do cadastro, à recuperação de senha e à troca de e-m
 | `termsAcceptButton` | Aceitar e continuar | Botão principal |
 | `termsDocumentTermsOfUse` | Termos de Uso | Rótulo de `terms_of_use` (`modelo-dados.md`, seção 3) |
 | `termsDocumentPrivacyPolicy` | Política de Privacidade | Rótulo de `privacy_policy` |
-| `termsPlaceholderBody` | O texto definitivo deste documento chega antes do lançamento do app. | Corpo provisório da `/terms/:document`. Sai do ARB quando os textos jurídicos entrarem (`plan-docs.md`, seção 6.1) |
+| `termsPlaceholderBody` | O texto definitivo deste documento chega antes do lançamento do app. | Corpo provisório da `/terms/:document`. Sai do ARB e deste catálogo na sessão L2 do lançamento, quando o corpo passa a ser o arquivo de `docs/legal/` (`telas.md`, 5.6) |
 
 ### 6.6 Perfil, edição e chave Pix
 
@@ -1123,3 +1123,35 @@ Textos da página estática (`docs/ui/telas.md`, 11.6). Ficam no `web/index.html
 | `webInviteCopyCode` | Copiar código | Botão de contorno, só no convite de grupo |
 | `webInviteCodeCopied` | Código copiado | Rótulo do botão por 2 s depois de copiar |
 | `webInviteAndroidOnly` | Por enquanto, o VoleiIn só está disponível para Android. | Aviso em linha no topo, fora do Android |
+| `webInviteTesting` | O VoleiIn está em teste com os grupos de Parnaíba. Para participar, peça o convite de testador a quem mandou este link. | Aviso em linha no lugar do botão da Play, até a fase da Google Play (`telas.md`, 11.6; lançamento) |
+
+## 13. Lançamento
+
+Textos das páginas públicas de `voleiin.com.br` (`docs/ui/telas.md`, seção 12). Como os da página de convite (12.5), ficam nos arquivos de `web/`, fora do ARB, e os nomes servem só para os documentos e os testes. Os Termos e a Política em si não estão aqui: são os arquivos de `docs/legal/`.
+
+### 13.1 Rodapé e textos legais
+
+| Nome | Texto | Onde |
+|------|-------|------|
+| `webFooterTerms` | Termos de Uso | Link do rodapé, para `/termos` |
+| `webFooterPrivacy` | Política de Privacidade | Link do rodapé, para `/privacidade` |
+| `webLegalDocTitleTerms` | Termos de Uso do VoleiIn | `<title>` de `/termos` |
+| `webLegalDocTitlePrivacy` | Política de Privacidade do VoleiIn | `<title>` de `/privacidade` |
+| `webLegalLoadError` | Não foi possível carregar o documento. Tente de novo em alguns minutos ou escreva para contato@voleiin.com.br. | No lugar do texto, se o arquivo não carregar |
+
+### 13.2 Excluir conta (`/excluir-conta`)
+
+| Nome | Texto | Onde |
+|------|-------|------|
+| `webDeleteDocTitle` | Excluir sua conta do VoleiIn | `<title>` |
+| `webDeleteTitle` | Como excluir sua conta | Título |
+| `webDeleteStepsTitle` | Pelo app | Título da seção |
+| `webDeleteSteps` | 1. Abra o VoleiIn e entre na sua conta. 2. Toque na aba Perfil. 3. Toque em Excluir conta. 4. Leia o aviso e confirme. | Lista numerada, um passo por item |
+| `webDeleteBlocksTitle` | Quando ainda não dá para excluir | Título da seção |
+| `webDeleteBlocks` | Você tem um valor a pagar ou a receber Pendente ou Em análise. · Você é o último admin de um grupo. · Você é o único admin ou o recebedor de um jogo Aberto ou Confirmado. · Você está num jogo que ainda não foi concluído e pode lhe gerar um valor a pagar. | Lista, um item por bloqueio (RN103). O app mostra qual deles falta resolver |
+| `webDeleteRemovedTitle` | O que é apagado | Título da seção |
+| `webDeleteRemoved` | Seu nome, apelido, foto, telefone, chave Pix e e-mail. · Suas fotos guardadas. · Seus aparelhos cadastrados para notificação e suas preferências. · Seu acesso: você sai de todos os aparelhos. | Lista (RN104) |
+| `webDeleteKeptTitle` | O que fica, sem o seu nome | Título da seção |
+| `webDeleteKept` | O histórico dos jogos, das presenças, das multas, dos valores e dos comprovantes continua para os outros participantes, com o nome Usuário removido. · Os dados lidos dos comprovantes ficam no histórico do pagamento. Os arquivos dos comprovantes são apagados 30 dias depois da decisão sobre eles. | Lista (RN91, RN104) |
+| `webDeleteContactTitle` | Sem acesso ao app | Título da seção |
+| `webDeleteContact` | Esqueceu a senha? Toque em Esqueci minha senha no login do app. Se preferir não reinstalar o app, escreva do e-mail da sua conta para contato@voleiin.com.br pedindo a exclusão. A resposta chega em até 15 dias, com as mesmas regras do app. | Parágrafo |

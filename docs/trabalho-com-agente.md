@@ -100,7 +100,7 @@ Checklist do PR. O revisor confere cada item, e o agente marca no texto do PR.
 ### 6.1 Branches e commits
 
 - `main` é a linha principal. O fluxo normal é por *branch* e PR, para o CI rodar antes de a mudança chegar à `main`. O agente pode fazer *push* em `main` quando for preciso, mas nunca `push --force`.
-- Um *branch* por tarefa: `fatia-<n>/<assunto>` (por exemplo, `fatia-4/join-game`). Documentação da fatia: `fatia-<n>/docs`.
+- Um *branch* por tarefa: `fatia-<n>/<assunto>` (por exemplo, `fatia-4/join-game`). Documentação da fatia: `fatia-<n>/docs`. Na fase de lançamento, os *branches* das sessões L1 a L6 e da banca (`lancamento/<assunto>`, `tcc/banca`), no `plano-lancamento.md`, seção 7.1.
 - *Commits* pequenos, em pt-BR, no imperativo e com o assunto em uma linha ("Cria a função join_game"). *Commits* do agente levam a linha `Co-Authored-By` indicada pela ferramenta.
 - O agente faz *commit*, abre PR e faz o *merge*, sempre com o CI verde. Antes de começar, o agente roda `git fetch` e compara com o remoto: o responsável trabalha em mais de uma máquina.
 
@@ -123,10 +123,11 @@ Checklist do PR. O revisor confere cada item, e o agente marca no texto do PR.
 |---------|------------|
 | *Pull request* | Os comandos da seção 5, com o Supabase local subido dentro do CI |
 | *Merge* em `main` | Nada no Supabase. A página de convite (`web/`) é publicada pelo Cloudflare Pages (fatia 8) |
-| **Deploy** (disparo manual, `workflow_dispatch`) | Migrações (`supabase db push`), Edge Functions e o build assinado do app, na produção |
+| **Release** (`release.yml`, disparo manual, `workflow_dispatch`) | Só o build do app, assinado com a chave de release: o APK e o AAB como artefatos (`release.md`, seção 5) |
+| **Agendado** (semanal) | A consulta contra a pausa do plano grátis (D7 do `plano-lancamento.md`) |
 
-- **A aprovação manual é o próprio disparo.** O workflow de deploy só roda quando o responsável o dispara no GitHub, informando a versão e confirmando, num campo do formulário, que o ensaio da migração foi feito (`setup.md`, seção 9.2). Esse formato funciona em qualquer plano do GitHub.
-- **O workflow de deploy ainda não existe.** Por decisão de 11/11/2026, ele entra numa fatia próxima do lançamento: o CI de *pull request* já existe desde a fatia 1, e as migrações da produção são aplicadas à mão, pelo agente ou pelo responsável, com o ensaio e os comandos da seção 9.2 do `setup.md`.
+- **Não há workflow de deploy do servidor** (D6 do `plano-lancamento.md`, 03/12/2026, no lugar da decisão de 11/11/2026): as migrações e as Edge Functions da produção são publicadas à mão, pelo agente ou pelo responsável, com o ensaio e os comandos da seção 9.2 do `setup.md`, na ordem do `release.md`, seção 4.
+- **O `release.yml` só roda pelo disparo** no GitHub (a aprovação manual é o próprio disparo) e não toca no Supabase. Ele entra na sessão L2 do lançamento.
 - Num repositório privado do plano grátis, o GitHub não bloqueia o *merge* com o CI vermelho. A regra "só com CI verde" vale pela conferência de quem faz o *merge*: o agente confere `gh pr checks` antes.
 
 ## 7. O que o agente nunca faz

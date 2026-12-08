@@ -11,10 +11,10 @@ São dois. Não há projeto remoto de homologação: o **Supabase local faz esse
 | Ambiente | Supabase | App | Para quê |
 |----------|----------|-----|----------|
 | **Local** (desenvolvimento e homologação) | `supabase start`, na máquina | Build de debug no **emulador** | Escrever código, rodar os testes, conferir os fluxos de ponta a ponta |
-| **Produção** | Projeto `VoleiIn`, ref `zmokpmovphikmobynssy`, `sa-east-1` | Google Play | Uso real da turma |
+| **Produção** | Projeto `VoleiIn`, ref `zmokpmovphikmobynssy`, `sa-east-1` | Build de release: Firebase App Distribution até a banca do TCC, Google Play depois (`release.md`) | Uso real da turma |
 
 - **Um app só.** O pacote é sempre `br.com.voleiin`. O ambiente é escolhido no build, por `--dart-define-from-file`, e não há *flavors*. Por isso o build de teste e o de produção não ficam instalados juntos: a homologação é testada no emulador, e o celular de verdade fica com o app da loja.
-- **Até o lançamento**, a produção só tem contas de teste e pode receber experimentos (Resend, Google, App Links, push real). **Depois do lançamento**, toda migração passa pelo ensaio da seção 9.2.
+- **Até a limpeza da sessão L3 do lançamento** (`plano-lancamento.md`, 5.5), a produção só tem contas de teste e pode receber experimentos (Resend, Google, App Links, push real). **Depois dela**, a produção tem os dados dos testadores, e toda migração passa pelo ensaio da seção 9.2.
 - O projeto `VoleiIn` veio do v0. Ele é limpo na fatia 1 (seção 9.3).
 
 ## 2. Organização do repositório
@@ -31,7 +31,7 @@ supabase/
     _shared/          # código comum
     _tests/           # testes contra o Supabase de pé: Storage (fatia 2) e concorrência (Deno)
   templates/          # e-mails do Supabase Auth
-web/                  # página de convite no Cloudflare Pages (fatia 8)
+web/                  # Cloudflare Pages: página de convite (fatia 8) e textos legais (lançamento)
 docs/
 specs/                # especificações do Spec Kit, uma por fatia
 scripts/              # emulador e testes de integração com limite de memória (seção 3.1)
@@ -163,11 +163,12 @@ O SMTP e o limite de e-mails por hora só são configurados pelo painel: o `supa
 
 | Segredo | Uso |
 |---------|-----|
-| `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD` | Deploy de migrações e de Edge Functions na produção |
-| `PROD_SUPABASE_PUBLISHABLE_KEY`, `GOOGLE_WEB_CLIENT_ID` | Gerar o `env/prod.json` no build de release |
-| `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` | Assinar o Android App Bundle (lançamento) |
+| `PROD_SUPABASE_PUBLISHABLE_KEY`, `GOOGLE_WEB_CLIENT_ID` | Gerar o `env/prod.json` no `release.yml`. A chave pública serve também à consulta semanal contra a pausa (D7 do `plano-lancamento.md`) |
+| `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` | Assinar o APK e o AAB no `release.yml` (`release.md`, seção 3) |
 
-O ref do projeto (`zmokpmovphikmobynssy`) e a URL não são segredo e ficam no workflow.
+O ref do projeto (`zmokpmovphikmobynssy`) e a URL não são segredo e ficam no workflow. **Não há** `SUPABASE_ACCESS_TOKEN` nem `SUPABASE_DB_PASSWORD` no GitHub: migrações e Edge Functions são publicadas à mão, com o ensaio (D6).
+
+**Na máquina que faz o build de release fora do CI:** `app/android/key.properties`, fora do Git, com `storeFile` (caminho absoluto do `.jks`, fora do repositório), `storePassword`, `keyAlias` e `keyPassword`. O `build.gradle.kts` lê esse arquivo ou, no CI, as variáveis dos *secrets*; sem nenhum dos dois, o build de release falha (`release.md`, seção 3).
 
 ## 6. Supabase Auth e login com Google
 
@@ -196,7 +197,7 @@ Usa o projeto `VoleiIn` do Google Cloud, já criado no v0.
 - **Cliente web:** seu ID é o `GOOGLE_WEB_CLIENT_ID` do app e o `client_id` de `[auth.external.google]` no `config.toml`. O segredo dele é o `SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET`.
 - **Clientes Android:** um por certificado que assina o app, todos com o pacote `br.com.voleiin`:
   - a chave de debug **de cada máquina** de desenvolvimento;
-  - a chave de *upload* e a chave de assinatura da Google Play (no lançamento).
+  - a chave de release (`release.md`, seção 3), que assina o app do Firebase e, depois, o da Google Play, enviada como chave de assinatura própria. Se a Play exigir uma chave de *upload* diferente, ela só assina o envio e não precisa de cliente.
 
 SHA-1 da chave de debug desta máquina:
 
@@ -232,6 +233,16 @@ Um projeto Firebase, `voleiin`, com um app Android `br.com.voleiin`. `flutterfir
 4. Gravar no `supabase/functions/.env` a linha `FCM_SERVICE_ACCOUNT=` seguida da saída de `base64 -w0 ~/voleiin-fcm.json`.
 
 **Na sessão 3 da etapa A:** o responsável roda `! firebase login`, e o agente roda `flutterfire configure --project=<id do projeto> --platforms=android --android-package-name=br.com.voleiin` em `app/`. **Feito em 30/11/2026:** o Firebase CLI entrou pelo npm do nvm (`npm install -g firebase-tools`, sem sudo), e o FlutterFire CLI, por `dart pub global activate flutterfire_cli`, chamado por `~/.pub-cache/bin/flutterfire` (a pasta não está no PATH). O `firebase login` faz perguntas e abre o navegador: o responsável o roda no próprio terminal, porque o `!` não aceita resposta no meio. O `flutterfire configure --yes` registrou o app Android no projeto e acrescentou o plugin `com.google.gms.google-services` ao Gradle. **Na sessão 4:** o responsável roda `! supabase secrets set FCM_SERVICE_ACCOUNT=$(base64 -w0 ~/voleiin-fcm.json) --project-ref zmokpmovphikmobynssy`.
+
+### 7.1 App Distribution e Crashlytics (lançamento)
+
+No mesmo projeto `voleiin`, sem custo (decisões D1 e D5 do `plano-lancamento.md`). Feito pelo responsável, no console do Firebase, antes da sessão L4.
+
+1. **Crashlytics:** em **Crashlytics**, ativar para o app `br.com.voleiin`. O resto (pacote, plugin do Gradle e o teste de falha forçada) é do agente, na sessão L2 (ADR 0021).
+2. **App Distribution:** em **App Distribution**, aceitar os termos e, em **Testadores e grupos**, criar o grupo `testadores` com o e-mail da conta Google de cada testador (até 20 aparelhos, contando o do responsável, pela conta de distribuição limitada do Android Developer Console, `plano-lancamento.md`, 5.4).
+3. **Firebase CLI**, para distribuir pela linha de comando: o `firebase login` já foi feito na fatia 7 (seção 7). A distribuição está no `release.md`, seção 5.
+
+Os e-mails dos testadores ficam no Firebase, nunca no repositório.
 
 ## 8. Seeds de desenvolvimento
 
@@ -327,7 +338,7 @@ Não há backup (RNF09) nem banco remoto de teste. Por isso, **depois do lançam
    ```
    O `psql` roda dentro do container do banco, e não precisa estar instalado na máquina. O dump começa com `session_replication_role = replica`, então as *triggers* (como a que cria o perfil a partir de `auth.users`) não disparam na carga.
 3. **Aplicar a migração nova** no local (`supabase migration up`) e conferir: a migração termina sem erro, `supabase test db` passa e as contagens das tabelas afetadas batem com o esperado.
-4. **Publicar** pelo workflow de deploy (`trabalho-com-agente.md`, seção 6), que pede a confirmação de que o ensaio foi feito. Esse workflow ainda não existe (decisão de 11/11/2026: ele entra numa fatia próxima do lançamento). Até lá, a publicação é à mão, pelo agente ou pelo responsável, na raiz do repositório:
+4. **Publicar** à mão, pelo agente ou pelo responsável, na raiz do repositório. Não há workflow de deploy do servidor: o GitHub Actions só faz o build do app (D6 do `plano-lancamento.md`, `release.md`, seção 4):
    ```bash
    supabase login                                        # uma vez por máquina
    supabase link --project-ref zmokpmovphikmobynssy      # pede a senha do banco
@@ -336,7 +347,7 @@ Não há backup (RNF09) nem banco remoto de teste. Por isso, **depois do lançam
    ```
 5. **Guardar a cópia** até a próxima migração, que a substitui. A cópia tem telefone, chave Pix e e-mails: fica só nesta máquina, nunca no Git nem em nuvem.
 
-Antes do lançamento, o ensaio é opcional, porque não há dados reais. **O procedimento foi validado na fatia 1, em 12/11/2026**, com a produção recém-migrada e ainda vazia: os comandos acima já trazem as correções que a validação mostrou (dados só de `public` e `auth`, `--no-seed` e o `psql` do container). As colunas de `auth` da produção e do Supabase local bateram, porque o `COPY` de cada tabela cita as colunas e passou. Os testes pgTAP criam os personagens do seed que usam, então passam também no banco do ensaio, que não tem seed.
+Até a limpeza da sessão L3, a cópia só tem dados de teste; depois dela, tem os dados reais dos testadores. **O procedimento foi validado na fatia 1, em 12/11/2026**, com a produção recém-migrada e ainda vazia: os comandos acima já trazem as correções que a validação mostrou (dados só de `public` e `auth`, `--no-seed` e o `psql` do container). As colunas de `auth` da produção e do Supabase local bateram, porque o `COPY` de cada tabela cita as colunas e passou. Os testes pgTAP criam os personagens do seed que usam, então passam também no banco do ensaio, que não tem seed.
 
 ### 9.3 Limpeza do projeto do v0 (fatia 1)
 
@@ -512,9 +523,10 @@ O projeto `VoleiIn` tem o banco do v0, em português, e precisa ficar como novo 
 
 | Item | Valor | Observação |
 |------|-------|------------|
-| Domínio | `voleiin.com.br` | O registro vence em **26/10/2027**. Vencido, o e-mail para e o login por e-mail cai junto |
-| E-mail | Remetente `nao-responda@mail.voleiin.com.br`, pelo Resend | DMARC do domínio em `p=reject` |
-| Convites | `convite.voleiin.com.br`, no Cloudflare Pages (fatia 8) | `/.well-known/assetlinks.json` com o SHA-256 da chave de debug de cada máquina e da chave de assinatura da Google Play (seção 10.1) |
+| Domínio | `voleiin.com.br`, registrado no Registro.br | O registro vence em **26/10/2027**, com renovação automática a ligar (`plano-lancamento.md`, 5.5). Vencido, o e-mail para e o login por e-mail cai junto. O DNS vai para a Cloudflare no lançamento (D13, seção 10.2) |
+| E-mail | Remetente `nao-responda@mail.voleiin.com.br`, pelo Resend. Contato `contato@voleiin.com.br`, encaminhado ao Gmail do responsável pelo Email Routing da Cloudflare (D3, seção 10.2) | DMARC do domínio em `p=reject` |
+| Convites | `convite.voleiin.com.br`, no Cloudflare Pages (fatia 8) | `/.well-known/assetlinks.json` com o SHA-256 da chave de debug de cada máquina e da chave de release (seção 10.1) |
+| Textos legais | `voleiin.com.br/termos`, `/privacidade` e `/excluir-conta`, no mesmo projeto do Cloudflare Pages (D9) | Os textos vêm de `docs/legal/` (`docs/legal/README.md`) |
 
 ### 10.1 Página de convite (fatia 8)
 
@@ -533,10 +545,40 @@ O projeto `VoleiIn` tem o banco do v0, em português, e precisa ficar como novo 
 | Chave | Como obter | Quando |
 |-------|------------|--------|
 | Debug de cada máquina (o build da produção também é assinado com ela, `app/android/app/build.gradle.kts`) | `keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android \| grep SHA256` | Sessão 3: o agente põe a da máquina em que estiver. A da outra máquina vem do mesmo comando, rodado nela pelo responsável ou numa sessão do agente nela, antes do M13 no celular |
-| Assinatura da Google Play | Play Console → **Integridade do app** → **Assinatura do app** | Antes do lançamento (`plan-docs.md`, checklist pré-lançamento) |
+| Chave de release, a mesma que a Google Play usa (`release.md`, seção 3) | `keytool -list -v -keystore <arquivo .jks> -alias <alias> \| grep SHA256`, rodado pelo responsável (pede a senha) | Sessão L3 do lançamento, antes da primeira versão no Firebase |
 
-- O app ainda não está na Google Play: até o lançamento, o botão da página abre uma página da loja que não existe. O M13 confere só que o botão leva ao endereço certo.
+- O app ainda não está na Google Play: até a fase da Play, a página troca o botão da loja pela frase de que o app está em teste (`telas.md`, 11.6). O M13 conferiu só que o botão levava ao endereço certo.
 - Cada mudança no `assetlinks.json` vai para a `main` por PR, e o Cloudflare Pages publica no *merge*. O Android guarda a verificação: depois de trocar o arquivo, `adb shell pm verify-app-links --re-verify br.com.voleiin` refaz a conferência no aparelho.
+
+### 10.2 DNS na Cloudflare, domínio raiz e contato (lançamento)
+
+**Por quê** (D13 do `plano-lancamento.md`): o Cloudflare Pages só aceita o domínio raiz, e o Email Routing só funciona, com o domínio como zona da Cloudflare, com os nameservers dela. O Registro.br continua como registrador: só os nameservers mudam. Sem custo.
+
+**O que existe hoje no Registro.br** (conferido pelo agente em 08/12/2026 com `dig`; os valores estão no painel do Registro.br e no do Resend):
+
+| Nome | Tipo | Para quê | Na Cloudflare |
+|------|------|----------|---------------|
+| `voleiin.com.br` | TXT | SPF `v=spf1 -all` (o domínio raiz não envia e-mail) | Copiar; o Email Routing o troca pelo SPF dele (passo 7) |
+| `_dmarc.voleiin.com.br` | TXT | DMARC `p=reject` | Copiar |
+| `send.mail.voleiin.com.br` | CNAME | Retorno e SPF do Resend | Copiar **sem proxy** (nuvem cinza) |
+| `resend._domainkey.mail.voleiin.com.br` | TXT | DKIM do Resend | Copiar |
+| `convite.voleiin.com.br` | CNAME | Página de convite (`voleiin-convite.pages.dev`) | Copiar; pode ficar com proxy |
+
+O domínio também tem **DNSSEC** ligado no Registro.br. Trocar os nameservers com o DNSSEC ligado deixa o domínio inteiro sem resolver, inclusive o e-mail do login: ele é desligado antes e religado depois, já com a Cloudflare.
+
+**Feito pelo responsável, com o agente conferindo antes e depois.** Antes de começar, o agente guarda a saída do `dig` de cada nome da tabela; o responsável confere, no **Editar zona** do Registro.br, se há algum registro que não está nela e o copia também.
+
+1. **Cloudflare** → **Add a domain** → `voleiin.com.br`, plano **Free**, configuração completa (*full setup*). A Cloudflare importa os registros que encontra: conferir com a tabela, acrescentar o que faltar e deixar os do Resend sem proxy. Anotar os dois nameservers que ela mostra.
+2. **Registro.br** → o domínio → **DNSSEC**: desligar. Esperar o tempo que o painel indicar (o registro DS sai do `.br`).
+3. **Registro.br** → o domínio → **DNS** → **Alterar servidores DNS**: os dois nameservers da Cloudflare, no lugar de `b.sec.dns.br` e `c.sec.dns.br`.
+4. Esperar a Cloudflare mostrar o domínio como **Active** (de minutos a algumas horas).
+5. **O agente confere:** `dig NS voleiin.com.br` com os nameservers da Cloudflare; cada nome da tabela com o mesmo valor de antes; `convite.voleiin.com.br/.well-known/assetlinks.json` e `/j/JogoAvulso01` com 200, sem redirecionamento; e um código de confirmação de verdade chegando (recuperar a senha de uma conta de teste no app da produção). Se o e-mail não chegar, comparar os registros do Resend no painel dele, que mostra o que falta.
+6. **DNSSEC de volta:** na Cloudflare, **DNS** → **Settings** → **DNSSEC** → ligar, e copiar os dados do registro DS para o **DNSSEC** do Registro.br.
+7. **Contato (D3):** na Cloudflare, **Email Routing** → ativar; endereço `contato@voleiin.com.br`, destino o Gmail do responsável (a Cloudflare manda um e-mail de confirmação ao destino). A Cloudflare acrescenta os MX do domínio raiz e pede para trocar o SPF raiz pelo dela: aceitar, ficando um SPF só. O agente confere com um e-mail de outro endereço para o `contato@`.
+8. **Domínio raiz no Pages (D9):** depois do *merge* das páginas de `web/` (sessão L2), no projeto `voleiin-convite` → **Custom domains** → `voleiin.com.br`. A Cloudflare cria o registro sozinha, porque a zona é dela. O agente confere `voleiin.com.br/termos`, `/privacidade` e `/excluir-conta` com 200.
+
+- **Responder ao contato:** a resposta pelo Gmail sai do endereço pessoal do responsável. Para responder como `contato@`, o **Enviar e-mail como** do Gmail precisa de um SMTP para o domínio raiz (o Resend, com `voleiin.com.br` verificado nele); fica para depois, se for preciso.
+- O `stacks.md`, 8.1, e a seção 10.1 descrevem o CNAME no Registro.br da fatia 8: depois desta seção, o registro vive na Cloudflare.
 
 ## 11. Problemas comuns
 

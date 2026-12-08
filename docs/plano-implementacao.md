@@ -228,6 +228,10 @@ Estas decisões organizam o trabalho e não mudam o comportamento do app.
 - **Fora de escopo:** preservar o convite durante a instalação (*deferred deep link*, `stacks.md`, seção 8), entrada por código de jogo digitado no app e guardar o convite no aparelho (RNF07).
 - **Antes da sessão 4:** o responsável cria o projeto no Cloudflare Pages, liga o domínio `convite.voleiin.com.br` pelo DNS do Registro.br e passa a impressão digital da chave de debug da outra máquina (`setup.md`, 10.1).
 
+### Depois da fatia 8: fase de lançamento
+
+Depois da fatia 8, o produto está fechado: os 108 RFs estão concluídos. O que falta para o app chegar a outras pessoas (termos, ícone, chave de release, produção limpa, Firebase App Distribution, banca do TCC e Google Play) está no `plano-lancamento.md`, que é a referência de escopo dessa fase como este documento é das fatias. Ela não traz RF novo: bug achado no teste fechado entra com teste que o reproduz; pedido de funcionalidade vai para uma lista de depois do lançamento (`plano-lancamento.md`, seção 4).
+
 ## 4. Funções do servidor
 
 As assinaturas, os erros e as permissões de todas as funções estão em `contratos-api.md`, que também inclui as funções que faltavam na seção 6 do `modelo-dados.md`.

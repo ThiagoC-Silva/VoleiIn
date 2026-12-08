@@ -273,7 +273,7 @@ Erro de uma ação (não da tela) aparece em `SnackBar` flutuante, fundo `surfac
 
 ### 7.17 Logo
 
-Ainda não existe. Até a fatia 8, usa-se um espaço reservado com o texto `VoleiIn` em `title.xl`.
+Ainda não existe. Até a fatia 8, usa-se um espaço reservado com o texto `VoleiIn` em `title.xl`. No lançamento, o responsável desenha o logo (D16 do `plano-lancamento.md`), com o ícone, a partir do briefing `docs/ui/referencias/lancamento/identidade-visual.md`; ele entra no login, no cadastro e nas páginas de `web/`, e esta seção ganha as medidas.
 
 ### 7.18 Campo de código e reenviar (fatia 2)
 

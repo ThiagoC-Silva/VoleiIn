@@ -1,6 +1,6 @@
 # Plano de Lançamento
 
-> Rascunho de 03/12/2026, escrito depois da fatia 8, com as decisões D1 a D12 do responsável tomadas no mesmo dia (seção 3). Base: `plan-docs.md` (seção 6 e fase 3 da seção 8), `stacks.md` (seções 10, 13 e 14), `requisitos-nao-funcionais.md`, `setup.md` (seções 6, 9 e 10), ADR 0009 e as observações deixadas nos Mxx.
+> Rascunho de 03/12/2026, escrito depois da fatia 8, com as decisões D1 a D12 do responsável tomadas no mesmo dia e as D13 a D16 de 08/12/2026, na sessão L1 (seção 3). Base: `plan-docs.md` (seção 6 e fase 3 da seção 8), `stacks.md` (seções 10, 13 e 14), `requisitos-nao-funcionais.md`, `setup.md` (seções 6, 9 e 10), ADR 0009 e as observações deixadas nos Mxx.
 > Este documento diz **o que falta e em que ordem** para liberar o app ao teste com usuários, à banca do TCC e depois à Google Play. As regras continuam nos documentos de origem. Ele vira a referência de escopo da fase de lançamento, como o `plano-implementacao.md` é das fatias.
 
 ## 1. Objetivo e marcos
@@ -46,16 +46,25 @@ O que os documentos e os Mxx deixaram em aberto, com a origem:
 |---|---------|---------|-----------------------|
 | D1 | Distribuição | **Firebase App Distribution agora, Google Play depois da banca.** A conta da Play, quando vier, é pessoal, no Gmail de sempre, com a taxa única de US$ 25 | Desde 30/09/2026, no Brasil, app instalado fora da Play em aparelho Android certificado precisa de desenvolvedor verificado no **Android Developer Console**. A conta gratuita de **distribuição limitada** (sem taxa e sem documento, até 20 aparelhos pela maioria das fontes) basta para o teste fechado: **no máximo 20 aparelhos**, contando o do responsável. Na Play, a conta pessoal nova exige 14 dias de teste fechado com 12 testadores **dentro da Play**: o teste do Firebase não conta |
 | D2 | Ícone e identidade | **O responsável desenha** os PNGs, a partir do briefing do agente | Sessão L2 espera os PNGs |
-| D3 | Contato | **`contato@voleiin.com.br`**, encaminhado ao Gmail pelo Cloudflare Email Routing | O R configura no painel do Cloudflare |
+| D3 | Contato | **`contato@voleiin.com.br`**, encaminhado ao Gmail pelo Cloudflare Email Routing | O R configura no painel do Cloudflare, com o DNS já na Cloudflare (D13) |
 | D4 | Dados de teste na produção | **Limpar tudo**, com o dump antes | O R cria a conta de novo pelo app distribuído |
 | D5 | Observabilidade | **Firebase Crashlytics** no app; Edge Functions nos logs do Supabase | ADR novo que substitui o 0009 |
 | D6 | Deploy | **Só o build no GitHub Actions** (`release.yml`, manual), com a chave de release nos *secrets*. Migrações e functions à mão, com o ensaio | `stacks.md`, 10.2 atualizada |
 | D7 | Pausa do plano grátis | **Consulta semanal automática** por workflow agendado | Até o app ter uso diário |
 | D8 | Versão mínima obrigatória | **Não criar.** Toda migração funciona com as versões do app ainda em uso; a cada versão, aviso no grupo do WhatsApp para atualizar | Regra no `release.md`. Pesa mais no Firebase, que não atualiza sozinho |
-| D9 | Páginas públicas | **`voleiin.com.br/termos`, `/privacidade` e `/excluir-conta`**, no mesmo projeto do Cloudflare Pages e na pasta `web/` | O R liga o domínio raiz no Cloudflare (DNS do Registro.br) |
+| D9 | Páginas públicas | **`voleiin.com.br/termos`, `/privacidade` e `/excluir-conta`**, no mesmo projeto do Cloudflare Pages e na pasta `web/` | O R liga o domínio raiz no Cloudflare, depois de passar o DNS para a Cloudflare (D13) |
 | D10 | Revisão jurídica | **Sem advogado.** O responsável escreve os textos com o Claude, por ser um TCC | Risco aceito registrado na `stacks.md`, seção 14 |
 | D11 | Idade | **18+** nos Termos e na classificação da Play | A política não trata dados de menores |
 | D12 | Backup | **Continua sem backup** (RNF09) | Só a cópia do ensaio, a cada migração, serve de foto do banco. O repositório é público: nenhum dump vai para o GitHub |
+
+**Decisões de 08/12/2026 (sessão L1):**
+
+| # | Decisão | Escolha | Consequência no plano |
+|---|---------|---------|-----------------------|
+| D13 | DNS do domínio | **Os nameservers de `voleiin.com.br` vão para a Cloudflare**; o Registro.br continua como registrador | A D3 e a D9 supunham o DNS no Registro.br, mas o Cloudflare Pages só aceita o domínio raiz, e o Email Routing só funciona, com o domínio como zona da Cloudflare (documentação conferida em 08/12/2026). A troca leva junto os registros do Resend, o DMARC e o convite, e exige desligar o DNSSEC no Registro.br antes (`setup.md`, 10.2) |
+| D14 | Formato dos textos legais | **Markdown simples**: um arquivo por documento em `docs/legal/`, só com títulos, parágrafos e listas, copiado sem mudança para `app/assets/legal/` e `web/legal/` | O app desenha com um leitor próprio, sem pacote novo; a página lê o mesmo arquivo com um JS pequeno, sem build. Um teste confere que as três cópias são iguais (`docs/legal/README.md`) |
+| D15 | Versão dos textos definitivos | **Continua `1.0`** | Sem migração nem mudança no seed: a produção é limpa antes da distribuição (D4), e nenhum aceite da frase provisória sobrevive. A próxima mudança dos textos vira a `1.1`, por migração |
+| D16 | Logo | **O responsável desenha o logo** e o entrega com o ícone | Entra no topo do login, do cadastro e das páginas de `web/` (`design-system.md`, 7.17) |
 
 ## 4. Escopo da fase
 
@@ -67,17 +76,18 @@ Para o agente, esta fase é tratada como uma fatia (o `CLAUDE.md` proíbe trabal
 
 ### 5.1 Termos, privacidade e páginas públicas
 
-- [ ] **R** com o Claude: Termos de Uso e Política de Privacidade em `docs/legal/` (D10), com o conteúdo mínimo do `plan-docs.md`, 6.1: dados e finalidades (telefone, chave Pix, fotos, comprovantes, token do aparelho, registros de falha do Crashlytics), uso de IA nos comprovantes, retenção (arquivo 30 dias após a decisão, registro sem prazo, RN91), anonimização na exclusão (RN104), visibilidade entre usuários (RN102, RN107), "o app não processa pagamentos", idade mínima de 18 anos (D11), direitos do titular e o contato (D3). O agente entrega um esqueleto com esses tópicos.
+- [ ] **R** com o Claude: Termos de Uso e Política de Privacidade em `docs/legal/` (D10), com o conteúdo mínimo do `plan-docs.md`, 6.1: dados e finalidades (telefone, chave Pix, fotos, comprovantes, token do aparelho, registros de falha do Crashlytics), uso de IA nos comprovantes, retenção (arquivo 30 dias após a decisão, registro sem prazo, RN91), anonimização na exclusão (RN104), visibilidade entre usuários (RN102, RN107), "o app não processa pagamentos", idade mínima de 18 anos (D11), direitos do titular e o contato (D3). O agente entrega um esqueleto com esses tópicos (feito na L1: `docs/legal/`, com o formato no `README.md` de lá).
 - [ ] **R** Conferir os termos de retenção e de uso de dados da Claude API e registrar o que valem na política (`stacks.md`, 13.3).
 - [ ] **R** Conferir os termos do Cloudflare Pages para uso comercial (`stacks.md`, 14).
-- [ ] **A** Textos definitivos no app como arquivos (`telas.md`, seção 5), `termsPlaceholderBody` fora do ARB e do `copy.md`, e nova versão em `current_terms_versions()` por migração, com o seed junto (`setup.md`, seção 8). Um teste confere que a versão do app e a da página pública são a mesma.
-- [ ] **R** Ligar `voleiin.com.br` ao projeto do Cloudflare Pages (D9) e o Email Routing de `contato@voleiin.com.br` (D3).
+- [ ] **A** Textos definitivos no app como arquivos (`telas.md`, 5.6, e `docs/legal/README.md`, D14) e `termsPlaceholderBody` fora do ARB e do `copy.md`. A versão continua `1.0` (D15): sem migração. Um teste confere que as cópias do app e da página são iguais à de `docs/legal/` e que a versão escrita nelas é a de `current_terms_versions()`.
+- [ ] **R** Passar o DNS de `voleiin.com.br` para a Cloudflare (D13), com o agente conferindo os registros antes e depois (`setup.md`, 10.2). Depois, ligar `voleiin.com.br` ao projeto do Cloudflare Pages (D9) e o Email Routing de `contato@voleiin.com.br` (D3).
 - [ ] **A** Páginas em `web/`: termos, política e **como excluir a conta** (a Play exige um endereço web para isso, além do fluxo no app): os passos do RF13, os bloqueios da RN103, o que é anonimizado e o que fica (RN104) e o contato para quem não consegue entrar. O `_redirects` continua servindo `/g/` e `/j/` no `convite.voleiin.com.br`.
 
 ### 5.2 Identidade visual
 
-- [ ] **A** Briefing do ícone em `docs/ui/referencias/lancamento/`: ícone adaptativo (frente, fundo e monocromático para o Android 13+), símbolo da notificação (branco sobre transparente, só a silhueta), arte da loja para a fase da Play (ícone 512 × 512 e gráfico de destaque 1024 × 500) e as cores do `design-system.md`.
-- [ ] **R** Entregar os PNGs (D2). Sem PNG, o agente não implementa.
+- [x] **A** Briefing do ícone em `docs/ui/referencias/lancamento/` (L1, 08/12/2026), com o logo (D16): ícone adaptativo (frente, fundo e monocromático para o Android 13+), símbolo da notificação (branco sobre transparente, só a silhueta), arte da loja para a fase da Play (ícone 512 × 512 e gráfico de destaque 1024 × 500) e as cores do `design-system.md`.
+- [ ] **R** Entregar os PNGs do ícone e o logo (D2, D16). Sem PNG, o agente não implementa.
+- [ ] **A** Logo no topo do login, do cadastro e das páginas de `web/`, no lugar do texto `VoleiIn` (`design-system.md`, 7.17).
 - [ ] **A** Ícone no app (`mipmap-*`, adaptativo), ícone da notificação no push do FCM (`default_notification_icon` no manifesto) e no `flutter_local_notifications`, e a cor da notificação.
 - [ ] **A** Tela de abertura nativa com a cor de fundo do tema escuro (o app só tem o modo escuro, ADR 0013), sem o branco padrão entre o toque e a primeira tela.
 
@@ -99,8 +109,8 @@ Para o agente, esta fase é tratada como uma fatia (o `CLAUDE.md` proíbe trabal
 
 - [ ] **R** Conta gratuita de **distribuição limitada** no Android Developer Console, com o pacote `br.com.voleiin` e a chave de release registrados, e os aparelhos dos testadores, como o Console pedir (até 20).
 - [ ] **R** Ativar o App Distribution no projeto Firebase `voleiin` e criar o grupo de testadores (e-mails da conta Google de cada um).
-- [ ] **A** Passo a passo de distribuição no `release.md`: build pelo `release.yml`, envio do APK ao Firebase (pelo console ou pela CLI do Firebase), notas da versão e o aviso no grupo do WhatsApp (D8).
-- [ ] **A** Página de convite (`web/`) na fase do Firebase: o botão da Play leva a uma página que não existe. Trocar, até a Play, por uma frase de que o app está em teste e de que o convite de testador vem pelo responsável. Volta ao botão da Play na seção 5.4, "Depois".
+- [x] **A** Passo a passo de distribuição no `release.md` (L1, 08/12/2026): build pelo `release.yml`, envio do APK ao Firebase (pelo console ou pela CLI do Firebase), notas da versão e o aviso no grupo do WhatsApp (D8).
+- [ ] **A** Página de convite (`web/`) na fase do Firebase: o botão da Play leva a uma página que não existe. Trocar, até a Play, por uma frase de que o app está em teste e de que o convite de testador vem pelo responsável (`webInviteTesting`, `copy.md`, 12.5; `telas.md`, 11.6). Volta ao botão da Play na seção 5.4, "Depois".
 
 **Depois da banca, pela Play:**
 
@@ -155,9 +165,9 @@ Para o agente, esta fase é tratada como uma fatia (o `CLAUDE.md` proíbe trabal
 
 ### 5.8 Operação e documentos
 
-- [ ] **A** `docs/release.md` (`plan-docs.md`, 6.3): distribuição pelo Firebase e depois pela Play; ordem migração → functions → app; versionamento e chave de release; **plano de volta** (não se volta versão: corrige-se com um `versionCode` maior; migração com erro se corrige com outra migração, porque não há backup, D12; função com erro volta pelo deploy da versão anterior; tarefa do `pg_cron` com erro se desliga com `cron.alter_job(..., active := false)`); a regra da D8; canal de incidentes (o grupo do WhatsApp dos testadores e o `contato@`).
-- [ ] **A** Modelo de *issue* no GitHub para bug do teste fechado (aparelho, versão do app, passo a passo, captura, sem dado pessoal: o repositório é público) e a tabela de gravidade da seção 8.
-- [ ] **A** Atualizar os documentos: `stacks.md` (seções 10.2 e 14, com os riscos aceitos da D10 e da D12), ADR da D5, `setup.md` (seção 9, lançamento, e a seção do Firebase App Distribution), `telas.md` e `copy.md` (termos e página de convite), `plano-implementacao.md` (fase de lançamento), `plan-docs.md` (itens 16 a 18 feitos), `CLAUDE.md` ("Estado atual" e a pendência do ícone).
+- [x] **A** `docs/release.md` (`plan-docs.md`, 6.3), na L1, em 08/12/2026: distribuição pelo Firebase e depois pela Play; ordem migração → functions → app; versionamento e chave de release; **plano de volta** (não se volta versão: corrige-se com um `versionCode` maior; migração com erro se corrige com outra migração, porque não há backup, D12; função com erro volta pelo deploy da versão anterior; tarefa do `pg_cron` com erro se desliga com `cron.alter_job(..., active := false)`); a regra da D8; canal de incidentes (o grupo do WhatsApp dos testadores e o `contato@`).
+- [x] **A** Modelo de *issue* no GitHub para bug do teste fechado (`.github/ISSUE_TEMPLATE/bug.yml`, L1) (aparelho, versão do app, passo a passo, captura, sem dado pessoal: o repositório é público) e a tabela de gravidade da seção 8.
+- [x] **A** Atualizar os documentos (L1, 08/12/2026; o que depende do código fica para a sessão que o entrega): `stacks.md` (seções 10.2 e 14, com os riscos aceitos da D10 e da D12), ADR da D5, `setup.md` (seção 9, lançamento, e a seção do Firebase App Distribution), `telas.md` e `copy.md` (termos e página de convite), `plano-implementacao.md` (fase de lançamento), `plan-docs.md` (itens 16 a 18 feitos), `CLAUDE.md` ("Estado atual" e a pendência do ícone).
 
 ## 6. Banca do TCC
 
@@ -193,7 +203,7 @@ flowchart LR
 
 | Sessão | *Branch* | Entrega | Depende de | Meta |
 |--------|----------|---------|------------|------|
-| **L1. Documentação** | `lancamento/docs` | Decisões nos documentos (seção 5.8), `release.md`, briefing do ícone, esqueleto dos termos, estrutura de `docs/tcc/` | — | 05/12/2026 |
+| **L1. Documentação** | `lancamento/docs` | Decisões nos documentos (seção 5.8), `release.md`, briefing do ícone, esqueleto dos termos, estrutura de `docs/tcc/` | — | 05/12/2026. **Feita em 08/12/2026**, com as D13 a D16 |
 | **L2. App e páginas** | `lancamento/app` | 5.2 (com os PNGs), 5.3, termos no app e em `web/`, Crashlytics, workflows `release.yml` e contra a pausa | L1; PNGs do ícone; textos dos termos | 12/12/2026 |
 | **L3. Produção** | `lancamento/producao` | 5.5 e 5.6: limpeza com ensaio, conferência, migração da versão dos termos, `assetlinks.json`, dados de demonstração | L2; chave de release | 15/12/2026 |
 | **L4. Distribuição** | `lancamento/m14` | Build no Firebase, M14, RNF04, RNF05 e RNF07 registrados no `setup.md` | L3; conta de distribuição limitada | 17/12/2026 |

@@ -16,7 +16,7 @@ Cada arquivo registra uma decisão que alguém poderia querer reabrir: o context
 | [0006](0006-anonimizacao-e-arquivamento.md) | Anonimização de contas e arquivamento de grupos | Aceito |
 | [0007](0007-fuso-unico.md) | Fuso único `America/Fortaleza` | Aceito |
 | [0008](0008-app-links-no-cloudflare.md) | App Links próprios, com página no Cloudflare Pages | Aceito |
-| [0009](0009-observabilidade-adiada.md) | Observabilidade dedicada adiada | Aceito |
+| [0009](0009-observabilidade-adiada.md) | Observabilidade dedicada adiada | Substituído por 0021 |
 | [0010](0010-spec-kit.md) | Spec Kit como único framework de especificação | Aceito |
 | [0011](0011-um-projeto-supabase.md) | Um projeto Supabase remoto; homologação no local | Aceito |
 | [0012](0012-um-app-sem-flavors.md) | Um app só, sem *flavors*; homologação no emulador | Aceito |
@@ -28,6 +28,7 @@ Cada arquivo registra uma decisão que alguém poderia querer reabrir: o context
 | [0018](0018-senha-do-cadastro-pendente.md) | A senha do cadastro é gravada de novo depois do código | Aceito |
 | [0019](0019-edge-functions-e-service-role.md) | Edge Functions chamam funções de `public` abertas só a `service_role` | Aceito |
 | [0020](0020-push-pelo-pg-net.md) | O push sai pelo `pg_net`, pedido por `emit_notification` | Aceito |
+| [0021](0021-crashlytics.md) | Firebase Crashlytics para as falhas do app | Aceito |
 
 ## Modelo
 

@@ -1,6 +1,6 @@
 # 0009. Observabilidade dedicada adiada
 
-- **Status:** Aceito
+- **Status:** Substituído por [0021](0021-crashlytics.md)
 - **Data:** 2026-11-06
 
 ## Contexto
