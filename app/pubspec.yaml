@@ -67,6 +67,10 @@ flutter:
   uses-material-design: true
   generate: true
 
+  # Textos legais, cópias de docs/legal/ (scripts/sync-legal.sh; telas.md, 5.6).
+  assets:
+    - assets/legal/
+
   # Fontes do design system (docs/ui/design-system.md, seção 5), em asset para
   # funcionar desde a primeira abertura, sem baixar nada. Roboto é a do sistema.
   fonts:

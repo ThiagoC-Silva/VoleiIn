@@ -89,10 +89,6 @@
   "termsAcceptButton": "Aceitar e continuar",
   "termsDocumentTermsOfUse": "Termos de Uso",
   "termsDocumentPrivacyPolicy": "Política de Privacidade",
-  "termsPlaceholderBody": "O texto definitivo deste documento chega antes do lançamento do app.",
-  "@termsPlaceholderBody": {
-    "description": "Provisório: sai quando os textos jurídicos entrarem (plan-docs.md, seção 6.1)"
-  },
   "profileEdit": "Editar perfil",
   "profileEditSubtitle": "Nome, apelido, foto e telefone",
   "profilePix": "Chave Pix",
