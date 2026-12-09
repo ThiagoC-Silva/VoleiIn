@@ -7,7 +7,7 @@
 
 | Fase | Canal | Quem recebe | Como atualiza |
 |------|-------|-------------|---------------|
-| **Agora** (D1) | Firebase App Distribution, grupo `testadores` | Até 20 aparelhos, contando o do responsável (conta de distribuição limitada do Android Developer Console) | O testador recebe o e-mail do Firebase e instala pelo App Tester. **Não atualiza sozinho**: cada versão sai com aviso no grupo do WhatsApp (D8) |
+| **Agora** (D1) | Firebase App Distribution, grupo `testers` | Até 20 aparelhos, contando o do responsável (conta de distribuição limitada do Android Developer Console) | O testador recebe o e-mail do Firebase e instala pelo App Tester. **Não atualiza sozinho**: cada versão sai com aviso no grupo do WhatsApp (D8) |
 | **Depois da banca** | Google Play: teste fechado e, depois, produção | Teste fechado: pelo menos 12 testadores por 14 dias seguidos (conta pessoal nova). Produção: qualquer pessoa | A Play atualiza sozinha. O app da loja instala por cima do app do Firebase, porque os dois são assinados pela mesma chave (seção 3) |
 
 **Promoção:** do Firebase para o teste fechado da Play, quando a banca passou e o teste fechado do Firebase fechou duas semanas sem bug bloqueante (`plano-lancamento.md`, seção 8). Do teste fechado da Play para a produção, quando o Go/No-Go (`plano-lancamento.md`, seção 9) estiver todo marcado. A produção da Play sai em distribuição gradual (20% e, alguns dias depois, 100%), sem mudança de servidor na mesma semana.
@@ -52,11 +52,11 @@ Toda mudança que toca o servidor sai nesta ordem, uma etapa só depois de a ant
 2. **Servidor primeiro**, se a versão depende de migração ou de função nova (seção 4).
 3. **Build:** no GitHub, **Actions** → **release** → **Run workflow**, na `main`. O workflow monta o `env/prod.json` com os *secrets*, assina com a chave de release e publica como artefatos o APK (para o Firebase) e o AAB (para a Play, depois). O artefato é o app, sem dado pessoal.
 4. **Conferir o build** antes de mandar a alguém: instalar o APK no celular do responsável, por cima da versão anterior, e abrir o login, a aba Jogos, um push e o link de um convite.
-5. **Distribuir:** no console do Firebase, **App Distribution** → enviar o APK → grupo `testadores`, com as notas da versão (modelo abaixo). Pela CLI, com o `firebase login` já feito pelo responsável:
+5. **Distribuir:** no console do Firebase, **App Distribution** → enviar o APK → grupo `testers`, com as notas da versão (modelo abaixo). Pela CLI, com o `firebase login` já feito pelo responsável:
    ```bash
    firebase appdistribution:distribute app-release.apk \
      --app <ID do app Android no Firebase, o mobilesdk_app_id do google-services.json> \
-     --groups testadores --release-notes-file notas.txt
+     --groups testers --release-notes-file notas.txt
    ```
 6. **Tag:** `git tag v<versionName> <commit>` e `git push origin v<versionName>`.
 7. **Aviso no grupo do WhatsApp** dos testadores (D8): "Saiu a versão X do VoleiIn. Abra o e-mail do Firebase ou o App Tester e toque em Atualizar." mais as mudanças em uma ou duas linhas.
