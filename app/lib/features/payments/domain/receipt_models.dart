@@ -222,8 +222,10 @@ class ReceiptResult {
   final int autoReadsUsed;
 }
 
-/// O arquivo escolhido, conferido contra a RN87 antes do envio: o tipo pela
-/// extensão e o tamanho. O conteúdo é conferido pelo servidor.
+/// O arquivo escolhido, conferido contra a RN87 antes do envio: o tipo pelos
+/// primeiros bytes, como no `process-receipt` (docs/comprovantes-ia.md, seção
+/// 2), e o tamanho. O nome não decide: a galeria do Android já devolveu um
+/// JPEG com o nome `.png` (09/12/2026), que o servidor recusaria.
 class ReceiptFile {
   const ReceiptFile._({
     required this.name,
@@ -235,11 +237,8 @@ class ReceiptFile {
   /// Lança `AppException(receiptTypeInvalid)` ou `(receiptTooLarge)`
   /// (docs/ui/telas.md, 9.3).
   factory ReceiptFile.fromPicked(PickedFile file) {
-    final dot = file.name.lastIndexOf('.');
-    final raw = dot < 0 ? '' : file.name.substring(dot + 1).toLowerCase();
-    final extension = raw == 'jpeg' ? 'jpg' : raw;
-    final mimeType = _types[extension];
-    if (mimeType == null || file.bytes.isEmpty) {
+    final mimeType = sniffType(file.bytes);
+    if (mimeType == null) {
       throw const AppException(ErrorCode.receiptTypeInvalid);
     }
     if (file.bytes.length > maxBytes) {
@@ -248,9 +247,36 @@ class ReceiptFile {
     return ReceiptFile._(
       name: file.name,
       bytes: file.bytes,
-      extension: extension,
+      extension: _extensions[mimeType]!,
       mimeType: mimeType,
     );
+  }
+
+  /// O tipo pelos primeiros bytes, ou nulo se não for um dos aceitos. As
+  /// mesmas assinaturas do `sniffType` do `process-receipt`.
+  static String? sniffType(Uint8List bytes) {
+    bool startsWith(List<int> prefix, [int offset = 0]) {
+      if (bytes.length < offset + prefix.length) return false;
+      for (var i = 0; i < prefix.length; i++) {
+        if (bytes[offset + i] != prefix[i]) return false;
+      }
+      return true;
+    }
+
+    String ascii(int start, int end) => end <= bytes.length
+        ? String.fromCharCodes(bytes.sublist(start, end))
+        : '';
+
+    if (startsWith(const [0xFF, 0xD8, 0xFF])) return 'image/jpeg';
+    if (startsWith(const [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A])) {
+      return 'image/png';
+    }
+    if (ascii(0, 4) == 'RIFF' && ascii(8, 12) == 'WEBP') return 'image/webp';
+    if (ascii(0, 5) == '%PDF-') return pdfType;
+    if (ascii(4, 8) == 'ftyp' && _heicBrands.contains(ascii(8, 12))) {
+      return 'image/heic';
+    }
+    return null;
   }
 
   /// 10 MB (RN87; `receipts.size_bytes`).
@@ -258,12 +284,17 @@ class ReceiptFile {
 
   static const pdfType = 'application/pdf';
 
-  static const _types = {
-    'jpg': 'image/jpeg',
-    'png': 'image/png',
-    'webp': 'image/webp',
-    'heic': 'image/heic',
-    'pdf': pdfType,
+  /// A extensão do caminho no bucket, por tipo.
+  static const _extensions = {
+    'image/jpeg': 'jpg',
+    'image/png': 'png',
+    'image/webp': 'webp',
+    'image/heic': 'heic',
+    pdfType: 'pdf',
+  };
+
+  static const _heicBrands = {
+    'heic', 'heix', 'hevc', 'hevx', 'heim', 'heis', 'mif1', 'msf1', //
   };
 
   final String name;

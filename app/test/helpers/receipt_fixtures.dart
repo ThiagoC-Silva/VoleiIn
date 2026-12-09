@@ -89,6 +89,11 @@ final onePixelPng = Uint8List.fromList(const [
 
 PickedFile pickedImage() => PickedFile(name: 'pix.png', bytes: onePixelPng);
 
+/// `size` bytes que começam como PDF: o app confere o tipo pelos primeiros
+/// bytes (`ReceiptFile.sniffType`).
+Uint8List pdfBytes(int size) =>
+    Uint8List(size)..setRange(0, 5, '%PDF-'.codeUnits);
+
 /// O PDF do briefing: "comprovante.pdf", 184 KB.
 PickedFile pickedPdf() =>
-    PickedFile(name: 'comprovante.pdf', bytes: Uint8List(184 * 1024));
+    PickedFile(name: 'comprovante.pdf', bytes: pdfBytes(184 * 1024));
