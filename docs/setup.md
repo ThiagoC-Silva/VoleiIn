@@ -526,7 +526,7 @@ O projeto `VoleiIn` tem o banco do v0, em português, e precisa ficar como novo 
 
 | Item | Valor | Observação |
 |------|-------|------------|
-| Domínio | `voleiin.com.br`, registrado no Registro.br | O registro vence em **26/10/2027**, com renovação automática a ligar (`plano-lancamento.md`, 5.5). Vencido, o e-mail para e o login por e-mail cai junto. O DNS vai para a Cloudflare no lançamento (D13, seção 10.2) |
+| Domínio | `voleiin.com.br`, registrado no Registro.br | O registro vence em **26/10/2027**, com renovação automática a ligar (`plano-lancamento.md`, 5.5). Vencido, o e-mail para e o login por e-mail cai junto. O DNS está na Cloudflare desde 09/12/2026 (D13, seção 10.2), com o DNSSEC |
 | E-mail | Remetente `nao-responda@mail.voleiin.com.br`, pelo Resend. Contato `contato@voleiin.com.br`, encaminhado ao Gmail do responsável pelo Email Routing da Cloudflare (D3, seção 10.2) | DMARC do domínio em `p=reject` |
 | Convites | `convite.voleiin.com.br`, no Cloudflare Pages (fatia 8) | `/.well-known/assetlinks.json` com o SHA-256 da chave de debug de cada máquina e da chave de release (seção 10.1) |
 | Textos legais | `voleiin.com.br/termos`, `/privacidade` e `/excluir-conta`, no mesmo projeto do Cloudflare Pages (D9) | Os textos vêm de `docs/legal/` (`docs/legal/README.md`) |
@@ -565,6 +565,7 @@ O projeto `VoleiIn` tem o banco do v0, em português, e precisa ficar como novo 
 | `_dmarc.voleiin.com.br` | TXT | DMARC `p=reject` | Copiar |
 | `send.mail.voleiin.com.br` | CNAME | Retorno e SPF do Resend | Copiar **sem proxy** (nuvem cinza) |
 | `resend._domainkey.mail.voleiin.com.br` | TXT | DKIM do Resend | Copiar |
+| `rsend.mail.voleiin.com.br` | CNAME | Rastreamento do Resend (`rsend-sae1.forge.rmta.net`); só apareceu no **Editar zona**, em 09/12/2026 | Copiar **sem proxy** |
 | `convite.voleiin.com.br` | CNAME | Página de convite (`voleiin-convite.pages.dev`) | Copiar; pode ficar com proxy |
 
 O domínio também tem **DNSSEC** ligado no Registro.br. Trocar os nameservers com o DNSSEC ligado deixa o domínio inteiro sem resolver, inclusive o e-mail do login: ele é desligado antes e religado depois, já com a Cloudflare.
@@ -572,13 +573,15 @@ O domínio também tem **DNSSEC** ligado no Registro.br. Trocar os nameservers c
 **Feito pelo responsável, com o agente conferindo antes e depois.** Antes de começar, o agente guarda a saída do `dig` de cada nome da tabela; o responsável confere, no **Editar zona** do Registro.br, se há algum registro que não está nela e o copia também.
 
 1. **Cloudflare** → **Add a domain** → `voleiin.com.br`, plano **Free**, configuração completa (*full setup*). A Cloudflare importa os registros que encontra: conferir com a tabela, acrescentar o que faltar e deixar os do Resend sem proxy. Anotar os dois nameservers que ela mostra.
-2. **Registro.br** → o domínio → **DNSSEC**: desligar. Esperar o tempo que o painel indicar (o registro DS sai do `.br`).
+2. **Registro.br** → o domínio → **DNSSEC**: desligar. Esperar o tempo que o painel indicar (o registro DS sai do `.br`). O painel só aceita servidores externos **cerca de 2 horas depois** ("os servidores DNS do domínio se encontram em transição"), o tempo de o DS antigo sair dos caches.
 3. **Registro.br** → o domínio → **DNS** → **Alterar servidores DNS**: os dois nameservers da Cloudflare, no lugar de `b.sec.dns.br` e `c.sec.dns.br`.
 4. Esperar a Cloudflare mostrar o domínio como **Active** (de minutos a algumas horas).
 5. **O agente confere:** `dig NS voleiin.com.br` com os nameservers da Cloudflare; cada nome da tabela com o mesmo valor de antes; `convite.voleiin.com.br/.well-known/assetlinks.json` e `/j/JogoAvulso01` com 200, sem redirecionamento; e um código de confirmação de verdade chegando (recuperar a senha de uma conta de teste no app da produção). Se o e-mail não chegar, comparar os registros do Resend no painel dele, que mostra o que falta.
 6. **DNSSEC de volta:** na Cloudflare, **DNS** → **Settings** → **DNSSEC** → ligar, e copiar os dados do registro DS para o **DNSSEC** do Registro.br.
 7. **Contato (D3):** na Cloudflare, **Email Routing** → ativar; endereço `contato@voleiin.com.br`, destino o Gmail do responsável (a Cloudflare manda um e-mail de confirmação ao destino). A Cloudflare acrescenta os MX do domínio raiz e pede para trocar o SPF raiz pelo dela: aceitar, ficando um SPF só. O agente confere com um e-mail de outro endereço para o `contato@`.
 8. **Domínio raiz no Pages (D9):** depois do *merge* das páginas de `web/` (sessão L2), no projeto `voleiin-convite` → **Custom domains** → `voleiin.com.br`. A Cloudflare cria o registro sozinha, porque a zona é dela. O agente confere `voleiin.com.br/termos`, `/privacidade` e `/excluir-conta` com 200.
+
+**Feito em 09/12/2026.** O agente guardou o `dig` de cada nome (pelo `@1.1.1.1`: o resolvedor local desta máquina não responde) e criou a zona pela API da Cloudflare (MCP), em vez do passo 1 no painel, sem importar registros: os cinco da tabela e o `rsend.mail`, que o responsável achou no **Editar zona**. Os nameservers da zona são `dell.ns.cloudflare.com` e `rob.ns.cloudflare.com`. O responsável desligou o DNSSEC às 10:30 (horário de Fortaleza), esperou as 2 horas do painel e trocou os servidores; a zona ficou **Active** às 12:35. Na conferência (passo 5), os sete nomes responderam com os valores de antes, o `assetlinks.json` e o `/j/JogoAvulso01` com 200, sem redirecionamento, e o código de **Esqueci a senha** chegou pelo app da produção. O agente ligou o DNSSEC na Cloudflare (DS `2371 13 2 AF90E3F4…43DCBBD0`), o responsável cadastrou o Keytag e o Digest no Registro.br (o formulário dele só pede os dois), e o 1.1.1.1 e o 8.8.8.8 validaram a cadeia. O domínio raiz entrou no Pages pela API, que não cria o registro sozinha: o agente criou o CNAME do raiz para `voleiin-convite.pages.dev`, com proxy (a Cloudflare o achata), e `/termos`, `/privacidade` e `/excluir-conta` responderam 200. Falta o passo 7 (Email Routing do `contato@`).
 
 - **Responder ao contato:** a resposta pelo Gmail sai do endereço pessoal do responsável. Para responder como `contato@`, o **Enviar e-mail como** do Gmail precisa de um SMTP para o domínio raiz (o Resend, com `voleiin.com.br` verificado nele); fica para depois, se for preciso.
 - O `stacks.md`, 8.1, e a seção 10.1 descrevem o CNAME no Registro.br da fatia 8: depois desta seção, o registro vive na Cloudflare.
