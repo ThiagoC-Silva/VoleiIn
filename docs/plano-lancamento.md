@@ -107,7 +107,7 @@ Para o agente, esta fase é tratada como uma fatia (o `CLAUDE.md` proíbe trabal
 
 **Agora, pelo Firebase (D1):**
 
-- [ ] **R** Conta gratuita de **distribuição limitada** no Android Developer Console, com o pacote `br.com.voleiin` e a chave de release registrados, e os aparelhos dos testadores, como o Console pedir (até 20).
+- [x] **R** Conta gratuita de **distribuição limitada** no Android Developer Console, com o pacote `br.com.voleiin` e a chave de release registrados, e os aparelhos dos testadores, como o Console pedir (até 20). **Feito em 09/12/2026:** conta, pacote e o celular do responsável. Cada aparelho novo entra por um aperto de mão: o testador abre o link ou o QR code do Console no celular, autoriza e manda o código ao responsável, que o registra no Console. A página do Google, em inglês, fala em até 50 aparelhos; o plano mantém o teto de 20 até o Console confirmar. A instalação pelo `adb` não exige o registro.
 - [x] **R** Ativar o App Distribution no projeto Firebase `voleiin` e criar o grupo de testadores (e-mails da conta Google de cada um). **Feito em 09/12/2026:** grupo `testers`, só com o responsável por enquanto; a turma entra na L5.
 - [x] **A** Passo a passo de distribuição no `release.md` (L1, 08/12/2026): build pelo `release.yml`, envio do APK ao Firebase (pelo console ou pela CLI do Firebase), notas da versão e o aviso no grupo do WhatsApp (D8).
 - [x] **A** Página de convite (`web/`) na fase do Firebase: o botão da Play leva a uma página que não existe. Trocar, até a Play, por uma frase de que o app está em teste e de que o convite de testador vem pelo responsável (`webInviteTesting`, `copy.md`, 12.5; `telas.md`, 11.6). Volta ao botão da Play na seção 5.4, "Depois". **Feito na L2**, com o logo e o rodapé.
