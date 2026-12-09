@@ -43,7 +43,11 @@ jobs:
           PUBLISHABLE_KEY: ${{ secrets.PROD_SUPABASE_PUBLISHABLE_KEY }}
           GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
         run: |
-          test -n "$PUBLISHABLE_KEY" && test -n "$GOOGLE_WEB_CLIENT_ID"
+          # Uma conferência por linha: com "a && b", o bash -e não para
+          # quando quem falha é o "a" (visto em 09/12/2026, com os secrets
+          # vazios, num APK que travava na abertura).
+          test -n "$PUBLISHABLE_KEY" || { echo "::error::PROD_SUPABASE_PUBLISHABLE_KEY vazio"; exit 1; }
+          test -n "$GOOGLE_WEB_CLIENT_ID" || { echo "::error::GOOGLE_WEB_CLIENT_ID vazio"; exit 1; }
           jq -n \
             --arg url "https://zmokpmovphikmobynssy.supabase.co" \
             --arg key "$PUBLISHABLE_KEY" \
