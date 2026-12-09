@@ -183,7 +183,7 @@ void main() {
     ) async {
       await openSheet(tester);
       h.receiptPicker.pdfs.add(
-        PickedFile(name: 'grande.pdf', bytes: Uint8List(11 * 1024 * 1024)),
+        PickedFile(name: 'grande.pdf', bytes: pdfBytes(11 * 1024 * 1024)),
       );
       await tapIn(tester, sheetText(l10nPt.receiptPickPdf));
 

@@ -25,6 +25,7 @@ Se a leitura falhar de qualquer jeito, o comprovante vai para **Em análise**: o
 | Outro tipo, ou conteúdo que não é do tipo declarado | `RECEIPT_TYPE_INVALID`. O servidor confere os primeiros bytes do arquivo, e não só o tipo gravado no Storage |
 | Mais de 10 MB | `RECEIPT_TOO_LARGE` (RN87). O bucket já recusa antes |
 
+- **O app tira o tipo dos primeiros bytes**, com as mesmas assinaturas do servidor, e não do nome do arquivo: o tipo gravado no Storage e a extensão do caminho saem deles. A galeria do Android já devolveu um JPEG com o nome terminado em `.png` (09/12/2026, no build de release), que o servidor recusava com `RECEIPT_TYPE_INVALID`.
 - **O app reduz a imagem** para no máximo 2.576 px no maior lado, pelo `image_picker`, o que também transforma HEIC em JPEG. Acima disso a API reduz sozinha, e o limite dela é de 10 MB **em base64** (cerca de 7,5 MB de arquivo) e 8.000 px por lado. Assim, um HEIC ou uma imagem grande demais só chega ao servidor fora do fluxo normal. Uma imagem que a API recusa é falha da API (seção 6).
 - **PDF:** antes da leitura, a função chama a contagem de tokens da API (`count_tokens`). Acima de **20.000 tokens** (um comprovante tem 1 ou 2 páginas, com menos de 10.000), o PDF vai para Em análise sem leitura, com `auto_read = false`: um PDF de centenas de páginas custaria mais que o mês inteiro. Se a contagem falhar, é falha da API. PDF com senha também é falha da API.
 - **base64 e não URL:** a função já precisa baixar o arquivo para conferir o conteúdo, e a API não alcança a URL do Supabase local.
