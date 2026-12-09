@@ -137,9 +137,9 @@ Para o agente, esta fase é tratada como uma fatia (o `CLAUDE.md` proíbe trabal
 
 ### 5.5 Produção (Supabase e serviços)
 
-- [ ] **A** Limpeza dos dados de teste (D4), com o dump antes (`setup.md`, 9.2): `public`, `auth`, arquivos dos buckets `avatars` e `receipts`, `device_tokens` e o `scheduled_notifications_log`. O schema, o Vault, os segredos e as tarefas do `pg_cron` ficam. Procedimento e conferência registrados no `setup.md`, seção 9 (contagens zeradas e as tarefas ativas).
-- [ ] **A** Conferência final: lista de migrações igual à do repositório, versões das 4 Edge Functions iguais às do `main`, as tarefas do `pg_cron` (`auto_complete_due_games`, a limpeza do Storage, os lembretes e as cobranças) ativas, `project_url` e `internal_function_key` no Vault, advisors de segurança e de desempenho sem nada novo.
-- [ ] **A** Revisar a lista do WARN `authenticated_security_definer_function_executable`: cada função ali tem o motivo "por desenho" num documento; o que não tiver, perde o `execute`.
+- [x] **A** Limpeza dos dados de teste (D4), com o dump antes (`setup.md`, 9.2): `public`, `auth`, arquivos dos buckets `avatars` e `receipts`, `device_tokens` e o `scheduled_notifications_log`. O schema, o Vault, os segredos e as tarefas do `pg_cron` ficam. Procedimento e conferência registrados no `setup.md`, seção 9 (contagens zeradas e as tarefas ativas). **Feita em 09/12/2026** (`setup.md`, 9.18), com o dump antes; o `storage rm -r` apagou também os buckets, recriados pela migração.
+- [x] **A** Conferência final: lista de migrações igual à do repositório, versões das 4 Edge Functions iguais às do `main`, as tarefas do `pg_cron` (`auto_complete_due_games`, a limpeza do Storage, os lembretes e as cobranças) ativas, `project_url` e `internal_function_key` no Vault, advisors de segurança e de desempenho sem nada novo. **Feita em 09/12/2026** (`setup.md`, 9.18): tudo igual ao `main`. Os advisors foram refeitos por consulta, porque o MCP do Supabase não carregou; o de desempenho fica para a próxima sessão com o MCP.
+- [x] **A** Revisar a lista do WARN `authenticated_security_definer_function_executable`: cada função ali tem o motivo "por desenho" num documento; o que não tiver, perde o `execute`. **Feito em 09/12/2026:** as 34 funções têm contrato no `contratos-api.md`, nenhuma é executável por `anon`; nenhuma perdeu o `execute` (`setup.md`, 9.18).
 - [ ] **R** Auth: limite de e-mails por hora, *rate limits* de login e cadastro, modelos de e-mail e o Google conferidos no painel. Proteção contra senha vazada: conferir se o plano grátis oferece; se não, registrar como risco aceito.
 - [ ] **R** Resend: domínio `mail.voleiin.com.br` com SPF, DKIM e DMARC válidos; teste de entrega em Gmail, Outlook e Hotmail (o código não pode cair no spam).
 - [ ] **R** Claude API: saldo e alerta de US$ 4 ativos. Com o Haiku a US$ 0,0006 por leitura, os US$ 5 de crédito duram muito, mas crédito zerado manda todo comprovante para Em análise, o contrário da RNF10, seção 9: conferir o saldo na rotina mensal (seção 10).
@@ -149,9 +149,9 @@ Para o agente, esta fase é tratada como uma fatia (o `CLAUDE.md` proíbe trabal
 
 ### 5.6 Segurança
 
-- [ ] **A** Varredura do histórico do Git por segredos (`gitleaks` ou equivalente): o repositório é público. Se aparecer algo, o **R** troca a chave antes do teste fechado.
-- [ ] **A** Conferir o `.gitignore` (`env/*.json` de produção, `supabase/.env`, `supabase/functions/.env`, `key.properties`, `*.jks`).
-- [ ] **A** Revisão de segurança (`/security-review` ou equivalente) sobre as políticas de RLS, do Storage e as Edge Functions (verificação do JWT e da `INTERNAL_FUNCTION_KEY`).
+- [x] **A** Varredura do histórico do Git por segredos (`gitleaks` ou equivalente): o repositório é público. Se aparecer algo, o **R** troca a chave antes do teste fechado. **Feita em 09/12/2026** com o `gitleaks`: 6 achados, nenhum segredo (`setup.md`, 9.18).
+- [x] **A** Conferir o `.gitignore` (`env/*.json` de produção, `supabase/.env`, `supabase/functions/.env`, `key.properties`, `*.jks`).
+- [x] **A** Revisão de segurança (`/security-review` ou equivalente) sobre as políticas de RLS, do Storage e as Edge Functions (verificação do JWT e da `INTERNAL_FUNCTION_KEY`). **Feita em 09/12/2026**, sem achados (`setup.md`, 9.18).
 - [ ] **R** Trocar a `INTERNAL_FUNCTION_KEY` da produção se ela tiver passado por algum lugar além do Vault e dos segredos.
 
 ### 5.7 Qualidade
@@ -206,7 +206,7 @@ flowchart LR
 |--------|----------|---------|------------|------|
 | **L1. Documentação** | `lancamento/docs` | Decisões nos documentos (seção 5.8), `release.md`, briefing do ícone, esqueleto dos termos, estrutura de `docs/tcc/` | — | 05/12/2026. **Feita em 08/12/2026**, com as D13 a D16 |
 | **L2. App e páginas** | `lancamento/app` | 5.2 (com os PNGs), 5.3, termos no app e em `web/`, Crashlytics, workflows `release.yml` e contra a pausa | L1; PNGs do ícone; textos dos termos | 12/12/2026. **Feita em 08/12/2026**, com o logo do login no mesmo dia |
-| **L3. Produção** | `lancamento/producao` | 5.5 e 5.6: limpeza com ensaio, conferência, migração da versão dos termos, `assetlinks.json`, dados de demonstração | L2; chave de release | 15/12/2026 |
+| **L3. Produção** | `lancamento/producao` | 5.5 e 5.6: limpeza com ensaio, conferência, migração da versão dos termos, `assetlinks.json`, dados de demonstração | L2; chave de release | 15/12/2026. **Feita em 09/12/2026**, menos os dados de demonstração (seção 6), à espera da decisão do responsável sobre quando criá-los |
 | **L4. Distribuição** | `lancamento/m14` | Build no Firebase, M14, RNF04, RNF05 e RNF07 registrados no `setup.md` | L3; conta de distribuição limitada | 17/12/2026 |
 | **Banca** | `tcc/banca` | Seção 6 | L4 | Até o fim de dezembro |
 | **L5. Teste fechado** | um *branch* por correção | Correções com teste; nova versão no Firebase a cada lote | L4 sem bug bloqueante | A partir de 18/12/2026 |
