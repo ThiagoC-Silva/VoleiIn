@@ -242,7 +242,7 @@ No mesmo projeto `voleiin`, sem custo (decisões D1 e D5 do `plano-lancamento.md
 
 1. **Crashlytics:** em **Crashlytics**, ativar para o app `br.com.voleiin`. O resto (pacote, plugin do Gradle e o teste de falha forçada) é do agente, na sessão L2 (ADR 0021).
    - **Teste da falha forçada:** `flutter build apk --release --dart-define-from-file=env/local.json --dart-define=CRASHLYTICS_TEST=true`, instalar no emulador e abrir: 5 s depois, o app lança um `StateError`, gravado como falha fatal e enviado ao abrir de novo. Com `adb shell setprop log.tag.FirebaseCrashlytics DEBUG`, o logcat mostra `Sending report through Google DataTransport`. Feito em 08/12/2026; o evento aparece no console em alguns minutos. Esse build nunca vai a ninguém.
-2. **App Distribution:** em **App Distribution**, aceitar os termos e, em **Testadores e grupos**, criar o grupo `testadores` com o e-mail da conta Google de cada testador (até 20 aparelhos, contando o do responsável, pela conta de distribuição limitada do Android Developer Console, `plano-lancamento.md`, 5.4).
+2. **App Distribution:** em **App Distribution**, aceitar os termos e, em **Testadores e grupos**, criar o grupo `testers` com o e-mail da conta Google de cada testador (até 20 aparelhos, contando o do responsável, pela conta de distribuição limitada do Android Developer Console, `plano-lancamento.md`, 5.4).
 3. **Firebase CLI**, para distribuir pela linha de comando: o `firebase login` já foi feito na fatia 7 (seção 7). A distribuição está no `release.md`, seção 5.
 
 Os e-mails dos testadores ficam no Firebase, nunca no repositório.
