@@ -522,6 +522,30 @@ O projeto `VoleiIn` tem o banco do v0, em português, e precisa ficar como novo 
 - A página `convite.voleiin.com.br` já estava no ar (seção 10.1).
 - **M13 em 03/12/2026**, pelo agente, com o build da produção feito nesta data nesta máquina (`flutter build apk --release --dart-define-from-file=env/prod.json`, *commit* `df1c099`), assinado com a chave de debug do `assetlinks.json` e instalado por cima no celular do responsável (motorola edge 60 pro, Android 16, depuração sem fio), sem perder a sessão da segunda conta de teste. `pm get-app-links br.com.voleiin` mostrou `convite.voleiin.com.br: verified` no celular e no emulador da API 36. O admin criou o avulso "Teste M13" (`0488de9a-…`, 15:30 às 15:40, R$ 20,00, 4 vagas) com `create_game`, pela sessão simulada no SQL, como no M11 e no M12. O link, mandado no WhatsApp do celular para a conversa do próprio responsável (com a prévia "Convite do VoleiIn" que o WhatsApp tirou da página), abriu o app direto na prévia, sem seletor; **Entrar na lista** pôs a conta em 2º, e o detalhe abriu com o botão Convidar. Depois do `regenerate_game_invite` do admin, o link antigo, tocado no WhatsApp, abriu o Convite inválido. No emulador, `am start -a android.intent.action.VIEW -d <link>`, sem o pacote, abriu o app, no login com o aviso do convite (sem sessão); sem o app, o Chrome mostrou a página do jogo com o botão da Play e a frase de tocar de novo, sem o código, e a do grupo com o código; o Firefox do computador, o aviso de Android. O admin concluiu o jogo às 15:41: a conta ficou com R$ 5,00 Pendentes (R$ 20,00 por 4 vagas, o recebedor cobre as vazias), e o push "Jogo concluído. Sua parte: R$ 5,00." chegou ao celular. O jogo e o valor ficam na produção, como os dos Mxx anteriores. **A fatia 8 está concluída.**
 
+### 9.18 Limpeza e conferência da produção, sessão L3 (09/12/2026)
+
+**Feita em 09/12/2026**, pelo agente, com a autorização do responsável (D4 do `plano-lancamento.md`). Fica: o schema, o Vault, os segredos das Edge Functions e as tarefas do `pg_cron`.
+
+1. **Dump antes**, como no passo 1 da seção 9.2, numa pasta com a data: `~/voleiin-dumps/2026-12-09-antes-da-limpeza/` (`schema.sql` e `data.sql`, com 156 linhas em `public` e 3 contas). O Docker precisa estar ligado (`sudo systemctl start docker`).
+2. **Banco**, numa transação: `truncate ... restart identity cascade` das 20 tabelas de `public` (nenhuma tem dado de configuração: os `insert` das migrações estão dentro de funções) e `delete from auth.users`, que leva as identidades e as sessões. O `truncate` não dispara as *triggers* de `DELETE` de `game_admins` e `group_members`.
+3. **Arquivos:** `supabase storage rm --linked --experimental --yes -r ss:///<bucket>/` apaga os arquivos **e o próprio bucket** (a saída traz `buckets_deleted`). Aconteceu nesta limpeza: os dois buckets foram recriados com o mesmo `insert` da migração `20261111121200_create_storage_buckets` (privados, 2 MB e 10 MB, com os tipos dela), e as 9 políticas de `storage.objects` não foram afetadas. Um arquivo de teste subiu e foi apagado sem `-r`, com os buckets intactos. Da próxima vez, apague arquivo por arquivo, ou recrie os buckets logo depois.
+4. **Conferência:** 0 linhas em `public`, 0 em `auth.users`, `auth.identities` e `auth.sessions`, 0 arquivos, 2 buckets, 5 tarefas ativas no `pg_cron` e os 2 segredos do Vault.
+
+**Conferência final** (5.5 do `plano-lancamento.md`), no mesmo dia, antes da limpeza:
+
+- As 43 migrações da produção iguais às do repositório.
+- As 4 Edge Functions sem mudança de código depois do último deploy de cada uma (`storage-cleanup` v2, `preview-invite` v6, `process-receipt` v4 e `send-push` v1).
+- As 5 tarefas do `pg_cron` ativas e `project_url` e `internal_function_key` no Vault.
+- Nenhuma tabela de `public` sem RLS; os dois buckets privados, com as 9 políticas só para `authenticated`.
+- O WARN `authenticated_security_definer_function_executable`, refeito por consulta (o MCP do Supabase não carregou nesta sessão): 34 funções `security definer` de `public` executáveis por `authenticated`, nenhuma por `anon`, e todas com o contrato no `contratos-api.md` (quem chama, erros e efeitos). Todas por desenho: nenhuma perdeu o `execute`.
+
+**Segurança** (5.6):
+
+- `gitleaks` 8.30.1 (binário do GitHub, conferido pelo *checksum*) no histórico inteiro (198 *commits*): 6 achados, todos sem segredo. As chaves do Firebase em `google-services.json` e `firebase_options.dart` são identificadores públicos (CLAUDE.md, "Nunca faça"); os outros 4 são o número de autenticação inventado de um comprovante de teste (`scripts/receipt-fixtures.py`) e o UUID de exemplo usado como chave Pix aleatória no seed e num teste pgTAP.
+- O `.gitignore` cobre `.env`, `supabase/.env`, `supabase/functions/.env`, `app/env/*.json` (menos o `example.json`), `key.properties`, `*.jks` e `*.keystore`.
+- Edge Functions: `process-receipt` e `preview-invite` conferem o usuário pelo `getUser`; `send-push` e `storage-cleanup` exigem a `INTERNAL_FUNCTION_KEY`, comparada em tempo constante, e recusam tudo com a chave vazia.
+- O `assetlinks.json` tem a chave de release (`C6:D6…`) e a de debug desta máquina (`B1:26…`). A de debug da outra máquina continua faltando; ela só serve aos builds de debug.
+
 ## 10. Domínio, e-mail e convites
 
 | Item | Valor | Observação |
@@ -617,4 +641,5 @@ O domínio também tem **DNSSEC** ligado no Registro.br. Trocar os nameservers c
 | `adb install -r` recusa com `INSTALL_FAILED_UPDATE_INCOMPATIBLE` | O app instalado foi assinado pela chave de debug de outra máquina | `adb uninstall br.com.voleiin` e instale de novo. A sessão do aparelho se perde |
 | `supabase test db` falha em quase todos os arquivos com `violates foreign key constraint "scheduled_notifications_log_game_id_fkey"`, e o total de testes cai (visto em 03/12/2026: 221 de 1.143) | Corrigido em 03/12/2026: quinze arquivos pgTAP apagavam os jogos sem apagar o `scheduled_notifications_log`, que o `pg_cron` local enche a cada 5 minutos | Se voltar, confira se o arquivo novo apaga o log antes dos jogos, como os outros |
 | O deploy da página de convite na Cloudflare falha com `Invalid _redirects configuration` e `Infinite loop detected in this rule` (erro 100324) | Uma regra do `web/_redirects` aponta para `/index.html`, que a Cloudflare reescreve para `/` | Use o destino `/` (`/j/* / 200`), como no WP05 |
+| `supabase storage rm -r ss:///<bucket>/` some com o bucket, e o envio de foto ou de comprovante passa a falhar | O `-r` na raiz do bucket apaga os arquivos e o bucket (a saída mostra `buckets_deleted`; visto em 09/12/2026, na limpeza da L3) | Rode de novo o `insert` da migração `20261111121200_create_storage_buckets` no banco (as políticas continuam). Para limpar, apague os arquivos sem o `-r` na raiz |
 | `supabase db reset` termina com `DbSetupError` (`error running container: exit 1`), e o teste seguinte falha no login com `Database error querying schema` | Falha passageira do CLI ao recriar o banco (visto em 26/11/2026, entre rodadas do L25) | Rode o `db reset` de novo e só abra o teste quando ele terminar com `Finished supabase db reset` |
