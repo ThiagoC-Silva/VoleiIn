@@ -546,11 +546,22 @@ O projeto `VoleiIn` tem o banco do v0, em português, e precisa ficar como novo 
 - Edge Functions: `process-receipt` e `preview-invite` conferem o usuário pelo `getUser`; `send-push` e `storage-cleanup` exigem a `INTERNAL_FUNCTION_KEY`, comparada em tempo constante, e recusam tudo com a chave vazia.
 - O `assetlinks.json` tem a chave de release (`C6:D6…`) e a de debug desta máquina (`B1:26…`). A de debug da outra máquina continua faltando; ela só serve aos builds de debug.
 
+**Itens do responsável** (5.5 do `plano-lancamento.md`), conferidos por ele no painel em 09/12/2026, sem nada alterado:
+
+- **Auth, *rate limits*:** e-mails, 30 por hora; login e cadastro (contados juntos), 30 a cada 5 minutos por IP; verificação de código, 30 a cada 5 minutos por IP; renovação de *token*, 150 a cada 5 minutos por IP; intervalo mínimo de 60 segundos entre e-mails ao mesmo usuário. Os demais (SMS, anônimo, Web3) nos padrões, sem uso.
+- **Auth, SMTP:** ligado, `smtp.resend.com`, porta 587, usuário `resend`, remetente `nao-responda@mail.voleiin.com.br` com o nome "VoleiIn".
+- **Auth, modelos:** os três (confirmação, recuperação e troca de e-mail) com `{{ .Token }}` no assunto e no texto, validade de 1 hora e código de 6 dígitos (ADR 0017).
+- **Auth, provedores:** Email ligado, com a confirmação obrigatória; Google ligado, com o cliente web e o segredo. O "Skip nonce checks" ligado é o da seção 6.2: o app não envia *nonce* no `signInWithIdToken`.
+- **Senha vazada:** "Prevent use of leaked passwords" só existe no plano Pro. **Risco aceito** (decisão de 09/12/2026): a senha continua com o mínimo do Auth, e o login com Google não depende dela.
+- **Resend:** o teste de entrega em Outlook e Hotmail não foi feito (decisão do responsável, 09/12/2026). O código chegou ao Gmail no teste do "Esqueci a senha" do mesmo dia, e o DNS confere: DKIM em `resend._domainkey.mail`, SPF e MX em `send.mail` e DMARC `p=reject` na raiz, que vale para o subdomínio. Quem não receber o código escreve para o `contato@` (`release.md`, seção 8).
+- **Claude API:** saldo de US$ 4,96, recarga automática desligada e o alerta de US$ 4 ativo.
+- **Registro.br:** renovação automática ligada.
+
 ## 10. Domínio, e-mail e convites
 
 | Item | Valor | Observação |
 |------|-------|------------|
-| Domínio | `voleiin.com.br`, registrado no Registro.br | O registro vence em **26/10/2027**, com renovação automática a ligar (`plano-lancamento.md`, 5.5). Vencido, o e-mail para e o login por e-mail cai junto. O DNS está na Cloudflare desde 09/12/2026 (D13, seção 10.2), com o DNSSEC |
+| Domínio | `voleiin.com.br`, registrado no Registro.br | O registro vence em **26/10/2027**, com renovação automática, ligada em 09/12/2026 (seção 9.18). Vencido, o e-mail para e o login por e-mail cai junto. O DNS está na Cloudflare desde 09/12/2026 (D13, seção 10.2), com o DNSSEC |
 | E-mail | Remetente `nao-responda@mail.voleiin.com.br`, pelo Resend. Contato `contato@voleiin.com.br`, encaminhado ao Gmail do responsável pelo Email Routing da Cloudflare (D3, seção 10.2) | DMARC do domínio em `p=reject` |
 | Convites | `convite.voleiin.com.br`, no Cloudflare Pages (fatia 8) | `/.well-known/assetlinks.json` com o SHA-256 da chave de debug de cada máquina e da chave de release (seção 10.1) |
 | Textos legais | `voleiin.com.br/termos`, `/privacidade` e `/excluir-conta`, no mesmo projeto do Cloudflare Pages (D9) | Os textos vêm de `docs/legal/` (`docs/legal/README.md`) |
