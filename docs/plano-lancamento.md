@@ -152,7 +152,7 @@ Para o agente, esta fase é tratada como uma fatia (o `CLAUDE.md` proíbe trabal
 - [x] **A** Varredura do histórico do Git por segredos (`gitleaks` ou equivalente): o repositório é público. Se aparecer algo, o **R** troca a chave antes do teste fechado. **Feita em 09/12/2026** com o `gitleaks`: 6 achados, nenhum segredo (`setup.md`, 9.18).
 - [x] **A** Conferir o `.gitignore` (`env/*.json` de produção, `supabase/.env`, `supabase/functions/.env`, `key.properties`, `*.jks`).
 - [x] **A** Revisão de segurança (`/security-review` ou equivalente) sobre as políticas de RLS, do Storage e as Edge Functions (verificação do JWT e da `INTERNAL_FUNCTION_KEY`). **Feita em 09/12/2026**, sem achados (`setup.md`, 9.18).
-- [ ] **R** Trocar a `INTERNAL_FUNCTION_KEY` da produção se ela tiver passado por algum lugar além do Vault e dos segredos.
+- [x] **R** Trocar a `INTERNAL_FUNCTION_KEY` da produção se ela tiver passado por algum lugar além do Vault e dos segredos. **10/12/2026:** não precisa; o responsável confirmou que ela só passou pelo Vault e pelos segredos.
 
 ### 5.7 Qualidade
 
