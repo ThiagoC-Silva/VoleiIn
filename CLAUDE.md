@@ -32,6 +32,7 @@ App Android para grupos de vôlei de Parnaíba (PI). Organiza jogos e listas de 
 | `docs/release.md` | Versão, chave de release, ordem de publicação, distribuição e plano de volta |
 | `docs/legal/` | Termos de Uso e Política de Privacidade (fonte dos textos do app e das páginas) |
 | `docs/adr/` | Decisões de arquitetura já tomadas, que não devem ser reabertas |
+| `docs/tcc/` | TCC (RTS): modelo `RTS_VoleiIn.docx` e rascunhos por seção em `rts/`. Escrever e revisar sempre com a skill `tcc-rts` (`.claude/skills/tcc-rts/`) |
 | `plan-docs.md` | Documentos ainda a escrever e o que cada fatia exige antes do código |
 
 Em caso de conflito, siga `contratos-api.md` para assinaturas, `regras-negocio.md` para regras e `plano-implementacao.md` para escopo. **Se os documentos divergirem ou a regra for ambígua, pare e pergunte.** O documento prevalece sobre o código até ser atualizado.
