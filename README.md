@@ -17,6 +17,10 @@
 
 ---
 
+## Problema
+
+Nos grupos de vôlei de Parnaíba, a organização acontece toda no WhatsApp. Quem cria a partida reserva a quadra e paga por ela, seja um sinal, o valor completo na reserva ou o total ao fim das horas jogadas, e depois precisa receber dos outros a parte de cada um. A lista de presença é preenchida à mão pelos próprios participantes, numa mensagem do grupo. Na hora de pagar, o organizador cobra cada pessoa individualmente, e todos mandam os comprovantes de Pix no mesmo chat, misturados à conversa, o que obriga a procurar um por um para saber quem já pagou. As multas por falta e por desistência em cima da hora já existem nos grupos, mas também são calculadas e cobradas à mão.
+
 ## O que o app faz
 
 - **Grupos e convites.** Cada turma tem seu grupo, e o convite é um link que abre o app.
@@ -57,7 +61,7 @@ O projeto tem dois ambientes: o **Supabase local**, onde se desenvolve e se homo
 ```bash
 git clone git@github.com:ThiagoC-Silva/VoleiIn.git && cd VoleiIn
 
-# Segredos locais: copie os exemplos e preencha
+# Configuração local: os exemplos vêm sem valores; copie e preencha com as suas chaves
 cp supabase/.env.example supabase/.env
 cp supabase/functions/.env.example supabase/functions/.env
 cp app/env/example.json app/env/local.json
