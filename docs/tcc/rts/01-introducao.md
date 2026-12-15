@@ -60,10 +60,6 @@ Quadro 1 – Fatias de desenvolvimento do VoleiIn
 
 Fonte: elaborado pelo autor (2026), com base em docs/plano-implementacao.md.
 
-## 1.3 ORGANIZAÇÃO DO TRABALHO
-
-Além desta introdução, o trabalho está organizado em quatro seções. A seção 2 apresenta as tecnologias usadas no desenvolvimento e a justificativa de cada escolha. A seção 3 descreve a modelagem do projeto: os requisitos funcionais, os requisitos não funcionais e as regras de negócio, os diagramas de casos de uso e de classes, a arquitetura, o modelo de dados e a interface. A seção 4 trata do software construído, com a implantação e os testes. A seção 5 apresenta as considerações finais, com a retomada dos objetivos, os desafios e os trabalhos futuros. Os apêndices trazem a lista completa dos requisitos funcionais, o diagrama entidade-relacionamento completo, as telas complementares e o resumo da matriz de rastreabilidade, e os anexos, as declarações exigidas pelo curso.
-
 ---
 <!-- PENDÊNCIAS PARA O AUTOR (não copiar para o .docx) -->
 - Sigla nova: PI (Piauí) → acrescentar na lista de siglas, se o orientador exigir siglas de unidade da federação.
@@ -81,6 +77,5 @@ Além desta introdução, o trabalho está organizado em quatro seções. A seç
 - Referência nova: ANTHROPIC (2026c), Claude Design → 06-referencias.md.
 - 1.2: data de corte pendente. Ela fecha o período do desenvolvimento e a última linha do Quadro 1 (situação de L4 a L6).
 - 1.2: o texto não diz "Scrum" nem "sprint": o processo do projeto é por fatias e sessões.
-- 1.3: cita os Apêndices B a E. Se os Apêndices A (questionário) ou F (SUS) ficarem no trabalho, acrescentá-los à frase.
 - Siglas novas: RF, RN, TDD, ADR, CI → lista de siglas.
 - Referência nova: GITHUB (2026b), Spec Kit → 06-referencias.md.
