@@ -4,9 +4,11 @@
 Uso:
     python3 verificar_rts.py <arquivo.docx | arquivo.md | pasta-com-.md> [--sem-dicas]
 
-Lê o .docx do modelo (estilos Texto, Heading1-3, Caption, Fonte, Orientacao...) ou
-rascunhos Markdown (convenções da skill tcc-rts) e aponta problemas de estrutura,
-tom, ABNT e dados sensíveis. Só usa a biblioteca padrão do Python.
+Lê o .docx do modelo (estilos Texto, Heading1-3, Caption, Fonte, Orientacao...),
+o texto do Google Doc do RTS salvo em .md (o que o read_file_content do Google
+Drive devolve, reconhecido pelos links do sumário) ou textos Markdown nas
+convenções da skill tcc-rts, e aponta problemas de estrutura, tom, ABNT e dados
+sensíveis. Só usa a biblioteca padrão do Python.
 
 Níveis: ERRO (corrigir antes de entregar), AVISO (provável problema), DICA (estilo).
 """
@@ -55,11 +57,72 @@ def ler_docx(caminho):
 RE_CAPTION = re.compile(r'^\s*(Figura|Quadro|Tabela)\s+(\d+)\s*[–—-]\s*\S')
 
 
+RE_LINK_SUMARIO = re.compile(r'^\[.*\]\(https://docs\.google\.com/document/[^)]*\)$')
+RE_ESCAPE = re.compile(r'\\([\\\[\]*_#.`|()!+\-])')
+RE_CAIXA = re.compile(r'^\*{3}(ORIENTAÇÃO|NO VOLEIIN):\*{3}')
+
+
+def _desescapar(s):
+    for _ in range(3):
+        novo = RE_ESCAPE.sub(r'\1', s)
+        if novo == s:
+            break
+        s = novo
+    return s
+
+
+def linhas_gdoc(texto):
+    """Normaliza o Markdown que o Google Drive devolve para o Google Doc do RTS.
+
+    Tira o sumário (linhas que são só links para o próprio documento), desfaz os
+    escapes (\\[, \\*, \\_ ...), tira o negrito dos títulos e transforma as caixas
+    de orientação (***ORIENTAÇÃO:*** e ***NO VOLEIIN:***, com as linhas em itálico
+    que as seguem) em linhas marcadas com o prefixo do estilo Orientacao.
+    """
+    saida = []
+    em_caixa = False
+    for linha in texto.splitlines():
+        s = linha.strip()
+        if RE_LINK_SUMARIO.match(s):
+            continue
+        if RE_CAIXA.match(s):
+            em_caixa = True
+            saida.append('\x00ORIENTACAO ' + s)
+            continue
+        if em_caixa:
+            if not s:
+                continue
+            if s.startswith('*') and s.endswith('*') and not s.startswith('**') and not s.startswith('*\\['):
+                saida.append('\x00ORIENTACAO ' + s)
+                continue
+            em_caixa = False
+        s = _desescapar(s)
+        if s.startswith('#'):
+            s = s.replace('**', '')
+        elif s.startswith('|'):
+            s = s.replace('**', '')
+        if 'COMO USAR ESTE MODELO' in s.upper():
+            saida.append('\x00TITULOPRE ' + s.strip('* '))
+            continue
+        if s.strip('* ') == '':
+            continue
+        saida.append(s)
+    return saida
+
+
 def ler_md(caminho):
     itens = []
     em_comentario = False
     em_codigo = False
-    for linha in Path(caminho).read_text(encoding='utf-8').splitlines():
+    texto = Path(caminho).read_text(encoding='utf-8')
+    linhas = linhas_gdoc(texto) if 'docs.google.com/document/' in texto else texto.splitlines()
+    for linha in linhas:
+        if linha.startswith('\x00ORIENTACAO '):
+            itens.append(('Orientacao', linha[len('\x00ORIENTACAO '):], False))
+            continue
+        if linha.startswith('\x00TITULOPRE '):
+            itens.append(('TituloPre', linha[len('\x00TITULOPRE '):], False))
+            continue
         s = linha.strip()
         if '<!--' in s and 'PENDÊNCIAS' in s.upper():
             break  # bloco de pendências não vai para o documento
@@ -265,7 +328,9 @@ def verificar(itens, nome, rel):
         if numeros != esperados:
             rel.add('AVISO', nome, f'numeração de {nome_tipo} fora de sequência: {numeros}')
         for num, idx, local, tipo in lista:
-            prox = [(e, x) for e, x, _ in itens[idx + 1: idx + 8]]
+            # As linhas do quadro não contam na janela: um quadro longo tem a fonte
+            # depois da última linha, não nas 7 primeiras.
+            prox = [(e, x) for e, x, _ in itens[idx + 1:] if e != 'Tabela'][:7]
             if not any(e == 'Fonte' for e, _ in prox):
                 rel.add('ERRO', local, f'{tipo} {num} sem linha "Fonte:" logo abaixo')
             anterior = ' '.join(x for e, x, _ in itens[max(0, idx - 15): idx] if e not in ('Caption', 'Fonte'))

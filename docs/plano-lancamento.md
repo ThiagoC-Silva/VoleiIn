@@ -1,20 +1,19 @@
 # Plano de Lançamento
 
 > Rascunho de 03/12/2026, escrito depois da fatia 8, com as decisões D1 a D12 do responsável tomadas no mesmo dia e as D13 a D16 de 08/12/2026, na sessão L1 (seção 3). Base: `plan-docs.md` (seção 6 e fase 3 da seção 8), `stacks.md` (seções 10, 13 e 14), `requisitos-nao-funcionais.md`, `setup.md` (seções 6, 9 e 10), ADR 0009 e as observações deixadas nos Mxx.
-> Este documento diz **o que falta e em que ordem** para liberar o app ao teste com usuários, à banca do TCC e depois à Google Play. As regras continuam nos documentos de origem. Ele vira a referência de escopo da fase de lançamento, como o `plano-implementacao.md` é das fatias.
+> Este documento diz **o que falta e em que ordem** para liberar o app ao teste com usuários e depois à Google Play. As regras continuam nos documentos de origem. Ele vira a referência de escopo da fase de lançamento, como o `plano-implementacao.md` é das fatias.
 
 ## 1. Objetivo e marcos
 
 O produto está fechado: os 108 RFs estão *Concluídos* (`rastreabilidade.md`), com as migrações, as Edge Functions e as tarefas do `pg_cron` na produção. O que falta não é funcionalidade: é o que transforma o build de teste num app que pode ir para a mão de quem não é o responsável.
 
-O VoleiIn é o TCC do responsável, com **apresentação no começo de janeiro de 2027**. A banca precisa da **demonstração**, de uma **documentação técnica** e do **registro do software** (seção 6). Ela não exige o app na Play nem usuários reais: por isso a Play fica para depois da banca (D1).
+A distribuição começa pelo **Firebase App Distribution**, no teste fechado com a turma, e a **Google Play** vem a partir de janeiro de 2027 (D1).
 
 | Marco | O que significa | Pronto quando | Meta |
 |-------|-----------------|---------------|------|
 | **L-A. Pronto para distribuir** | Build de release assinado com a chave própria, com ícone, termos definitivos e a produção limpa | O AAB/APK passa no ensaio geral (seção 7.2), instalado pelo Firebase App Distribution | 17/12/2026 |
-| **L-B. Banca** | Demonstração, documentação técnica e registro do software | Roteiro de demonstração ensaiado, com o vídeo de reserva, e os documentos entregues | Começo de janeiro de 2027 |
-| **L-C. Teste fechado** | A turma usa o app em jogos reais, pelo Firebase App Distribution | Duas semanas de uso sem bug bloqueante aberto (seção 8) | Começa em 18/12/2026; segue em paralelo à banca |
-| **L-D. Google Play** | O app aparece na loja para qualquer pessoa | O checklist de Go/No-Go (seção 9) está todo marcado, depois do teste fechado exigido pela Play | Depois da banca |
+| **L-B. Teste fechado** | A turma usa o app em jogos reais, pelo Firebase App Distribution | Duas semanas de uso sem bug bloqueante aberto (seção 8) | Começa em 18/12/2026 |
+| **L-C. Google Play** | O app aparece na loja para qualquer pessoa | O checklist de Go/No-Go (seção 9) está todo marcado, depois do teste fechado exigido pela Play | A partir de janeiro de 2027 |
 
 **Legenda de responsável:** **R** = responsável (Thiago), **A** = agente. O que exige login interativo, senha ou console web fica com o **R** (`setup.md`, seção 9).
 
@@ -44,7 +43,7 @@ O que os documentos e os Mxx deixaram em aberto, com a origem:
 
 | # | Decisão | Escolha | Consequência no plano |
 |---|---------|---------|-----------------------|
-| D1 | Distribuição | **Firebase App Distribution agora, Google Play depois da banca.** A conta da Play, quando vier, é pessoal, no Gmail de sempre, com a taxa única de US$ 25 | Desde 30/09/2026, no Brasil, app instalado fora da Play em aparelho Android certificado precisa de desenvolvedor verificado no **Android Developer Console**. A conta gratuita de **distribuição limitada** (sem taxa e sem documento, até 20 aparelhos pela maioria das fontes) basta para o teste fechado: **no máximo 20 aparelhos**, contando o do responsável. Na Play, a conta pessoal nova exige 14 dias de teste fechado com 12 testadores **dentro da Play**: o teste do Firebase não conta |
+| D1 | Distribuição | **Firebase App Distribution agora, Google Play a partir de janeiro de 2027.** A conta da Play, quando vier, é pessoal, no Gmail de sempre, com a taxa única de US$ 25 | Desde 30/09/2026, no Brasil, app instalado fora da Play em aparelho Android certificado precisa de desenvolvedor verificado no **Android Developer Console**. A conta gratuita de **distribuição limitada** (sem taxa e sem documento, até 20 aparelhos pela maioria das fontes) basta para o teste fechado: **no máximo 20 aparelhos**, contando o do responsável. Na Play, a conta pessoal nova exige 14 dias de teste fechado com 12 testadores **dentro da Play**: o teste do Firebase não conta |
 | D2 | Ícone e identidade | **O responsável desenha** os PNGs, a partir do briefing do agente | Sessão L2 espera os PNGs |
 | D3 | Contato | **`contato@voleiin.com.br`**, encaminhado ao Gmail pelo Cloudflare Email Routing | O R configura no painel do Cloudflare, com o DNS já na Cloudflare (D13) |
 | D4 | Dados de teste na produção | **Limpar tudo**, com o dump antes | O R cria a conta de novo pelo app distribuído |
@@ -53,7 +52,7 @@ O que os documentos e os Mxx deixaram em aberto, com a origem:
 | D7 | Pausa do plano grátis | **Consulta semanal automática** por workflow agendado | Até o app ter uso diário |
 | D8 | Versão mínima obrigatória | **Não criar.** Toda migração funciona com as versões do app ainda em uso; a cada versão, aviso no grupo do WhatsApp para atualizar | Regra no `release.md`. Pesa mais no Firebase, que não atualiza sozinho |
 | D9 | Páginas públicas | **`voleiin.com.br/termos`, `/privacidade` e `/excluir-conta`**, no mesmo projeto do Cloudflare Pages e na pasta `web/` | O R liga o domínio raiz no Cloudflare, depois de passar o DNS para a Cloudflare (D13) |
-| D10 | Revisão jurídica | **Sem advogado.** O responsável escreve os textos com o Claude, por ser um TCC | Risco aceito registrado na `stacks.md`, seção 14 |
+| D10 | Revisão jurídica | **Sem advogado.** O responsável escreve os textos com o Claude | Risco aceito registrado na `stacks.md`, seção 14 |
 | D11 | Idade | **18+** nos Termos e na classificação da Play | A política não trata dados de menores |
 | D12 | Backup | **Continua sem backup** (RNF09) | Só a cópia do ensaio, a cada migração, serve de foto do banco. O repositório é público: nenhum dump vai para o GitHub |
 
@@ -70,7 +69,7 @@ O que os documentos e os Mxx deixaram em aberto, com a origem:
 
 Para o agente, esta fase é tratada como uma fatia (o `CLAUDE.md` proíbe trabalho fora do escopo da fatia atual): o escopo é o desta seção e da seção 5.
 
-**Dentro:** os itens da seção 5 e os entregáveis da banca (seção 6). **Fora:** iOS, *deferred deep link*, código de jogo digitado no app, uso sem internet (RNF07), novos tipos de notificação, versão mínima obrigatória (D8), backup (D12), novos RFs. Bug achado no teste fechado entra, com teste que o reproduz; pedido de funcionalidade vai para uma lista de depois do lançamento.
+**Dentro:** os itens das seções 5 e 6. **Fora:** iOS, *deferred deep link*, código de jogo digitado no app, uso sem internet (RNF07), novos tipos de notificação, versão mínima obrigatória (D8), backup (D12), novos RFs. Bug achado no teste fechado entra, com teste que o reproduz; pedido de funcionalidade vai para uma lista de depois do lançamento.
 
 ## 5. Trabalho por frente
 
@@ -112,7 +111,7 @@ Para o agente, esta fase é tratada como uma fatia (o `CLAUDE.md` proíbe trabal
 - [x] **A** Passo a passo de distribuição no `release.md` (L1, 08/12/2026): build pelo `release.yml`, envio do APK ao Firebase (pelo console ou pela CLI do Firebase), notas da versão e o aviso no grupo do WhatsApp (D8).
 - [x] **A** Página de convite (`web/`) na fase do Firebase: o botão da Play leva a uma página que não existe. Trocar, até a Play, por uma frase de que o app está em teste e de que o convite de testador vem pelo responsável (`webInviteTesting`, `copy.md`, 12.5; `telas.md`, 11.6). Volta ao botão da Play na seção 5.4, "Depois". **Feito na L2**, com o logo e o rodapé.
 
-**Depois da banca, pela Play:**
+**A partir de janeiro de 2027, pela Play:**
 
 - [ ] **R** Conta de desenvolvedor pessoal no Gmail de sempre (taxa única de US$ 25, verificação de identidade e de aparelho). Criar o app `br.com.voleiin`: gratuito, sem anúncios, categoria Esportes.
 - [ ] **R** Assinatura do app pela Google Play com a **chave que já existe** (opção de enviar a própria chave), para que os testadores do Firebase recebam a versão da loja por cima, sem desinstalar.
@@ -158,7 +157,7 @@ Para o agente, esta fase é tratada como uma fatia (o `CLAUDE.md` proíbe trabal
 
 - [ ] **A** Regressão completa no `main` final: `dart analyze`, `flutter test`, `supabase test db`, `deno test` e os fluxos L01 a L32 nas APIs 29 e 36, um comando pesado por vez (`CLAUDE.md`, "Memória").
 - [ ] **A** e **R** **Ensaio geral (M14)**, com o build instalado pelo Firebase em dois celulares e a produção limpa (seção 7.2).
-- [ ] **R** **RNF04** com o build de release, no 4G, em 10 medições: abrir o app (até 3 s), carregar a lista (até 2 s) e ler o comprovante (até 30 s). Registrar no `setup.md`; os números também entram na documentação técnica da banca.
+- [ ] **R** **RNF04** com o build de release, no 4G, em 10 medições: abrir o app (até 3 s), carregar a lista (até 2 s) e ler o comprovante (até 30 s). Registrar no `setup.md`.
 - [ ] **R** **RNF05** no celular: fonte do sistema em 150% nas telas principais e uma passada básica com o TalkBack nos botões de ação.
 - [ ] **R** **RNF07**: modo avião em Jogos, detalhe, Rateio e Enviar comprovante. A tela de sem conexão aparece, e "Tentar de novo" volta sem perder a sessão.
 - [ ] **R** Atualização por cima: instalar o build `N`, entrar, instalar o `N+1` pelo Firebase e conferir que a sessão e o token de push continuam.
@@ -169,17 +168,9 @@ Para o agente, esta fase é tratada como uma fatia (o `CLAUDE.md` proíbe trabal
 - [x] **A** Modelo de *issue* no GitHub para bug do teste fechado (`.github/ISSUE_TEMPLATE/bug.yml`, L1) (aparelho, versão do app, passo a passo, captura, sem dado pessoal: o repositório é público) e a tabela de gravidade da seção 8.
 - [x] **A** Atualizar os documentos (L1, 08/12/2026; o que depende do código fica para a sessão que o entrega): `stacks.md` (seções 10.2 e 14, com os riscos aceitos da D10 e da D12), ADR da D5, `setup.md` (seção 9, lançamento, e a seção do Firebase App Distribution), `telas.md` e `copy.md` (termos e página de convite), `plano-implementacao.md` (fase de lançamento), `plan-docs.md` (itens 16 a 18 feitos), `CLAUDE.md` ("Estado atual" e a pendência do ícone).
 
-## 6. Banca do TCC
+## 6. Conta de demonstração
 
-Começo de janeiro de 2027. A banca vê a demonstração, a documentação técnica e o registro do software.
-
-- [ ] **A** **Conta e dados de demonstração na produção**, na sessão da banca, perto da apresentação (decisão de 09/12/2026: criados antes, o jogo aberto teria de ficar marcado para janeiro, e os lembretes e as cobranças rodariam sobre essas contas por semanas): duas contas de demonstração, um grupo, um jogo aberto com lista e espera, um concluído com valores Pendente, Pago e Em análise e um comprovante lido. Criados pelas funções do servidor, pela sessão simulada no SQL, como nos M11 a M13 (nada inserido direto nas tabelas de regra). A mesma conta serve depois à revisão da Play (seção 5.4).
-- [ ] **A** **Roteiro da demonstração** (`docs/tcc/demonstracao.md`), dentro dos até 30 minutos da defesa (PPC, seção 2.13): criar o jogo, entrar pelo link, concluir com uma falta, o rateio, o envio de um comprovante com a leitura pela IA, o push e o sino.
-- [ ] **R** **Vídeo de reserva** da demonstração inteira, gravado no celular. O app não funciona sem internet (RNF07): se a rede da sala falhar, o vídeo substitui a demonstração ao vivo.
-- [ ] **A** **Documentação técnica** (`docs/tcc/`), montada a partir dos documentos que já existem, sem copiá-los: visão geral, arquitetura (app, Supabase, Edge Functions, FCM, Claude API, Cloudflare), modelo de dados, regras de maior risco (rateio, multas, concorrência, comprovantes), segurança (RLS e LGPD), estratégia de testes com os números (quantidade de testes por nível, cenários de referência), o processo com o agente e o Spec Kit, e os resultados medidos (RNF04, custo da Claude API, M09). O PPC do curso (2024) aceita monografia, artigo ou **Relatório Técnico de Software (RTS)**, com um roteiro fixo de seções; o modelo `docs/tcc/RTS_VoleiIn.docx` segue o RTS, com os rascunhos das seções em `docs/tcc/rts/`. O formato final (o manual de trabalhos acadêmicos do IFPI) fica com o **R**. A versão final vai ao orientador e à banca **até 15 dias antes da defesa**, que tem até 30 minutos e mais 30 de arguição.
-- [ ] **R** **Registro do software.** O RTS do PPC pede, nos anexos, a **declaração de entrega do código-fonte à coordenação do curso** e a **declaração de submissão do software ao Núcleo de Inovação Tecnológica (NIT) da Reitoria**. O pedido no INPI, se houver, sai pelo NIT, que diz em nome de quem (o PPC não trata da titularidade). O agente gera o *hash* de um *commit* marcado (`git tag v1.0.0`) e a lista de arquivos; o **R** faz as entregas à coordenação e ao NIT.
-- [ ] **R** **Comitê de Ética em Pesquisa (CEP/IFPI).** O PPC exige a aprovação do CEP, pela Plataforma Brasil, para pesquisa com seres humanos. A documentação técnica usa só medições do próprio responsável e métricas do sistema (RNF04, Crashlytics, custo), sem questionário, entrevista ou dado dos testadores, para não depender do CEP antes da banca (decisão do responsável, 08/12/2026).
-- [ ] **R** Ensaio da apresentação no celular, com a produção e o roteiro, uns dias antes.
+- [ ] **A** **Conta e dados de demonstração na produção**, criados perto do primeiro uso: a demonstração do app ao vivo ou a revisão da Play (seção 5.4), o que vier antes (decisão de 09/12/2026: criados antes, o jogo aberto teria de ficar marcado para semanas depois, e os lembretes e as cobranças rodariam sobre essas contas). São duas contas de demonstração, um grupo, um jogo aberto com lista e espera, um concluído com valores Pendente, Pago e Em análise e um comprovante lido. Tudo é criado pelas funções do servidor, pela sessão simulada no SQL, como nos M11 a M13, sem nada inserido direto nas tabelas de regra.
 
 ## 7. Ordem e sessões
 
@@ -187,14 +178,11 @@ Começo de janeiro de 2027. A banca vê a demonstração, a documentação técn
 flowchart LR
   S1["L1 Documentação<br/>decisões, release.md, briefing do ícone, esqueleto dos termos"]
   S2["L2 App e páginas<br/>ícone, termos, assinatura, versão, Crashlytics, web/"]
-  S3["L3 Produção<br/>limpeza, conferência, segurança, dados de demonstração"]
+  S3["L3 Produção<br/>limpeza, conferência, segurança"]
   S4["L4 Distribuição<br/>Firebase, M14, RNF04/05/07"]
   S5["L5 Teste fechado<br/>até 20 aparelhos"]
-  B["Banca<br/>demonstração, documentação, registro"]
   S6["L6 Google Play<br/>teste fechado da Play e produção"]
   S1 --> S2 --> S3 --> S4 --> S5
-  S4 --> B
-  B --> S6
   S5 --> S6
   T["Termos (R com o Claude)<br/>e PNGs do ícone (R)"] -.-> S2
   K["Chave de release e<br/>Android Developer Console (R)"] -.-> S4
@@ -204,15 +192,15 @@ flowchart LR
 
 | Sessão | *Branch* | Entrega | Depende de | Meta |
 |--------|----------|---------|------------|------|
-| **L1. Documentação** | `lancamento/docs` | Decisões nos documentos (seção 5.8), `release.md`, briefing do ícone, esqueleto dos termos, estrutura de `docs/tcc/` | — | 05/12/2026. **Feita em 08/12/2026**, com as D13 a D16 |
+| **L1. Documentação** | `lancamento/docs` | Decisões nos documentos (seção 5.8), `release.md`, briefing do ícone, esqueleto dos termos | — | 05/12/2026. **Feita em 08/12/2026**, com as D13 a D16 |
 | **L2. App e páginas** | `lancamento/app` | 5.2 (com os PNGs), 5.3, termos no app e em `web/`, Crashlytics, workflows `release.yml` e contra a pausa | L1; PNGs do ícone; textos dos termos | 12/12/2026. **Feita em 08/12/2026**, com o logo do login no mesmo dia |
-| **L3. Produção** | `lancamento/producao` | 5.5 e 5.6: limpeza com ensaio, conferência, migração da versão dos termos, `assetlinks.json`, dados de demonstração | L2; chave de release | 15/12/2026. **Feita em 09/12/2026**, menos os dados de demonstração, que passam para a sessão da banca (decisão de 09/12/2026, seção 6) |
+| **L3. Produção** | `lancamento/producao` | 5.5 e 5.6: limpeza com ensaio, conferência, migração da versão dos termos, `assetlinks.json` | L2; chave de release | 15/12/2026. **Feita em 09/12/2026**. A conta de demonstração saiu da L3 e foi para a seção 6 (decisão de 09/12/2026) |
 | **L4. Distribuição** | `lancamento/m14` | Build no Firebase, M14, RNF04, RNF05 e RNF07 registrados no `setup.md` | L3; conta de distribuição limitada | 17/12/2026 |
-| **Banca** | `tcc/banca` | Seção 6 | L4 | Até o fim de dezembro |
+| **Demonstração** | `lancamento/demo` | Seção 6 | L4 | Perto do primeiro uso da conta |
 | **L5. Teste fechado** | um *branch* por correção | Correções com teste; nova versão no Firebase a cada lote | L4 sem bug bloqueante | A partir de 18/12/2026 |
-| **L6. Google Play** | `lancamento/play` | Seção 5.4, "Depois", e o Go/No-Go | Banca; L5 | Depois da banca |
+| **L6. Google Play** | `lancamento/play` | Seção 5.4, "Depois", e o Go/No-Go | L5 | A partir de janeiro de 2027 |
 
-O Natal e o Ano-Novo podem esvaziar os jogos de dezembro: o teste fechado continua em janeiro, e a banca não depende dele.
+O Natal e o Ano-Novo podem esvaziar os jogos de dezembro: o teste fechado continua em janeiro.
 
 ### 7.2 Ensaio geral (M14)
 

@@ -19,7 +19,7 @@
 | Deep links e convites | App Links (Android) próprios |
 | Hospedagem da página de convite e dos textos legais | Cloudflare Pages: `convite.voleiin.com.br` e `voleiin.com.br`, com o DNS na Cloudflare (D13 do `plano-lancamento.md`) |
 | Observabilidade | Firebase Crashlytics no app; logs nativos do Supabase nas Edge Functions (ADR 0021) |
-| Distribuição | Firebase App Distribution no teste fechado; Google Play depois da banca do TCC (`release.md`) |
+| Distribuição | Firebase App Distribution no teste fechado; Google Play a partir de janeiro de 2027 (`release.md`) |
 | CI/CD e ambientes | GitHub Actions + Supabase CLI |
 | Testes | Pirâmide completa (unitário, widget, banco, functions e integração) |
  
@@ -207,7 +207,7 @@ No app, o **Firebase Crashlytics**, só no build de release e sem dado pessoal (
 | Ambiente | Supabase | App |
 |----------|----------|-----|
 | **Local** (desenvolvimento e homologação) | Supabase local (`supabase start`) | Build de debug no emulador |
-| **Produção** | Projeto `VoleiIn` (o do v0, limpo na fatia 1) | Firebase App Distribution até a banca do TCC; Google Play depois (`release.md`, seção 1) |
+| **Produção** | Projeto `VoleiIn` (o do v0, limpo na fatia 1) | Firebase App Distribution no teste fechado; Google Play a partir de janeiro de 2027 (`release.md`, seção 1) |
  
 Não há projeto remoto de homologação (ADR 0011). O app é um só, `br.com.voleiin`, sem *flavors*, e o ambiente é escolhido por `--dart-define-from-file`, sem chaves fixas no código (ADR 0012). Detalhes em `setup.md`.
  
@@ -306,7 +306,7 @@ Resumo de quem vê o quê, implementado por RLS no banco, não apenas na interfa
 
 | Risco | Decisão | O que reduz o risco |
 |-------|---------|---------------------|
-| Termos, política e prazos de LGPD sem revisão jurídica, incluindo a guarda sem prazo dos dados lidos dos comprovantes | D10: o responsável escreve com o Claude, por ser um TCC | O conteúdo mínimo do `plan-docs.md`, 6.1; o público pequeno do teste fechado; revisão possível antes da Google Play |
+| Termos, política e prazos de LGPD sem revisão jurídica, incluindo a guarda sem prazo dos dados lidos dos comprovantes | D10: o responsável escreve com o Claude | O conteúdo mínimo do `plan-docs.md`, 6.1; o público pequeno do teste fechado; revisão possível antes da Google Play |
 | Sem backup do banco (RNF09) | D12: continua sem backup | A cópia do ensaio antes de cada migração (`setup.md`, 9.2); correção sempre por migração nova (`release.md`, seção 6) |
 
 **Resolvidas:** a ferramenta de observabilidade (Crashlytics, ADR 0021), a revisão jurídica (D10, acima) e, em 08/12/2026, o uso comercial no plano grátis do Cloudflare Pages (o contrato não o restringe) e os termos de dados da Claude API (sem treino, apagados em até 30 dias), com as fontes no `docs/legal/README.md`.
