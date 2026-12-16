@@ -100,7 +100,7 @@ Checklist do PR. O revisor confere cada item, e o agente marca no texto do PR.
 ### 6.1 Branches e commits
 
 - `main` é a linha principal. O fluxo normal é por *branch* e PR, para o CI rodar antes de a mudança chegar à `main`. O agente pode fazer *push* em `main` quando for preciso, mas nunca `push --force`.
-- Um *branch* por tarefa: `fatia-<n>/<assunto>` (por exemplo, `fatia-4/join-game`). Documentação da fatia: `fatia-<n>/docs`. Na fase de lançamento, os *branches* das sessões L1 a L6 e da banca (`lancamento/<assunto>`, `tcc/banca`), no `plano-lancamento.md`, seção 7.1.
+- Um *branch* por tarefa: `fatia-<n>/<assunto>` (por exemplo, `fatia-4/join-game`). Documentação da fatia: `fatia-<n>/docs`. Na fase de lançamento, os *branches* das sessões L1 a L6 (`lancamento/<assunto>`), no `plano-lancamento.md`, seção 7.1.
 - *Commits* pequenos, em pt-BR, no imperativo e com o assunto em uma linha ("Cria a função join_game"). *Commits* do agente levam a linha `Co-Authored-By` indicada pela ferramenta.
 - O agente faz *commit*, abre PR e faz o *merge*, sempre com o CI verde. Antes de começar, o agente roda `git fetch` e compara com o remoto: o responsável trabalha em mais de uma máquina.
 

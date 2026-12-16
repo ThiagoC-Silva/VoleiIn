@@ -11,7 +11,7 @@ São dois. Não há projeto remoto de homologação: o **Supabase local faz esse
 | Ambiente | Supabase | App | Para quê |
 |----------|----------|-----|----------|
 | **Local** (desenvolvimento e homologação) | `supabase start`, na máquina | Build de debug no **emulador** | Escrever código, rodar os testes, conferir os fluxos de ponta a ponta |
-| **Produção** | Projeto `VoleiIn`, ref `zmokpmovphikmobynssy`, `sa-east-1` | Build de release: Firebase App Distribution até a banca do TCC, Google Play depois (`release.md`) | Uso real da turma |
+| **Produção** | Projeto `VoleiIn`, ref `zmokpmovphikmobynssy`, `sa-east-1` | Build de release: Firebase App Distribution no teste fechado, Google Play a partir de janeiro de 2027 (`release.md`) | Uso real da turma |
 
 - **Um app só.** O pacote é sempre `br.com.voleiin`. O ambiente é escolhido no build, por `--dart-define-from-file`, e não há *flavors*. Por isso o build de teste e o de produção não ficam instalados juntos: a homologação é testada no emulador, e o celular de verdade fica com o app da loja.
 - **Até a limpeza da sessão L3 do lançamento** (`plano-lancamento.md`, 5.5), a produção só tem contas de teste e pode receber experimentos (Resend, Google, App Links, push real). **Depois dela**, a produção tem os dados dos testadores, e toda migração passa pelo ensaio da seção 9.2.

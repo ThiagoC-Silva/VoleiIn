@@ -9,30 +9,31 @@ Esta skill concentra o que foi aprendido com o modelo final `RTS_VoleiIn.docx`, 
 
 ## Onde estão as coisas
 
-A skill fica versionada no próprio repositório do VoleiIn (`.claude/skills/tcc-rts/`), então funciona em qualquer máquina com o repositório clonado. Os caminhos abaixo são relativos à **raiz do repositório** (`git rev-parse --show-toplevel`). Se a sessão foi aberta fora dele, localize o repositório antes de começar.
+A skill fica versionada no repositório do VoleiIn (`.claude/skills/tcc-rts/`) porque lê os fatos do software nele. **O repositório trata só do produto: nada do que esta skill escreve entra nele.** Isso vale para o texto do RTS, os rascunhos, os números, as pendências, o roteiro da demonstração e qualquer outro material do TCC. O texto do TCC fica no Google Drive do autor e é lido e editado pelos conectores do Google Docs e do Google Drive.
 
-| O quê | Caminho |
-|-------|---------|
-| Modelo final do RTS (estrutura + caixas de orientação) | `docs/tcc/RTS_VoleiIn.docx` |
-| Rascunhos das seções (padrão desta skill) | `docs/tcc/rts/` |
-| Números citados no RTS, com a data e o comando que os gerou | `docs/tcc/numeros.md` |
-| Fonte dos fatos do software | `docs/`, `docs/adr/`, `CLAUDE.md`, `app/pubspec.yaml`, `specs/`, `docs/plano-lancamento.md` (seção 6, banca) |
+| O quê | Onde |
+|-------|------|
+| O RTS (modelo final, com as caixas de orientação, e o texto escrito) | Google Doc `rts_voleiin` |
+| Números citados no RTS (data e comando de origem), pendências para o autor por seção e entregáveis da banca (demonstração, vídeo, registro do software, CEP) | Google Doc `rts_voleiin_apoio`, na mesma pasta do Drive |
+| Fonte dos fatos do software | `docs/`, `docs/adr/`, `CLAUDE.md`, `app/pubspec.yaml`, `specs/` e `git log`, relativos à raiz do repositório (`git rev-parse --show-toplevel`) |
 | Verificador automático | `.claude/skills/tcc-rts/scripts/verificar_rts.py` |
 
-Os materiais que deram origem à skill (PPC, Manual IFPI, os 15 RTS aprovados, slides da aula, template genérico) **não estão no Git**: são de terceiros e ficam só na máquina do autor, na pasta `tcc-regras`. A skill não depende deles; o que importa está resumido em `references/`.
+**Como achar os dois Docs:** use o link ou o ID que o autor passar no pedido. Se ele não passar, procure com `search_files` do Google Drive (`title contains 'rts_voleiin'`) e confirme com ele qual é o arquivo antes de editar. Não grave o ID nem o link dos Docs em nenhum arquivo do repositório.
 
-O repositório é **público**. Nada em `docs/tcc/` pode conter segredo, referência do projeto Supabase, CPF, RG, matrícula ou outro dado pessoal além do que vai na capa do TCC. O conteúdo do TCC é escrito na sessão Banca, no *branch* `tcc/banca` (`docs/plano-lancamento.md`, seção 7); siga `docs/trabalho-com-agente.md` para Git e PR.
+Os materiais que deram origem à skill (PPC, Manual IFPI, os 15 RTS aprovados, slides da aula, template genérico) também **não estão no Git**. São de terceiros e ficam só com o autor, na pasta `tcc-regras`. A skill não depende deles, porque o que importa está resumido em `references/`.
+
+Nenhum dos dois Docs pode conter segredo, referência do projeto Supabase, CPF, RG, matrícula ou outro dado pessoal além do que vai na capa do TCC (`references/voleiin.md`, seção 5). O trabalho no TCC não abre *branch*, *commit* nem PR. Só uma mudança na própria skill passa pelo Git, seguindo o `docs/trabalho-com-agente.md`.
 
 ## O formato do modelo é fixo
 
-O `docs/tcc/RTS_VoleiIn.docx` define o formato do documento, e esse formato se mantém. Isso vale para:
+O Google Doc `rts_voleiin`, que nasceu do modelo `RTS_VoleiIn.docx`, define o formato do documento, e esse formato se mantém. Isso vale para:
 - a ordem e a numeração das seções;
 - os elementos pré-textuais;
 - os quadros e as figuras previstos;
 - os Apêndices A a F e os Anexos;
 - os estilos, as margens e as fontes.
 
-A skill preenche o modelo; não reorganiza, não renomeia, não cria nem remove seção, apêndice ou estilo por conta própria, nem por decisão registrada em outro documento do repositório. Só o autor tira ou acrescenta um elemento, e só quando pedir explicitamente. Até lá, um elemento ainda indefinido (por exemplo, o Apêndice A ou o F) fica no lugar, com `[decisão pendente: …]`. Os rascunhos em Markdown espelham essa mesma estrutura, com os mesmos títulos e a mesma numeração do `.docx`.
+A skill preenche o modelo; não reorganiza, não renomeia, não cria nem remove seção, apêndice ou estilo por conta própria, nem por decisão registrada em outro documento do repositório. Só o autor tira ou acrescenta um elemento, e só quando pedir explicitamente. Até lá, um elemento ainda indefinido (por exemplo, o Apêndice A ou o F) fica no lugar, com `[decisão pendente: …]`.
 
 ## Hierarquia das fontes
 
@@ -41,16 +42,16 @@ Quando duas fontes divergem, vale a de cima:
 1. **PPC de TADS (item 2.14)** — define as seções obrigatórias (1 a 5, 3.1 a 3.6, 4.1, 4.2, Anexos 7.1 e 7.2). Não se remove nem se renumera seção obrigatória.
 2. **Manual IFPI 2024 + ABNT vigente** (NBR 14724:2024, 6023:2025, 10520:2023, 6028:2021, 6024:2012, 6027:2012) — forma: citação, referência, legenda, sigla, alínea. O Manual IFPI é anterior à NBR 14724:2024 e à NBR 6023:2025; onde ele estiver desatualizado, vale a norma (detalhes em `references/abnt-ifpi.md`, seção 0).
 3. **Aula do professor de TCC** — o que a banca cobra: título em fórmula, funil, objetivo com verbo, tecnologia justificada, diagrama seguido de análise, teste com número.
-4. **Modelo `RTS_VoleiIn.docx`** — adaptações do VoleiIn (subseções da seção 2, a 3.1.3 Regras de negócio, os apêndices) e as caixas verdes que dizem de onde tirar cada conteúdo.
+4. **Modelo do RTS (o Google Doc `rts_voleiin`)** — adaptações do VoleiIn (subseções da seção 2, a 3.1.3 Regras de negócio, os apêndices) e as caixas verdes que dizem de onde tirar cada conteúdo.
 5. **RTS aprovados** — só referência de tom e de estrutura de parágrafo. Eles têm vícios recorrentes (enchimento, tecnologia sem justificativa, teste vago, "Fonte" sem ano); não os copie.
 
-Para os **fatos** do software (o que o app faz, regras, números, decisões), a fonte é sempre o repositório do VoleiIn. Os documentos de `docs/` prevalecem sobre a memória e sobre suposições. Nunca invente número de teste, quantidade de participantes, versão, data ou resultado: se o dado não está no repositório nem foi dado pelo autor, deixe um campo `[a preencher: …]` e registre a pendência. Todo número que entrar no texto (quantidade de testes, medições do RNF04, custo da Claude API, M09) é registrado também em `docs/tcc/numeros.md`, com a data, o comando ou arquivo de origem e a seção do RTS que o usa, para ser conferido antes da banca.
+Para os **fatos** do software (o que o app faz, regras, números, decisões), a fonte é sempre o repositório do VoleiIn. Os documentos de `docs/` prevalecem sobre a memória e sobre suposições. Nunca invente número de teste, quantidade de participantes, versão, data ou resultado: se o dado não está no repositório nem foi dado pelo autor, deixe um campo `[a preencher: …]` e registre a pendência. Todo número que entrar no texto (quantidade de testes, medições do RNF04, custo da Claude API, M09) é registrado também na tabela de números do Doc de apoio (`rts_voleiin_apoio`), com a data, o comando ou arquivo de origem e a seção do RTS que o usa, para ser conferido antes da banca.
 
 ## Fluxo para escrever uma seção
 
 1. **Localize a seção** em `references/estrutura-secoes.md`: o que ela precisa conter, o tamanho esperado, as fontes no repositório e os erros comuns.
 2. **Leia as fontes indicadas** no repositório (os arquivos citados nas caixas verdes do modelo). Leia o trecho relevante, não só o título. Anote IDs (RF, RNF, RN, ADR, cenários de teste) para citar no texto.
-3. **Confira o que já foi escrito** em `docs/tcc/rts/` (termos, siglas já definidas, numeração de figuras e quadros, referências já usadas), para manter a coerência. A primeira menção de uma sigla é por extenso só uma vez no documento inteiro.
+3. **Confira o que já foi escrito** no Doc `rts_voleiin` (termos, siglas já definidas, numeração de figuras e quadros, referências já usadas), para manter a coerência. A primeira menção de uma sigla é por extenso só uma vez no documento inteiro.
 4. **Redija** seguindo `references/estilo-e-redacao.md` (tom, tempo verbal, padrões de parágrafo) e `references/abnt-ifpi.md` (citação, legenda, quadro, referência).
 5. **Revise** com o script e com o checklist do fim deste arquivo.
 6. **Entregue** no formato de saída abaixo, com a lista de pendências para o autor.
@@ -80,51 +81,51 @@ São o que mais pesa na avaliação. Modelos completos em `references/estilo-e-r
 
 ## Formato de saída
 
-Salve cada seção como Markdown em `docs/tcc/rts/`, um arquivo por seção primária, com o número na frente: `00-pre-textuais.md` (resumo, abstract, siglas), `01-introducao.md`, `02-tecnologias.md`, `03-modelagem.md`, `04-software.md`, `05-consideracoes-finais.md`, `06-referencias.md`, `07-apendices-anexos.md`. Isso permite reler o que já existe e rodar a verificação no conjunto.
+O texto vai direto para o Doc `rts_voleiin`, no lugar da seção. Nenhum arquivo é criado no repositório, nem como rascunho.
 
-Convenções do rascunho (o script de verificação depende delas e elas correspondem aos estilos do `.docx`):
+**Antes de editar**, leia o Doc. `read_file_content`, do Google Drive, devolve o texto em Markdown e serve para conferir o que já foi escrito. `read_doc`, do Google Docs, devolve a estrutura com os índices e a formatação. Ela passa do limite de resposta e é salva num arquivo: consulte o arquivo com `python3` ou `jq` e não leia tudo para o contexto.
 
-```markdown
-## 2.2 BACK-END E BANCO DE DADOS          ← títulos com o número da seção, como no modelo
+**Como editar** (`update_doc`, que recebe as requisições do `documents.batchUpdate`):
 
-Parágrafo de texto corrido...             ← estilo Texto
+- Por padrão, use `writeControl.writeMode: "SUGGEST"`, para o autor aceitar ou recusar cada mudança no próprio Doc. Edite direto só quando ele pedir.
+- Para preencher um campo, troque o próprio texto entre colchetes com `replaceAllText` (por exemplo, `[Texto da subseção.]`). O parágrafo mantém a formatação.
+- Para um parágrafo novo, insira o texto com `insertText` no fim de um parágrafo do mesmo tipo, começando com `\n`, e confira a formatação com o `read_doc`. Os índices são em UTF-16 e mudam a cada inserção: aplique as requisições do fim do documento para o começo, ou leia o Doc de novo entre um lote e outro.
+- O Google Docs não guarda os estilos próprios do `.docx` (Texto, Caption, Fonte, Orientacao). Eles viraram formatação direta sobre o NORMAL_TEXT, e só os títulos usam HEADING_1 a HEADING_3. Ao criar um parágrafo, copie a formatação de um do mesmo tipo já no Doc (corpo, legenda, fonte, referência), com `updateParagraphStyle` e `updateTextStyle`, e não invente valores. Nunca mude margens, fontes nem os estilos nomeados.
+- Ao preencher uma seção, tire dela as caixas de orientação (as que começam com **ORIENTAÇÃO:** ou **NO VOLEIIN:**, com fundo colorido) e os destaques amarelos dos campos preenchidos.
 
-Quadro 2 – Tecnologias utilizadas no desenvolvimento do VoleiIn   ← estilo Caption (travessão –)
+As convenções do texto continuam as mesmas, porque o verificador depende delas:
 
-| Camada | Tecnologia | Versão | Finalidade / justificativa |
-|--------|-----------|--------|----------------------------|
-| ...    | ...       | ...    | ...                        |
-
-Fonte: elaborado pelo autor (2026).       ← estilo Fonte
-
+```text
+1.2 METODOLOGIA DE DESENVOLVIMENTO                                ← título com o número da seção, como no modelo
+Quadro 2 – Tecnologias utilizadas no desenvolvimento do VoleiIn   ← legenda acima, com travessão (–)
+Fonte: elaborado pelo autor (2026).                               ← fonte abaixo do quadro ou da figura
 Figura 5 – Arquitetura do VoleiIn
 [Inserir figura: diagrama de arquitetura — descrição do que deve conter]
 Fonte: elaborado pelo autor (2026).
 ```
 
-Ao fim de cada rascunho, inclua um bloco separado, que não vai para o documento:
+**Pendências para o autor:** registre-as no Doc de apoio (`rts_voleiin_apoio`, seção 2, na subseção da seção do RTS) e repita-as na resposta. Elas nunca vão para o `rts_voleiin`. Os números novos entram na tabela da seção 1 do mesmo Doc. Exemplos de pendência:
 
-```markdown
----
-<!-- PENDÊNCIAS PARA O AUTOR (não copiar para o .docx) -->
-- [a preencher] número de testes pgTAP na data de corte (docs/stacks.md, seção 11)
-- Referências novas usadas nesta seção: FLUTTER (2026), SUPABASE (2026) → acrescentar em 06-referencias.md
-- Siglas novas: RLS, FCM → acrescentar na lista de siglas
-- Decisão do orientador: forma de declarar o uso de IA
-```
-
-Se o autor pedir o texto direto no `.docx`, use a skill de `.docx` disponível e aplique os estilos já existentes no modelo (`Texto`, `Heading1`–`Heading3`, `Caption`, `Fonte`, `Codigo`, `Referencia`), substituindo os campos `[entre colchetes]` e removendo as caixas `Orientacao`/`OrientacaoProjeto` da seção preenchida. Nunca crie estilos novos nem altere margens e fontes do modelo.
+- [a preencher] número de testes pgTAP na data de corte (docs/stacks.md, seção 11);
+- referências novas usadas nesta seção: FLUTTER (2026), SUPABASE (2026), a acrescentar nas Referências;
+- siglas novas: RLS, FCM, a acrescentar na lista de siglas;
+- decisão do orientador: forma de declarar o uso de IA.
 
 ## Verificação
 
-Rode o verificador sobre o rascunho ou sobre o `.docx`:
+O verificador lê o texto do Doc salvo num arquivo `.md` temporário, sempre no scratchpad da sessão e nunca no repositório:
+
+1. Leia o Doc com `read_file_content` (Google Drive).
+2. Grave o valor de `fileContent` num `.md` do scratchpad. Se a resposta for grande, ela já vem salva num arquivo JSON: extraia o campo com `python3`.
+3. Rode o verificador sobre esse arquivo:
 
 ```bash
-python3 .claude/skills/tcc-rts/scripts/verificar_rts.py docs/tcc/rts/              # rascunhos
-python3 .claude/skills/tcc-rts/scripts/verificar_rts.py docs/tcc/RTS_VoleiIn.docx  # documento
+python3 .claude/skills/tcc-rts/scripts/verificar_rts.py <scratchpad>/rts_voleiin.md
 ```
 
-Ele aponta: campos `[…]` não preenchidos, caixas de orientação esquecidas, destaque amarelo, numeração de figuras e quadros fora de ordem, ilustração sem "Fonte:" ou sem anúncio no texto, figura sem parágrafo de análise, verbo no futuro, primeira pessoa, frases proibidas, palavras de enchimento, tamanho do resumo e número de palavras-chave, objetivos fora do padrão, siglas sem definição e dados sensíveis (chave, token, referência do projeto Supabase, CPF). Trate os avisos como pistas: decida caso a caso e explique ao autor o que foi corrigido. A checagem de siglas e de numeração só é confiável sobre a pasta `docs/tcc/rts/` inteira ou sobre o `.docx` (uma sigla definida em outra seção aparece como "sem definição" se o arquivo for verificado sozinho). Campos `[Inserir figura: …]` aparecem como erro de propósito: são pendências até a figura existir.
+O script reconhece o texto do Google Doc pelos links do sumário. Ele tira o sumário, desfaz os escapes do Markdown e trata as caixas **ORIENTAÇÃO:** e **NO VOLEIIN:** como caixas de orientação. Ele também aceita um `.docx`, que pode ser o modelo original ou uma exportação, e textos Markdown nas convenções acima. O destaque amarelo só aparece no `.docx`: no texto do Doc, ele não é conferido.
+
+Ele aponta: campos `[…]` não preenchidos, caixas de orientação esquecidas, numeração de figuras e quadros fora de ordem, ilustração sem "Fonte:" ou sem anúncio no texto, figura sem parágrafo de análise, verbo no futuro, primeira pessoa, frases proibidas, palavras de enchimento, tamanho do resumo e número de palavras-chave, objetivos fora do padrão, siglas sem definição e dados sensíveis (chave, token, referência do projeto Supabase, CPF). Trate os avisos como pistas: decida caso a caso e explique ao autor o que foi corrigido. Enquanto o modelo tiver seções em branco, os erros de campo e de caixa dessas seções são esperados; olhe os da seção que você escreveu. Campos `[Inserir figura: …]` aparecem como erro de propósito: são pendências até a figura existir.
 
 Checklist final (do modelo e da aula do professor):
 

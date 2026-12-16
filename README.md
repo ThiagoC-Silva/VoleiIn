@@ -35,7 +35,7 @@ Nos grupos de vôlei de Parnaíba, a organização acontece toda no WhatsApp. Qu
 ## Status
 
 - **Versão:** `1.0.0+1`, em fase de lançamento (`docs/plano-lancamento.md`).
-- **Distribuição:** fechada, para os testadores, pelo Firebase App Distribution. A Google Play entra depois da banca do TCC (`docs/release.md`).
+- **Distribuição:** fechada, para os testadores, pelo Firebase App Distribution. A Google Play entra a partir de janeiro de 2027 (`docs/release.md`).
 - **Plataforma:** Android 10 (API 29) ou mais novo. Só o modo escuro.
 - **Páginas públicas:** [Termos de Uso](https://voleiin.com.br/termos), [Política de Privacidade](https://voleiin.com.br/privacidade) e [Como excluir a conta](https://voleiin.com.br/excluir-conta).
 
@@ -130,10 +130,6 @@ Os documentos de `docs/` são a fonte da verdade do projeto, e o código os segu
 ## Como o projeto é feito
 
 O desenvolvimento é dividido em fatias, e cada fatia segue a mesma ordem: documentação, testes que falham, código e validação no emulador e no celular. O projeto é desenvolvido com apoio do Claude Code, sob regras escritas: o agente nunca escreve direto em tabela de regra, nunca usa ponto flutuante para dinheiro e nunca aplica migração na produção sem o ensaio. O ciclo completo está em [`docs/trabalho-com-agente.md`](docs/trabalho-com-agente.md), e as instruções do agente, em [`CLAUDE.md`](CLAUDE.md).
-
-## Contexto acadêmico
-
-O VoleiIn é o Trabalho de Conclusão de Curso (modalidade Relatório Técnico de Software) do curso de Tecnologia em Análise e Desenvolvimento de Sistemas do IFPI, Campus Parnaíba. Os rascunhos do relatório ficam em [`docs/tcc/`](docs/tcc/).
 
 ## Licença
 

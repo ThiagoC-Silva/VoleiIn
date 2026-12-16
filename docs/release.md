@@ -8,9 +8,9 @@
 | Fase | Canal | Quem recebe | Como atualiza |
 |------|-------|-------------|---------------|
 | **Agora** (D1) | Firebase App Distribution, grupo `testers` | Até 20 aparelhos, contando o do responsável (conta de distribuição limitada do Android Developer Console) | O testador recebe o e-mail do Firebase e instala pelo App Tester. **Não atualiza sozinho**: cada versão sai com aviso no grupo do WhatsApp (D8) |
-| **Depois da banca** | Google Play: teste fechado e, depois, produção | Teste fechado: pelo menos 12 testadores por 14 dias seguidos (conta pessoal nova). Produção: qualquer pessoa | A Play atualiza sozinha. O app da loja instala por cima do app do Firebase, porque os dois são assinados pela mesma chave (seção 3) |
+| **A partir de janeiro de 2027** | Google Play: teste fechado e, depois, produção | Teste fechado: pelo menos 12 testadores por 14 dias seguidos (conta pessoal nova). Produção: qualquer pessoa | A Play atualiza sozinha. O app da loja instala por cima do app do Firebase, porque os dois são assinados pela mesma chave (seção 3) |
 
-**Promoção:** do Firebase para o teste fechado da Play, quando a banca passou e o teste fechado do Firebase fechou duas semanas sem bug bloqueante (`plano-lancamento.md`, seção 8). Do teste fechado da Play para a produção, quando o Go/No-Go (`plano-lancamento.md`, seção 9) estiver todo marcado. A produção da Play sai em distribuição gradual (20% e, alguns dias depois, 100%), sem mudança de servidor na mesma semana.
+**Promoção:** do Firebase para o teste fechado da Play, a partir de janeiro de 2027, quando o teste fechado do Firebase fechou duas semanas sem bug bloqueante (`plano-lancamento.md`, seção 8). Do teste fechado da Play para a produção, quando o Go/No-Go (`plano-lancamento.md`, seção 9) estiver todo marcado. A produção da Play sai em distribuição gradual (20% e, alguns dias depois, 100%), sem mudança de servidor na mesma semana.
 
 ## 2. Versão
 
@@ -103,6 +103,6 @@ Não se volta versão: corrige-se para a frente.
 - **Pedido de exclusão de conta por e-mail** (`telas.md`, 12.2): conferir que o pedido veio do e-mail da conta e chamar `delete_account` pela sessão simulada no SQL (`request.jwt.claims` com o `sub` da conta, como nos M11 a M13), sem escrever direto nas tabelas. Se a função recusar, responder com o bloqueio da RN103 que falta resolver. Responder em até 15 dias, sem guardar o pedido no repositório.
 - **Vazamento de dado pessoal:** tirar o acesso primeiro (política de RLS ou função, por migração com o ensaio), avisar no grupo quem foi afetado e registrar o que aconteceu no `setup.md`, seção 9.
 
-## 9. Google Play (depois da banca)
+## 9. Google Play (a partir de janeiro de 2027)
 
 Os textos da loja, o formulário de segurança de dados e as capturas ficam no `docs/play-store.md`, escrito na sessão L6. O fluxo de versão é o mesmo da seção 5, com o AAB do `release.yml` enviado ao Console no lugar do APK, e a trilha (teste fechado ou produção) no lugar do grupo do Firebase.

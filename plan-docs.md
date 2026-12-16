@@ -45,7 +45,7 @@ Cada documento abaixo tem: objetivo, conteúdo mínimo, critério de pronto, fer
 | 14 | 5.4 | Matriz de rastreabilidade | 3 | `docs/rastreabilidade.md` | Script próprio, Claude |
 | 15 | 5.5 | Registro de decisões (ADRs) | 3 | `docs/adr/` | Claude, modelo MADR |
 | 16 | 6.1 | Termos de Uso e Política de Privacidade | 4 | `docs/legal/` (esqueleto em 08/12/2026; texto com o responsável, sem assessoria jurídica, D10 do `plano-lancamento.md`) | Claude, revisão do responsável |
-| 17 | 6.2 | Material da Google Play | 4 | `docs/play-store.md` (sessão L6, depois da banca) | Play Console |
+| 17 | 6.2 | Material da Google Play | 4 | `docs/play-store.md` (sessão L6, a partir de janeiro de 2027) | Play Console |
 | 18 | 6.3 | Plano de release e rollback | 4 | `docs/release.md` (feito em 08/12/2026) | GitHub Actions, Supabase CLI |
  
 **Organização do repositório sugerida:** mover os quatro documentos atuais para `docs/` (`docs/requisitos.md`, `docs/regras-negocio.md`, `docs/modelo-dados.md`, `docs/stacks.md`). O agente lê o que está no repositório, então o repositório deve ser a fonte oficial, e o Project do claude.ai fica como espaço de discussão.

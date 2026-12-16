@@ -230,7 +230,7 @@ Estas decisões organizam o trabalho e não mudam o comportamento do app.
 
 ### Depois da fatia 8: fase de lançamento
 
-Depois da fatia 8, o produto está fechado: os 108 RFs estão concluídos. O que falta para o app chegar a outras pessoas (termos, ícone, chave de release, produção limpa, Firebase App Distribution, banca do TCC e Google Play) está no `plano-lancamento.md`, que é a referência de escopo dessa fase como este documento é das fatias. Ela não traz RF novo: bug achado no teste fechado entra com teste que o reproduz; pedido de funcionalidade vai para uma lista de depois do lançamento (`plano-lancamento.md`, seção 4).
+Depois da fatia 8, o produto está fechado: os 108 RFs estão concluídos. O que falta para o app chegar a outras pessoas (termos, ícone, chave de release, produção limpa, Firebase App Distribution e Google Play) está no `plano-lancamento.md`, que é a referência de escopo dessa fase como este documento é das fatias. Ela não traz RF novo: bug achado no teste fechado entra com teste que o reproduz; pedido de funcionalidade vai para uma lista de depois do lançamento (`plano-lancamento.md`, seção 4).
 
 ## 4. Funções do servidor
 

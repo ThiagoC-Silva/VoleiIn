@@ -56,9 +56,6 @@ Thumbs.db
 *.swp
 *~
 
-# Material do TCC que não é do projeto (PPC do curso, docs/tcc/README.md)
-docs/tcc/*.pdf
-
 # Obsidian
 .obsidian/
 
