@@ -87,7 +87,7 @@ O texto vai direto para o Doc `rts_voleiin`, no lugar da seção. Nenhum arquivo
 
 **Como editar** (`update_doc`, que recebe as requisições do `documents.batchUpdate`):
 
-- Por padrão, use `writeControl.writeMode: "SUGGEST"`, para o autor aceitar ou recusar cada mudança no próprio Doc. Edite direto só quando ele pedir.
+- Edite direto, com `writeControl.writeMode: "EDIT"`, nos dois Docs. Nunca use `"SUGGEST"`: o autor não quer aceitar uma sugestão de cada vez (decisão de 18/12/2026), e a API não aceita sugestões, de modo que aplicar uma depois exige apagar o texto e inseri-lo de novo. Passe `requiredRevisionId` com a revisão lida, para não sobrescrever uma edição feita no meio-tempo, e diga na resposta o que mudou, seção por seção, para o autor revisar no próprio Doc.
 - Para preencher um campo, troque o próprio texto entre colchetes com `replaceAllText` (por exemplo, `[Texto da subseção.]`). O parágrafo mantém a formatação.
 - Para um parágrafo novo, insira o texto com `insertText` no fim de um parágrafo do mesmo tipo, começando com `\n`, e confira a formatação com o `read_doc`. Os índices são em UTF-16 e mudam a cada inserção: aplique as requisições do fim do documento para o começo, ou leia o Doc de novo entre um lote e outro.
 - O Google Docs não guarda os estilos próprios do `.docx` (Texto, Caption, Fonte, Orientacao). Eles viraram formatação direta sobre o NORMAL_TEXT, e só os títulos usam HEADING_1 a HEADING_3. Ao criar um parágrafo, copie a formatação de um do mesmo tipo já no Doc (corpo, legenda, fonte, referência), com `updateParagraphStyle` e `updateTextStyle`, e não invente valores. Nunca mude margens, fontes nem os estilos nomeados.
