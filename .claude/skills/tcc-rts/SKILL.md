@@ -30,10 +30,10 @@ O Google Doc `rts_voleiin`, que nasceu do modelo `RTS_VoleiIn.docx`, define o fo
 - a ordem e a numeração das seções;
 - os elementos pré-textuais;
 - os quadros e as figuras previstos;
-- os Apêndices A a F e os Anexos;
+- os Apêndices A a E e os Anexos;
 - os estilos, as margens e as fontes.
 
-A skill preenche o modelo; não reorganiza, não renomeia, não cria nem remove seção, apêndice ou estilo por conta própria, nem por decisão registrada em outro documento do repositório. Só o autor tira ou acrescenta um elemento, e só quando pedir explicitamente. Até lá, um elemento ainda indefinido (por exemplo, o Apêndice A ou o F) fica no lugar, com `[decisão pendente: …]`.
+A skill preenche o modelo; não reorganiza, não renomeia, não cria nem remove seção, apêndice ou estilo por conta própria, nem por decisão registrada em outro documento do repositório. Só o autor tira ou acrescenta um elemento, e só quando pedir explicitamente. Até lá, um elemento ainda indefinido (por exemplo, o Apêndice E, do SUS) fica no lugar, com `[decisão pendente: …]`.
 
 ## Hierarquia das fontes
 

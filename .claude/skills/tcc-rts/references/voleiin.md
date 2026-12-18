@@ -25,7 +25,7 @@ Pilha: Flutter (Android), Riverpod, `go_router`, `freezed`; Supabase (PostgreSQL
 | 4.1 Implantação | `docs/setup.md` (seções 9 e 10), `docs/release.md`, `docs/plano-lancamento.md`, `.github/workflows/`, `CLAUDE.md` (Comandos), `docs/adr/0011-um-projeto-supabase.md` |
 | 4.2 Testes | `docs/stacks.md` (seção 11), `docs/testes-referencia.md`, `docs/rastreabilidade.md`, `docs/comprovantes-ia.md` (seções 7 e 9), `docs/setup.md` (seção 9, registros de validação), `app/test/`, `supabase/tests/`, `supabase/functions/**/test*` |
 | 5 Considerações | `docs/stacks.md` (seção 14, pendências e riscos aceitos), ADRs 0001, 0009 e 0013 (portas abertas), `docs/plano-lancamento.md` |
-| Apêndice E | `docs/rastreabilidade.md` |
+| Apêndice D | `docs/rastreabilidade.md` |
 | Anexo B (NIT) | pasta "Registro de Software - NIT" do autor; Doc de apoio, seção 3 (registro do software) |
 
 Os ADRs (`docs/adr/0001` a `0021`) são a melhor fonte de justificativa: cada um traz contexto, decisão e consequências. Para a seção 2 e o Quadro 8 (decisões de arquitetura), leia o ADR inteiro, não só o título.
@@ -40,8 +40,8 @@ Formas por extenso sugeridas: Architecture Decision Record (ADR); Application Pr
 
 Da primeira página do Doc `rts_voleiin` ("Decisões a tomar antes de escrever"):
 - **data de corte do escopo** — também a "data final do desenvolvimento" do formulário do NIT; todos os números de testes e o estado das fatias devem se referir a ela;
-- como apresentar o **levantamento de requisitos** e se haverá **questionário com jogadores** (Apêndice A). O autor elaborou um questionário para levantar requisitos e validar o uso com os testadores: pergunte se já foi aplicado, se é anônimo e quantas respostas teve antes de escrever a 3.1 e a 4.2;
-- se haverá **teste de usabilidade (SUS)** com usuários reais (Apêndice F);
+- ~~levantamento de requisitos e questionário com jogadores~~ — **decidido em 18/12/2026:** sem questionário. Os requisitos vieram da observação participante do autor, que é só jogador, num grupo de vôlei de Parnaíba; o tamanho do grupo e o período estão no Doc de apoio (seção 1 e pendências da 3.1). A v0 não entra na 3.1. O Apêndice A do questionário saiu, e os apêndices passaram a ser A a E;
+- se haverá **teste de usabilidade (SUS)** com usuários reais (Apêndice E);
 - quais **diagramas** produzir (casos de uso, classes, arquitetura e implantação; o DER já existe);
 - como declarar o **uso de IA** no desenvolvimento (seção 1.2), combinado com o orientador;
 - **prioridade** dos requisitos (os documentos não definem);
@@ -50,7 +50,7 @@ Da primeira página do Doc `rts_voleiin` ("Decisões a tomar antes de escrever")
 
 Contexto de prazo (Doc de apoio `rts_voleiin_apoio`, seção 3): defesa no começo de janeiro de 2027, até 30 minutos + 30 de arguição; a versão final vai ao orientador e à banca até 15 dias antes.
 
-Sobre pesquisa com pessoas: o Doc de apoio (`rts_voleiin_apoio`, seção 3) registra a decisão de 08/12/2026 de não usar dados dos testadores, para não depender do Comitê de Ética (CEP/IFPI). Isso **não** muda o formato do documento: os Apêndices A e F continuam no modelo e só o autor decide se ficam. Se o questionário entrar, lembre-o de confirmar com o orientador se ele precisa passar pelo CEP. A Resolução CNS nº 510/2016, art. 1º, parágrafo único, inciso I, dispensa a "pesquisa de opinião pública com participantes não identificados".
+Sobre pesquisa com pessoas: o Doc de apoio (`rts_voleiin_apoio`, seção 3) registra a decisão de 08/12/2026 de não usar dados dos testadores, para não depender do Comitê de Ética (CEP/IFPI). Isso **não** muda o formato do documento: o Apêndice E (SUS) continua no modelo e só o autor decide se fica. O questionário de levantamento saiu por decisão do autor (18/12/2026). Se o SUS entrar, lembre-o de confirmar com o orientador se ele precisa passar pelo CEP. A Resolução CNS nº 510/2016, art. 1º, parágrafo único, inciso I, dispensa a "pesquisa de opinião pública com participantes não identificados".
 
 Quando uma dessas decisões afetar o texto e ainda não tiver sido tomada, escreva a versão mais provável, marque o trecho com `[decisão pendente: …]` e liste a pendência — não trave a redação inteira por causa dela.
 
