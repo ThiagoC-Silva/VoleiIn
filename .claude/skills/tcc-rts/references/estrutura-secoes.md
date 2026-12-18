@@ -124,11 +124,11 @@ Opcional. Um parágrafo dizendo o que cada seção apresenta, no presente: "A se
 
 **Contém.** Como os requisitos foram obtidos, com quem e quantas pessoas. Instrumentos (questionário, roteiro) vão em apêndice.
 
-**No VoleiIn — honestidade.** Não há pesquisa com usuários documentada no repositório. Descreva a origem real: vivência do autor como jogador e organizador, uma versão anterior do app (v0), decisões registradas em `docs/`. Se um questionário for aplicado aos jogadores, ele entra aqui, com o número de respondentes, e vai no Apêndice A. O exemplo aprovado LembreMédi (2026) faz exatamente isso: "Diferentemente de projetos tradicionais que iniciam com entrevistas…, neste trabalho os requisitos foram definidos com base em: necessidade prática identificada pelo autor; análise de aplicativos similares; restrições técnicas da plataforma."
+**No VoleiIn — honestidade.** Não houve questionário nem entrevista (decisão do autor, 18/12/2026). A origem real é a observação participante num grupo de vôlei de Parnaíba, do qual o autor é só jogador: conversas durante os jogos, o grupo do WhatsApp e a experiência dele. O tamanho do grupo e o período estão no Doc de apoio. A v0 não entra na 3.1. A técnica é aproximada da etnografia de Sommerville (2011). O exemplo aprovado LembreMédi (2026) faz exatamente isso: "Diferentemente de projetos tradicionais que iniciam com entrevistas…, neste trabalho os requisitos foram definidos com base em: necessidade prática identificada pelo autor; análise de aplicativos similares; restrições técnicas da plataforma."
 
 ### 3.1.1 Requisitos funcionais
 
-Definição curta com citação (Sommerville) + como estão organizados. Use os IDs do repositório (RF01…). Em `docs/requisitos.md` os requisitos estão divididos em 8 módulos: no corpo, um quadro-resumo por módulo (módulo, faixa de IDs, principais funcionalidades) e um quadro com os principais requisitos (ID, descrição "O sistema deve…", prioridade); a lista completa vai no Apêndice B. Os documentos não definem prioridade: atribua uma com o autor (alta = será cobrado na defesa) ou retire a coluna.
+Definição curta com citação (Sommerville) + como estão organizados. Use os IDs do repositório (RF01…). Em `docs/requisitos.md` os requisitos estão divididos em 8 módulos: no corpo, um quadro-resumo por módulo (módulo, faixa de IDs, principais funcionalidades) e um quadro com os principais requisitos (ID, descrição "O sistema deve…", prioridade); a lista completa vai no Apêndice A. Os documentos não definem prioridade: atribua uma com o autor (alta = será cobrado na defesa) ou retire a coluna.
 
 ### 3.1.2 Requisitos não funcionais
 
@@ -184,7 +184,7 @@ Subseção acrescentada no VoleiIn pelo volume de regras de `docs/regras-negocio
 
 **Contém.** Chaves primárias e estrangeiras, cardinalidades (1:1, 1:N, N:M), tabelas associativas, normalização (até a 3FN), tipos de dados críticos. Deixar claro que o DER é diferente do diagrama de classes (entidades persistidas × objetos em memória).
 
-**No VoleiIn.** Renderizar o Mermaid de `docs/modelo-dados.md`, seção 2 (Mermaid Live Editor ou mermaid-cli). Mostrar aqui por módulo e o completo no Apêndice C. Comentar: chaves `uuid`, tabelas associativas, dinheiro em centavos inteiros (ADR 0003 — o equivalente, no VoleiIn, ao "DECIMAL para valores monetários" da aula), datas em `timestamptz` UTC, RLS em todas as tabelas, anonimização (ADR 0006) e migrações versionadas.
+**No VoleiIn.** Renderizar o Mermaid de `docs/modelo-dados.md`, seção 2 (Mermaid Live Editor ou mermaid-cli). Mostrar aqui por módulo e o completo no Apêndice B. Comentar: chaves `uuid`, tabelas associativas, dinheiro em centavos inteiros (ADR 0003 — o equivalente, no VoleiIn, ao "DECIMAL para valores monetários" da aula), datas em `timestamptz` UTC, RLS em todas as tabelas, anonimização (ADR 0006) e migrações versionadas.
 
 **Modelo de análise:**
 > A entidade `games` (PK `id`, do tipo `uuid`) relaciona-se com `profiles` em cardinalidade N:M por meio da entidade associativa […], que guarda a ordem de entrada na lista de presença. Os valores monetários são armazenados em centavos, como inteiros, o que elimina os erros de arredondamento de ponto flutuante no rateio (ADR 0003).
@@ -195,7 +195,7 @@ Subseção acrescentada no VoleiIn pelo volume de regras de `docs/regras-negocio
 
 ## 3.6 INTERFACE
 
-**Contém.** Não é galeria de prints: cada tela tem justificativa de UI/UX — paleta (contraste, identidade), tipografia, arquitetura da informação e fluxo de navegação, responsividade, acessibilidade — e cita a ferramenta de prototipação e a fidelidade do protótipo. Telas principais aqui; as demais no Apêndice D.
+**Contém.** Não é galeria de prints: cada tela tem justificativa de UI/UX — paleta (contraste, identidade), tipografia, arquitetura da informação e fluxo de navegação, responsividade, acessibilidade — e cita a ferramenta de prototipação e a fidelidade do protótipo. Telas principais aqui; as demais no Apêndice C.
 
 **No VoleiIn.** O modo escuro herdado do v0 (ADR 0013); cores por significado e selos de status; acessibilidade (RNF05); navegação pela barra inferior; o processo de desenhar as telas antes da implementação. Capturas do app real (não os PNGs de referência).
 
@@ -263,7 +263,7 @@ Referências prováveis do VoleiIn: documentações oficiais das tecnologias da 
 
 **Apêndice = produzido pelo autor; anexo = produzido por terceiros** ("se você fez, é apêndice"). Cada um começa em nova página: "APÊNDICE A – TÍTULO", em maiúsculas e negrito. Paginação contínua. Apague os não usados e reordene as letras. Pela NBR 14724:2024, as referências de um **anexo** ficam no próprio anexo (nota de rodapé ou lista específica depois do último anexo), e não na lista de Referências do trabalho.
 
-Apêndices do modelo VoleiIn: A – questionário com jogadores (só se aplicado); B – lista completa dos requisitos funcionais (quadros por módulo); C – DER completo (paisagem ou dividido se ilegível); D – telas complementares; E – matriz de rastreabilidade (resumo de `docs/rastreabilidade.md`: requisito, regras, fatia, telas, testes); F – questionário SUS (só se aplicado).
+Apêndices do modelo VoleiIn (o do questionário de levantamento saiu em 18/12/2026, por decisão do autor): A – lista completa dos requisitos funcionais (quadros por módulo); B – DER completo (paisagem ou dividido se ilegível); C – telas complementares; D – matriz de rastreabilidade (resumo de `docs/rastreabilidade.md`: requisito, regras, fatia, telas, testes); E – questionário SUS (só se aplicado).
 
 Anexos obrigatórios pelo PPC (itens 7.1 e 7.2):
 - **Anexo A** – Declaração de entrega do código-fonte à coordenação do curso (assinada pela coordenação; o modelo traz uma sugestão de texto).
